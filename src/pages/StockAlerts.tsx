@@ -5,12 +5,14 @@ import { useUnifiedInventoryData } from "@/hooks/useUnifiedInventoryData";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Package, Edit } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const StockAlerts = () => {
   const { data: inventoryData } = useUnifiedInventoryData();
+  const navigate = useNavigate();
 
   const handleEditItem = (item: any) => {
-    window.location.href = `/editor?itemId=${encodeURIComponent(item.itemId)}`;
+    navigate(`/editor?itemId=${encodeURIComponent(item.itemId)}`);
   };
 
   // Calculate alert statistics using per-item thresholds
