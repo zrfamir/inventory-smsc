@@ -70,8 +70,12 @@ export function AppSidebar({ totalItems }: AppSidebarProps) {
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border/50">
-      <SidebarHeader className="border-b border-border/50 p-3">
-        <div className="flex items-center gap-2">
+      <SidebarHeader className="border-b border-border/50 p-0">
+        {/* User Menu at the top */}
+        <SidebarUserMenu isCollapsed={isCollapsed} />
+        
+        {/* App Info */}
+        <div className="flex items-center gap-2 p-3 border-t border-border/50">
           <div className="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
             <BarChart3 className="w-3 h-3 text-primary-foreground" />
           </div>
@@ -143,11 +147,6 @@ export function AppSidebar({ totalItems }: AppSidebarProps) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-
-      {/* User Menu at the bottom */}
-      <SidebarFooter className="border-t border-border/50 p-0">
-        <SidebarUserMenu isCollapsed={isCollapsed} />
-      </SidebarFooter>
     </Sidebar>
   );
 }
