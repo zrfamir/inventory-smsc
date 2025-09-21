@@ -223,7 +223,9 @@ export class IntelligentImportService {
         action: 'check-in',
         quantity: excelItem.quantity - oldQuantity,
         user: 'Excel Import',
-        reason: `Quantity updated via Excel import (${existingMatch.matchType} match): ${changes.join(', ')}`
+        reason: `Quantity updated via Excel import (${existingMatch.matchType} match): ${changes.join(', ')}`,
+        location: existingItem.location,
+        subLocation: existingItem.subLocation
       });
     }
 
@@ -244,7 +246,9 @@ export class IntelligentImportService {
         action: 'update',
         quantity: 0,
         user: 'Excel Import',
-        reason: `Item updated via Excel import (${existingMatch.matchType} match, confidence: ${existingMatch.confidence}%): ${changes.join(', ')}`
+        reason: `Item updated via Excel import (${existingMatch.matchType} match, confidence: ${existingMatch.confidence}%): ${changes.join(', ')}`,
+        location: existingItem.location,
+        subLocation: existingItem.subLocation
       });
 
       console.log(`Updated item ${existingItem.name}:`, changes);
@@ -280,7 +284,9 @@ export class IntelligentImportService {
       action: 'add',
       quantity: addedItem.quantity,
       user: 'Excel Import',
-      reason: `New item added via Excel import`
+      reason: `New item added via Excel import`,
+      location: addedItem.location,
+      subLocation: addedItem.subLocation
     });
 
     return addedItem;
@@ -314,7 +320,9 @@ export class IntelligentImportService {
       action: 'add',
       quantity: addedItem.quantity,
       user: 'Excel Import',
-      reason: `New item added via Excel import`
+      reason: `New item added via Excel import`,
+      location: addedItem.location,
+      subLocation: addedItem.subLocation
     });
 
     return addedItem;
@@ -390,7 +398,9 @@ export class IntelligentImportService {
         action: 'check-in',
         quantity: excelItem.quantity - oldQuantity,
         user: 'Excel Import',
-        reason: `Quantity updated via Excel import (${existingMatch.matchType} match): ${changes.join(', ')}`
+        reason: `Quantity updated via Excel import (${existingMatch.matchType} match): ${changes.join(', ')}`,
+        location: existingItem.location,
+        subLocation: existingItem.subLocation
       });
     }
 
@@ -412,7 +422,9 @@ export class IntelligentImportService {
         action: 'update',
         quantity: 0,
         user: 'Excel Import',
-        reason: `Item updated via Excel import (${existingMatch.matchType} match, confidence: ${existingMatch.confidence}%): ${changes.join(', ')}`
+        reason: `Item updated via Excel import (${existingMatch.matchType} match, confidence: ${existingMatch.confidence}%): ${changes.join(', ')}`,
+        location: existingItem.location,
+        subLocation: existingItem.subLocation
       });
 
       console.log(`Updated item ${existingItem.name}:`, changes);
