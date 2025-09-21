@@ -73,8 +73,11 @@ const InventoryLogs = () => {
       // Text search filter
       const matchesSearch = searchTerm === '' || 
         log.itemName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        log.itemId.toLowerCase().includes(searchTerm.toLowerCase()) ||
         log.user.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        log.reason.toLowerCase().includes(searchTerm.toLowerCase());
+        log.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (log.location && log.location.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (log.subLocation && log.subLocation.toLowerCase().includes(searchTerm.toLowerCase()));
 
       // Action filter
       const matchesAction = actionFilter === 'all' || log.action === actionFilter;
@@ -336,7 +339,7 @@ const InventoryLogs = () => {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder="Search by item, user, or reason..."
+                    placeholder="Search by item name, item ID, user, reason, or location..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10 input-modern"
