@@ -75,7 +75,7 @@ export const submitCheckInForm = async (formData: CheckInFormData): Promise<Subm
       action: 'check-in',
       quantity: quantityNum,
       user: formData.user,
-      reason: formData.reason || 'Initial check-in',
+      reason: formData.reason || `Initial inventory addition: ${quantityNum} units added to ${addedItem.location}${addedItem.subLocation ? ` - ${addedItem.subLocation}` : ''}`,
       location: addedItem.location,
       subLocation: addedItem.subLocation
     });

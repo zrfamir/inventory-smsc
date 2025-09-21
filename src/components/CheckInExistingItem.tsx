@@ -74,7 +74,7 @@ export const CheckInExistingItem = ({ onItemCheckedIn }: CheckInExistingItemProp
       action: 'check-in',
       quantity: quantityNum,
       user: user,
-      reason: reason || 'Item check-in',
+      reason: reason || `Manual check-in of ${quantityNum} units to existing inventory`,
       location: selectedItem.location,
       subLocation: selectedItem.subLocation
     });

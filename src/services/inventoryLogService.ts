@@ -93,7 +93,7 @@ class InventoryLogService {
   }
 
   // Convenience methods for common log operations
-  logItemAdd(itemId: string, itemName: string, quantity: number, user = 'System', reason = 'Item added', location?: string, subLocation?: string): void {
+  logItemAdd(itemId: string, itemName: string, quantity: number, user = 'System', reason = 'New item manually added to inventory', location?: string, subLocation?: string): void {
     this.addLogEntry({
       itemId,
       itemName,
@@ -106,7 +106,7 @@ class InventoryLogService {
     });
   }
 
-  logItemUpdate(itemId: string, itemName: string, user = 'System', reason = 'Item updated', location?: string, subLocation?: string): void {
+  logItemUpdate(itemId: string, itemName: string, user = 'System', reason = 'Item details modified', location?: string, subLocation?: string): void {
     this.addLogEntry({
       itemId,
       itemName,
@@ -119,7 +119,7 @@ class InventoryLogService {
     });
   }
 
-  logItemDelete(itemId: string, itemName: string, quantity: number, user = 'System', reason = 'Item deleted', location?: string, subLocation?: string): void {
+  logItemDelete(itemId: string, itemName: string, quantity: number, user = 'System', reason = 'Item permanently removed from inventory', location?: string, subLocation?: string): void {
     this.addLogEntry({
       itemId,
       itemName,

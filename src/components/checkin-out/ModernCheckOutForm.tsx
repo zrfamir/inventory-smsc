@@ -96,7 +96,7 @@ export const ModernCheckOutForm = ({ onTransactionComplete }: ModernCheckOutForm
       action: 'check-out',
       quantity: quantityNum,
       user: user,
-      reason: reason,
+      reason: reason || `Manual checkout of ${quantityNum} units ${isLoan ? '(temporary loan)' : '(permanent removal)'}`,
       location: selectedItem.location,
       subLocation: selectedItem.subLocation,
       isLoan: isLoan

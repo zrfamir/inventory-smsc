@@ -128,7 +128,7 @@ export const ModernCheckInForm = ({ onTransactionComplete }: ModernCheckInFormPr
         action: 'check-in',
         quantity: quantityNum,
         user: user,
-        reason: reason || 'Item check-in',
+        reason: reason || `Manual check-in of ${quantityNum} units (${useOriginalLocation ? 'returned to original location' : 'moved to new location'})`,
         location: finalLocation,
         subLocation: finalSubLocation
       });

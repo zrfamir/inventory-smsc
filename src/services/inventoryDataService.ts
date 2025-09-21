@@ -339,11 +339,11 @@ class InventoryDataService {
       
       // Log the deletion
       inventoryLogService.logItemDelete(
-        itemToDelete.itemId,
+        itemToDelete.itemId, 
         itemToDelete.name, 
         itemToDelete.quantity, 
         'User', 
-        'Item deleted from inventory',
+        `Item "${itemToDelete.name}" completely removed from inventory (${itemToDelete.quantity} units deleted)`,
         itemToDelete.location,
         itemToDelete.subLocation
       );
