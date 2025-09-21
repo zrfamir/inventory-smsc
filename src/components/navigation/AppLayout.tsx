@@ -1,5 +1,5 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { AppSidebar } from "./AppSidebar";
+import { ModernAppSidebar } from "./ModernAppSidebar";
 import { PanelLeftClose } from "lucide-react";
 
 interface AppLayoutProps {
@@ -11,7 +11,7 @@ export function AppLayout({ children, totalItems = 0 }: AppLayoutProps) {
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
-        <AppSidebar totalItems={totalItems} />
+        <ModernAppSidebar totalItems={totalItems} />
         <div className="flex-1 flex flex-col">
           <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm">
             <div className="flex h-10 items-center px-3 gap-2">
