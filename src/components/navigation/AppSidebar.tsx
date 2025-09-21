@@ -10,6 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
 import { 
@@ -26,6 +27,7 @@ import {
   FileText
 } from "lucide-react";
 import { useState } from "react";
+import { SidebarUserMenu } from "@/components/SidebarUserMenu";
 
 interface AppSidebarProps {
   totalItems: number;
@@ -141,6 +143,11 @@ export function AppSidebar({ totalItems }: AppSidebarProps) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+
+      {/* User Menu at the bottom */}
+      <SidebarFooter className="border-t border-border/50 p-0">
+        <SidebarUserMenu isCollapsed={isCollapsed} />
+      </SidebarFooter>
     </Sidebar>
   );
 }
