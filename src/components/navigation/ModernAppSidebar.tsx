@@ -154,32 +154,6 @@ export function ModernAppSidebar({ totalItems }: ModernAppSidebarProps) {
       {/* Header with User */}
       <SidebarHeader className="border-b border-border/30 p-0">
         <ModernSidebarUserMenu isCollapsed={isCollapsed} />
-        
-        {/* App Branding */}
-        <div className={`
-          flex items-center gap-3 p-4 border-t border-border/30
-          ${isCollapsed ? 'justify-center' : 'justify-start'}
-        `}>
-          <div className="relative">
-            <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center shadow-sm">
-              <Package className="w-4 h-4 text-primary-foreground" />
-            </div>
-            {totalItems > 0 && (
-              <Badge className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs bg-green-500 hover:bg-green-500">
-                {totalItems > 999 ? '999+' : totalItems}
-              </Badge>
-            )}
-          </div>
-          
-          {!isCollapsed && (
-            <div className="flex flex-col">
-              <h2 className="font-semibold text-sm text-foreground">Inventory System</h2>
-              <p className="text-xs text-muted-foreground">
-                {totalItems.toLocaleString()} {totalItems === 1 ? 'item' : 'items'}
-              </p>
-            </div>
-          )}
-        </div>
       </SidebarHeader>
 
       <SidebarContent className="py-4 space-y-6">
