@@ -20,7 +20,7 @@ class CheckoutTrackingService {
     const allItems = inventoryDataService.getAllItems();
     
     // Calculate net checkout quantity for each item, but only for loans
-    const checkoutMap = new Map<number, {
+    const checkoutMap = new Map<string, {
       checkedOut: number;
       lastUser?: string;
       lastDate?: string;
@@ -53,7 +53,7 @@ class CheckoutTrackingService {
     const checkedOutItems: CheckedOutItem[] = [];
     
     for (const item of allItems) {
-      const checkoutInfo = checkoutMap.get(item.id);
+      const checkoutInfo = checkoutMap.get(item.itemId);
       if (checkoutInfo && checkoutInfo.checkedOut > 0) {
         checkedOutItems.push({
           ...item,
@@ -70,7 +70,7 @@ class CheckoutTrackingService {
   /**
    * Gets the checkout status for a specific item (only loans that can be returned)
    */
-  async getItemCheckoutStatus(itemId: number): Promise<{
+  async getItemCheckoutStatus(itemId: string): Promise<{
     checkedOutQuantity: number;
     lastCheckoutUser?: string;
     lastCheckoutDate?: string;

@@ -70,7 +70,7 @@ export const submitCheckInForm = async (formData: CheckInFormData): Promise<Subm
     
     // Log the check-in transaction
     inventoryLogService.addLogEntry({
-      itemId: addedItem.id,
+      itemId: addedItem.itemId,
       itemName: addedItem.name,
       action: 'check-in',
       quantity: quantityNum,

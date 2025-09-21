@@ -69,7 +69,7 @@ export const CheckInExistingItem = ({ onItemCheckedIn }: CheckInExistingItemProp
 
     // Log the transaction
     inventoryLogService.addLogEntry({
-      itemId: selectedItem.id,
+      itemId: selectedItem.itemId,
       itemName: selectedItem.name,
       action: 'check-in',
       quantity: quantityNum,

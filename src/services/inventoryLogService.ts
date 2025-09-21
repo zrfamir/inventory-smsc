@@ -2,7 +2,7 @@ import { localLogService } from './localStorage/localLogService';
 
 export interface InventoryLogEntry {
   id: string;
-  itemId: number;
+  itemId: string; // Custom item ID that users see
   itemName: string;
   action: 'add' | 'update' | 'delete' | 'check-in' | 'check-out' | 'import';
   quantity: number;
@@ -45,7 +45,7 @@ class InventoryLogService {
   }
 
   async addLogEntry(entry: {
-    itemId: number;
+    itemId: string; // Custom item ID
     itemName: string;
     action: InventoryLogEntry['action'];
     quantity: number;
@@ -93,7 +93,7 @@ class InventoryLogService {
   }
 
   // Convenience methods for common log operations
-  logItemAdd(itemId: number, itemName: string, quantity: number, user = 'System', reason = 'Item added', location?: string, subLocation?: string): void {
+  logItemAdd(itemId: string, itemName: string, quantity: number, user = 'System', reason = 'Item added', location?: string, subLocation?: string): void {
     this.addLogEntry({
       itemId,
       itemName,
@@ -106,7 +106,7 @@ class InventoryLogService {
     });
   }
 
-  logItemUpdate(itemId: number, itemName: string, user = 'System', reason = 'Item updated', location?: string, subLocation?: string): void {
+  logItemUpdate(itemId: string, itemName: string, user = 'System', reason = 'Item updated', location?: string, subLocation?: string): void {
     this.addLogEntry({
       itemId,
       itemName,
@@ -119,7 +119,7 @@ class InventoryLogService {
     });
   }
 
-  logItemDelete(itemId: number, itemName: string, quantity: number, user = 'System', reason = 'Item deleted', location?: string, subLocation?: string): void {
+  logItemDelete(itemId: string, itemName: string, quantity: number, user = 'System', reason = 'Item deleted', location?: string, subLocation?: string): void {
     this.addLogEntry({
       itemId,
       itemName,

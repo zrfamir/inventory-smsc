@@ -90,7 +90,7 @@ export const TransactionForm = ({ selectedItem, onTransactionComplete }: Transac
 
     // Log the transaction with loan flag
     inventoryLogService.addLogEntry({
-      itemId: selectedItem.id,
+      itemId: selectedItem.itemId,
       itemName: selectedItem.name,
       action: 'check-out',
       quantity: quantityNum,

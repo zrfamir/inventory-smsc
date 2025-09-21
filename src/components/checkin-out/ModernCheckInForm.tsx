@@ -123,7 +123,7 @@ export const ModernCheckInForm = ({ onTransactionComplete }: ModernCheckInFormPr
 
       // Log the transaction
       inventoryLogService.addLogEntry({
-        itemId: selectedItem.id,
+        itemId: selectedItem.itemId,
         itemName: selectedItem.name,
         action: 'check-in',
         quantity: quantityNum,

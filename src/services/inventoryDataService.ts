@@ -305,7 +305,7 @@ class InventoryDataService {
         
         // Log the update
         inventoryLogService.addLogEntry({
-          itemId: updatedItem.id,
+          itemId: updatedItem.itemId,
           itemName: updatedItem.name,
           action: 'update',
           quantity: logQuantity,
@@ -339,7 +339,7 @@ class InventoryDataService {
       
       // Log the deletion
       inventoryLogService.logItemDelete(
-        id, 
+        itemToDelete.itemId,
         itemToDelete.name, 
         itemToDelete.quantity, 
         'User', 

@@ -17,7 +17,7 @@ export class LocalLogService {
   }
 
   async addLogEntry(entry: {
-    itemId: number
+    itemId: string
     itemName: string
     action: InventoryLogEntry['action']
     quantity: number
@@ -63,7 +63,7 @@ export class LocalLogService {
     }
   }
 
-  async deleteLogsByItemId(itemId: number): Promise<void> {
+  async deleteLogsByItemId(itemId: string): Promise<void> {
     try {
       const logs = await this.getAllLogs()
       const filteredLogs = logs.filter(log => log.itemId !== itemId)
@@ -93,7 +93,7 @@ export class LocalLogService {
 
   // Helper method to log common inventory operations
   async logInventoryOperation(
-    itemId: number,
+    itemId: string,
     itemName: string,
     action: InventoryLogEntry['action'],
     quantity: number,

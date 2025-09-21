@@ -218,7 +218,7 @@ export class IntelligentImportService {
 
       // Log the quantity change
       inventoryLogService.addLogEntry({
-        itemId: parseInt(existingItem.itemId) || 0,
+        itemId: existingItem.itemId || 'Unknown',
         itemName: existingItem.name,
         action: 'check-in',
         quantity: excelItem.quantity - oldQuantity,
@@ -241,7 +241,7 @@ export class IntelligentImportService {
       
       // Log the update operation
       inventoryLogService.addLogEntry({
-        itemId: parseInt(existingItem.itemId) || 0,
+        itemId: existingItem.itemId || 'Unknown',
         itemName: existingItem.name,
         action: 'update',
         quantity: 0,
@@ -279,7 +279,7 @@ export class IntelligentImportService {
 
     // Log the addition
     inventoryLogService.addLogEntry({
-      itemId: parseInt(addedItem.itemId) || 0,
+      itemId: addedItem.itemId || 'Unknown',
       itemName: addedItem.name,
       action: 'add',
       quantity: addedItem.quantity,
@@ -315,7 +315,7 @@ export class IntelligentImportService {
 
     // Log the addition
     inventoryLogService.addLogEntry({
-      itemId: parseInt(addedItem.itemId) || 0,
+      itemId: addedItem.itemId || 'Unknown',
       itemName: addedItem.name,
       action: 'add',
       quantity: addedItem.quantity,
@@ -393,7 +393,7 @@ export class IntelligentImportService {
 
       // Log the quantity change
       inventoryLogService.addLogEntry({
-        itemId: parseInt(existingItem.itemId) || 0,
+        itemId: existingItem.itemId || 'Unknown',
         itemName: existingItem.name,
         action: 'check-in',
         quantity: excelItem.quantity - oldQuantity,
@@ -417,7 +417,7 @@ export class IntelligentImportService {
       
       // Log the update operation
       inventoryLogService.addLogEntry({
-        itemId: parseInt(existingItem.itemId) || 0,
+        itemId: existingItem.itemId || 'Unknown',
         itemName: existingItem.name,
         action: 'update',
         quantity: 0,

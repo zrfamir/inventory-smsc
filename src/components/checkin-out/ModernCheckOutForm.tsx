@@ -91,7 +91,7 @@ export const ModernCheckOutForm = ({ onTransactionComplete }: ModernCheckOutForm
 
     // Log the transaction
     inventoryLogService.addLogEntry({
-      itemId: selectedItem.id,
+      itemId: selectedItem.itemId,
       itemName: selectedItem.name,
       action: 'check-out',
       quantity: quantityNum,
