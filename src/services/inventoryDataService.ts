@@ -343,7 +343,9 @@ class InventoryDataService {
         itemToDelete.name, 
         itemToDelete.quantity, 
         'User', 
-        'Item deleted from inventory'
+        'Item deleted from inventory',
+        itemToDelete.location,
+        itemToDelete.subLocation
       );
       
       this.items = this.items.filter(item => item.id !== id);
