@@ -1,8 +1,7 @@
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { FileEdit, Trash2, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { type InventoryItem } from "@/services/inventoryDataService";
 import { LowStockAnalyzer } from "@/services/lowStockAnalyzer";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
@@ -10,8 +9,6 @@ import { ImageGallery } from "@/components/ui/image-gallery";
 
 interface InventoryTableRowProps {
   item: InventoryItem;
-  onEdit: (item: InventoryItem) => void;
-  onDelete: (item: InventoryItem) => void;
   onView?: (item: InventoryItem) => void;
   getCategoryColor: (category: string) => string;
   getLocationDisplayName: (locationId: string) => string;
@@ -19,8 +16,6 @@ interface InventoryTableRowProps {
 
 export const InventoryTableRow = ({ 
   item, 
-  onEdit, 
-  onDelete,
   onView,
   getCategoryColor, 
   getLocationDisplayName 
@@ -105,24 +100,7 @@ export const InventoryTableRow = ({
         )}
       </TableCell>
       <TableCell className="py-2">
-        <div className="flex gap-1">
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => onEdit(item)}
-            className="text-muted-foreground hover:text-foreground hover:bg-accent/10 h-8 w-8 p-0"
-          >
-            <FileEdit className="h-4 w-4" />
-          </Button>
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => onDelete(item)}
-            className="text-muted-foreground hover:text-red-500 hover:bg-red-500/10 h-8 w-8 p-0"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
+        <div className="text-sm text-muted-foreground">View only</div>
       </TableCell>
     </TableRow>
   );

@@ -6,18 +6,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { InventoryTableHeader } from "@/components/inventory/InventoryTableHeader";
 import { InventoryTableRow } from "@/components/inventory/InventoryTableRow";
-import { EditItemDialog } from "@/components/EditItemDialog";
-import { DeleteItemDialog } from "@/components/DeleteItemDialog";
 import { ItemDetailsDialog } from "@/components/ui/item-details-dialog";
 import { useTableSorting } from "@/hooks/useTableSorting";
-import { useToast } from "@/hooks/use-toast";
 import { type InventoryItem } from "@/services/inventoryDataService";
 
 interface ImprovedInventoryTableProps {
   data: InventoryItem[];
-  onEdit: (item: InventoryItem) => void;
-  onUpdate?: (item: InventoryItem) => Promise<InventoryItem>;
-  onDelete?: (itemId: string) => Promise<void>;
   getCategoryColor: (category: string) => string;
   getLocationDisplayName: (location: string) => string;
 }
@@ -26,18 +20,12 @@ const ITEMS_PER_PAGE_OPTIONS = [25, 50, 100, 200];
 
 export const ImprovedInventoryTable = ({
   data,
-  onEdit,
-  onUpdate,
-  onDelete,
   getCategoryColor,
   getLocationDisplayName
 }: ImprovedInventoryTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(50);
-  const [editingItem, setEditingItem] = useState<InventoryItem | null>(null);
-  const [deletingItem, setDeletingItem] = useState<InventoryItem | null>(null);
   const [viewingItem, setViewingItem] = useState<InventoryItem | null>(null);
-  const { toast } = useToast();
   
   const { sortedData, handleSort, getSortIcon } = useTableSorting(data);
   
@@ -56,66 +44,6 @@ export const ImprovedInventoryTable = ({
     setCurrentPage(1); // Reset to first page when changing items per page
   };
 
-  const handleEditItem = (item: InventoryItem) => {
-    setEditingItem(item);
-  };
-
-  const handleUpdateItem = async (updatedItem: InventoryItem) => {
-    if (!onUpdate) {
-      console.warn("Update functionality not provided");
-      return;
-    }
-    
-    try {
-      await onUpdate(updatedItem);
-      setEditingItem(null);
-      toast({
-        title: "Item Updated",
-        description: `${updatedItem.name} has been updated successfully.`,
-      });
-    } catch (error) {
-      console.error("Error updating item:", error);
-      toast({
-        title: "Error",
-        description: "Failed to update item",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleDeleteItem = (item: InventoryItem) => {
-    if (!onDelete) {
-      console.warn("Delete functionality not provided");
-      toast({
-        title: "Feature Not Available",
-        description: "Delete functionality is not available in this view.",
-        variant: "destructive",
-      });
-      return;
-    }
-    setDeletingItem(item);
-  };
-
-  const handleConfirmDelete = async () => {
-    if (deletingItem && onDelete) {
-      try {
-        await onDelete(deletingItem.id.toString());
-        toast({
-          title: "Item Deleted",
-          description: `${deletingItem.name} has been removed from inventory.`,
-          variant: "destructive",
-        });
-        setDeletingItem(null);
-      } catch (error) {
-        console.error("Error deleting item:", error);
-        toast({
-          title: "Error",
-          description: "Failed to delete item",
-          variant: "destructive",
-        });
-      }
-    }
-  };
 
   return (
     <>
@@ -180,8 +108,6 @@ export const ImprovedInventoryTable = ({
                   <InventoryTableRow
                     key={item.id}
                     item={item}
-                    onEdit={handleEditItem}
-                    onDelete={handleDeleteItem}
                     onView={setViewingItem}
                     getCategoryColor={getCategoryColor}
                     getLocationDisplayName={getLocationDisplayName}
@@ -260,13 +186,6 @@ export const ImprovedInventoryTable = ({
         </CardContent>
       </Card>
 
-      <EditItemDialog
-        item={editingItem}
-        open={!!editingItem}
-        onOpenChange={(open) => !open && setEditingItem(null)}
-        onUpdateItem={handleUpdateItem}
-      />
-
       <ItemDetailsDialog
         item={viewingItem}
         open={!!viewingItem}
@@ -274,15 +193,6 @@ export const ImprovedInventoryTable = ({
         getLocationDisplayName={getLocationDisplayName}
         getCategoryColor={getCategoryColor}
       />
-
-      {deletingItem && (
-        <DeleteItemDialog
-          item={deletingItem}
-          open={!!deletingItem}
-          onOpenChange={(open) => !open && setDeletingItem(null)}
-          onConfirmDelete={handleConfirmDelete}
-        />
-      )}
     </>
   );
 };

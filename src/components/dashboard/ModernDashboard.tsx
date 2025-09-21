@@ -14,7 +14,7 @@ import { type InventoryItem } from "@/services/inventoryDataService";
 export const ModernDashboard = () => {
   const { isInitialized, isLoading, error } = useAppInitialization();
   
-  const { data: inventoryData, updateItem, deleteItem } = useUnifiedInventoryData({
+  const { data: inventoryData } = useUnifiedInventoryData({
     autoRefresh: true,
     refreshInterval: 60000,
     showToasts: false
@@ -41,18 +41,8 @@ export const ModernDashboard = () => {
     showCheckInOutDialog,
     setShowCheckInOutDialog,
     checkInOutItem,
-    checkInOutAction,
-    handleEditItem
+    checkInOutAction
   } = useDashboardActions();
-
-  // Handle update and delete operations
-  const handleUpdateItem = async (item: InventoryItem) => {
-    return updateItem(item);
-  };
-
-  const handleDeleteItem = async (itemId: string) => {
-    return deleteItem(parseInt(itemId, 10));
-  };
 
   if (isLoading) {
     return <DashboardLoading error={error} />;
@@ -94,9 +84,6 @@ export const ModernDashboard = () => {
             showFilters={showFilters}
             onToggleFilters={() => setShowFilters(!showFilters)}
             onClearFilters={handleClearFilters}
-            onEditItem={handleEditItem}
-            onUpdateItem={handleUpdateItem}
-            onDeleteItem={handleDeleteItem}
           />
         </div>
 

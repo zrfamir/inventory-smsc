@@ -20,9 +20,6 @@ interface DashboardContentProps {
   showFilters: boolean;
   onToggleFilters: () => void;
   onClearFilters: () => void;
-  onEditItem: (item: InventoryItem) => void;
-  onUpdateItem: (item: InventoryItem) => Promise<InventoryItem>;
-  onDeleteItem: (itemId: string) => Promise<void>;
 }
 
 export const DashboardContent = ({
@@ -40,10 +37,7 @@ export const DashboardContent = ({
   onBrandChange,
   showFilters,
   onToggleFilters,
-  onClearFilters,
-  onEditItem,
-  onUpdateItem,
-  onDeleteItem
+  onClearFilters
 }: DashboardContentProps) => {
   // Get filter options
   const locations = inventoryDataService.getLocations();
@@ -90,9 +84,6 @@ export const DashboardContent = ({
 
       <ImprovedInventoryTable
         data={filteredData}
-        onEdit={onEditItem}
-        onUpdate={onUpdateItem}
-        onDelete={onDeleteItem}
         getCategoryColor={getCategoryColor}
         getLocationDisplayName={getLocationDisplayName}
       />

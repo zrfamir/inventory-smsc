@@ -1,8 +1,6 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody } from "@/components/ui/table";
-import { EditItemDialog } from "@/components/EditItemDialog";
-import { DeleteItemDialog } from "@/components/DeleteItemDialog";
 import { InventoryTableHeader } from "@/components/inventory/InventoryTableHeader";
 import { InventoryTableRow } from "@/components/inventory/InventoryTableRow";
 import { useInventoryTable } from "@/hooks/useInventoryTable";
@@ -58,8 +56,6 @@ export const InventoryTable = ({
                   <InventoryTableRow
                     key={item.id}
                     item={item}
-                    onEdit={onEditItem || handleEditItem}
-                    onDelete={handleDeleteItem}
                     getCategoryColor={getCategoryColor}
                     getLocationDisplayName={getLocationDisplayName}
                   />
@@ -70,21 +66,6 @@ export const InventoryTable = ({
         </CardContent>
       </Card>
 
-      <EditItemDialog
-        item={editingItem}
-        open={!!editingItem}
-        onOpenChange={(open) => !open && setEditingItem(null)}
-        onUpdateItem={handleUpdateItem}
-      />
-
-      {deletingItem && (
-        <DeleteItemDialog
-          item={deletingItem}
-          open={!!deletingItem}
-          onOpenChange={(open) => !open && setDeletingItem(null)}
-          onConfirmDelete={handleConfirmDelete}
-        />
-      )}
     </>
   );
 };

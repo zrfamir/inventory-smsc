@@ -6,6 +6,7 @@ import { EditorModeSelector } from "@/components/editor/EditorModeSelector";
 import { CreateNewItemEditor } from "@/components/editor/CreateNewItemEditor";
 import { AddToExistingEditor } from "@/components/editor/AddToExistingEditor";
 import { ModernItemEditor } from "@/components/editor/ModernItemEditor";
+import { ItemManagement } from "@/components/editor/ItemManagement";
 import { LocationsCategories } from "@/components/settings/LocationsCategories";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useToast } from "@/hooks/use-toast";
@@ -14,10 +15,10 @@ import { localMultiLocationInventoryService as multiLocationInventoryService } f
 import { type MultiLocationItem } from "@/types/multiLocationInventory";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/ui/page-header";
-import { Plus, Settings } from "lucide-react";
+import { Plus, Settings, Edit } from "lucide-react";
 
 type EditorMode = 'selector' | 'create-new' | 'add-existing' | 'edit-item';
-type EditorTab = 'inventory' | 'manage';
+type EditorTab = 'inventory' | 'manage' | 'edit-items';
 
 const Editor = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -172,10 +173,14 @@ const Editor = () => {
             
             <ErrorBoundary>
               <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-                <TabsList className="grid w-full max-w-md grid-cols-2">
+                <TabsList className="grid w-full max-w-lg grid-cols-3">
                   <TabsTrigger value="inventory" className="flex items-center gap-2">
                     <Plus className="h-4 w-4" />
-                    Inventory
+                    Add Items
+                  </TabsTrigger>
+                  <TabsTrigger value="edit-items" className="flex items-center gap-2">
+                    <Edit className="h-4 w-4" />
+                    Edit/Delete
                   </TabsTrigger>
                   <TabsTrigger value="manage" className="flex items-center gap-2">
                     <Settings className="h-4 w-4" />
@@ -227,6 +232,10 @@ const Editor = () => {
                       )}
                     </div>
                   )}
+                </TabsContent>
+                
+                <TabsContent value="edit-items" className="mt-6">
+                  <ItemManagement />
                 </TabsContent>
                 
                 <TabsContent value="manage" className="mt-6">
