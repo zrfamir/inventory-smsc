@@ -4,7 +4,7 @@ import { DashboardContent } from "./DashboardContent";
 import { CheckInOutDialog } from "@/components/CheckInOutDialog";
 import { EmptyStateGuide } from "@/components/EmptyStateGuide";
 import { DesktopKeyboardShortcuts } from "@/components/desktop/DesktopKeyboardShortcuts";
-import { DesktopStatusBar } from "@/components/desktop/DesktopStatusBar";
+
 import { useAppInitialization } from "@/hooks/useAppInitialization";
 import { useUnifiedInventoryData } from "@/hooks/useUnifiedInventoryData";
 import { useInventoryFilters } from "@/hooks/useInventoryFilters";
@@ -107,7 +107,6 @@ export const ModernDashboard = () => {
           action={checkInOutAction}
         />
       </AppLayout>
-      <DesktopStatusBar />
     </>
   );
 };
