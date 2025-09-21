@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Package } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Plus, Package, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { type InventoryItem } from "@/services/inventoryDataService";
+import { type InventoryItem, inventoryDataService } from "@/services/inventoryDataService";
 
 interface RestockDialogProps {
   item: InventoryItem | null;
@@ -21,8 +22,18 @@ export const RestockDialog = ({
   onRestock
 }: RestockDialogProps) => {
   const [restockQuantity, setRestockQuantity] = useState("");
+  const [lowStockThreshold, setLowStockThreshold] = useState("");
+  const [stockAlertEnabled, setStockAlertEnabled] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+
+  // Initialize form values when item changes
+  useEffect(() => {
+    if (item) {
+      setLowStockThreshold(item.lowStockThreshold?.toString() || "5");
+      setStockAlertEnabled(item.stockAlertEnabled !== false);
+    }
+  }, [item]);
 
   const handleRestock = async () => {
     if (!item) return;
@@ -37,12 +48,31 @@ export const RestockDialog = ({
       return;
     }
 
+    const threshold = parseInt(lowStockThreshold);
+    if (stockAlertEnabled && (isNaN(threshold) || threshold < 0)) {
+      toast({
+        title: "Invalid Threshold",
+        description: "Please enter a valid low stock threshold.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsLoading(true);
     try {
-      await onRestock(item, addedQuantity);
+      // Update the item with new quantity and threshold settings
+      const updatedItem = {
+        ...item,
+        quantity: item.quantity + addedQuantity,
+        lowStockThreshold: stockAlertEnabled ? threshold : undefined,
+        stockAlertEnabled: stockAlertEnabled
+      };
+      
+      await inventoryDataService.updateItem(updatedItem);
+      
       toast({
         title: "Restocked Successfully",
-        description: `Added ${addedQuantity} units to ${item.name}. New quantity: ${item.quantity + addedQuantity}`,
+        description: `Added ${addedQuantity} units to ${item.name}. New quantity: ${updatedItem.quantity}`,
       });
       setRestockQuantity("");
       onOpenChange(false);
@@ -139,6 +169,45 @@ export const RestockDialog = ({
                   </div>
                   <p className="text-sm text-green-700 mt-1">
                     Adding {parseInt(restockQuantity)} to current stock of {item.quantity}
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Low Stock Configuration */}
+            <div className="space-y-4 p-4 bg-muted/20 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Settings className="h-4 w-4 text-muted-foreground" />
+                <Label className="text-sm font-medium">Stock Alert Settings</Label>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <Label htmlFor="stock-alerts" className="text-sm">
+                  Enable low stock alerts
+                </Label>
+                <Switch
+                  id="stock-alerts"
+                  checked={stockAlertEnabled}
+                  onCheckedChange={setStockAlertEnabled}
+                />
+              </div>
+
+              {stockAlertEnabled && (
+                <div>
+                  <Label htmlFor="threshold" className="text-sm">
+                    Low Stock Threshold
+                  </Label>
+                  <Input
+                    id="threshold"
+                    type="number"
+                    min="0"
+                    placeholder="Enter threshold"
+                    value={lowStockThreshold}
+                    onChange={(e) => setLowStockThreshold(e.target.value)}
+                    className="mt-1"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Alert when stock falls below this amount
                   </p>
                 </div>
               )}
