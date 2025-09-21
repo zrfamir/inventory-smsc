@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { inventoryDataService, type InventoryItem, type Location } from "@/services/inventoryDataService";
 import { inventoryLogService } from "@/services/inventoryLogService";
+import { userService } from "@/services/userService";
 import { useToast } from "@/hooks/use-toast";
 import { CheckedOutItemSearch } from "./CheckedOutItemSearch";
 
@@ -21,7 +22,6 @@ interface ModernCheckInFormProps {
 export const ModernCheckInForm = ({ onTransactionComplete }: ModernCheckInFormProps) => {
   const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
   const [quantity, setQuantity] = useState("");
-  const [user, setUser] = useState("");
   const [reason, setReason] = useState("");
   const [useOriginalLocation, setUseOriginalLocation] = useState(true);
   const [newLocation, setNewLocation] = useState("");
@@ -39,7 +39,6 @@ export const ModernCheckInForm = ({ onTransactionComplete }: ModernCheckInFormPr
 
   const resetForm = useCallback(() => {
     setQuantity("");
-    setUser("");
     setReason("");
     setSelectedItem(null);
     setUseOriginalLocation(true);
@@ -70,7 +69,7 @@ export const ModernCheckInForm = ({ onTransactionComplete }: ModernCheckInFormPr
     
     if (isSubmitting) return;
     
-    if (!selectedItem || !quantity || !user) {
+    if (!selectedItem || !quantity) {
       toast({
         title: "Missing Information",
         description: "Please fill in all required fields.",
@@ -127,7 +126,7 @@ export const ModernCheckInForm = ({ onTransactionComplete }: ModernCheckInFormPr
         itemName: selectedItem.name,
         action: 'check-in',
         quantity: quantityNum,
-        user: user,
+        user: userService.getCurrentUserName(),
         reason: reason || `Manual check-in of ${quantityNum} units (${useOriginalLocation ? 'returned to original location' : 'moved to new location'})`,
         location: finalLocation,
         subLocation: finalSubLocation
@@ -206,19 +205,6 @@ export const ModernCheckInForm = ({ onTransactionComplete }: ModernCheckInFormPr
                   />
                 </div>
                 
-                <div className="space-y-2">
-                  <Label htmlFor="user" className="text-sm font-medium">
-                    Your Name *
-                  </Label>
-                  <Input
-                    id="user"
-                    value={user}
-                    onChange={(e) => setUser(e.target.value)}
-                    placeholder="Enter your name"
-                    className="h-11"
-                    required
-                  />
-                </div>
               </div>
 
               {/* Reason Field */}

@@ -11,6 +11,7 @@ import { PackageMinus, HandHeart, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { inventoryDataService, type InventoryItem } from "@/services/inventoryDataService";
 import { inventoryLogService } from "@/services";
+import { userService } from "@/services/userService";
 
 interface TransactionFormProps {
   selectedItem: InventoryItem | null;
@@ -19,14 +20,12 @@ interface TransactionFormProps {
 
 export const TransactionForm = ({ selectedItem, onTransactionComplete }: TransactionFormProps) => {
   const [quantity, setQuantity] = useState("");
-  const [user, setUser] = useState("");
   const [reason, setReason] = useState("");
   const [checkoutType, setCheckoutType] = useState<"loan" | "permanent">("loan");
   const { toast } = useToast();
 
   const resetForm = () => {
     setQuantity("");
-    setUser("");
     setReason("");
     setCheckoutType("loan");
   };
@@ -34,7 +33,7 @@ export const TransactionForm = ({ selectedItem, onTransactionComplete }: Transac
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!selectedItem || !quantity || !user) {
+    if (!selectedItem || !quantity) {
       toast({
         title: "Error",
         description: "Please fill in all required fields.",
@@ -94,7 +93,7 @@ export const TransactionForm = ({ selectedItem, onTransactionComplete }: Transac
       itemName: selectedItem.name,
       action: 'check-out',
       quantity: quantityNum,
-      user,
+      user: userService.getCurrentUserName(),
       reason: finalReason,
       location: selectedItem.location,
       subLocation: selectedItem.subLocation,
@@ -189,18 +188,6 @@ export const TransactionForm = ({ selectedItem, onTransactionComplete }: Transac
               onChange={(e) => setQuantity(e.target.value)}
               min="1"
               max={selectedItem.quantity}
-              className="bg-background border-border"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="user">User/Employee *</Label>
-            <Input
-              id="user"
-              placeholder="Enter your name"
-              value={user}
-              onChange={(e) => setUser(e.target.value)}
               className="bg-background border-border"
               required
             />

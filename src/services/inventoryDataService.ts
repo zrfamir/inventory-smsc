@@ -4,6 +4,7 @@ import { localBrandService } from "@/services/localStorage/localBrandService";
 import { localCategoryService } from "@/services/localStorage/localCategoryService";
 import { localCompatibilityService } from "@/services/localStorage/localCompatibilityService";
 import { inventoryLogService } from "@/services/inventoryLogService";
+import { userService } from "@/services/userService";
 import { type InventoryItem, type Location } from "@/types/inventory";
 
 class InventoryDataService {
@@ -309,7 +310,7 @@ class InventoryDataService {
           itemName: updatedItem.name,
           action: 'update',
           quantity: logQuantity,
-          user: 'User',
+          user: userService.getCurrentUserName(),
           reason: logReason,
           location: updatedItem.location,
           subLocation: updatedItem.subLocation
@@ -342,7 +343,7 @@ class InventoryDataService {
         itemToDelete.itemId, 
         itemToDelete.name, 
         itemToDelete.quantity, 
-        'User', 
+        userService.getCurrentUserName(),
         `Item "${itemToDelete.name}" completely removed from inventory (${itemToDelete.quantity} units deleted)`,
         itemToDelete.location,
         itemToDelete.subLocation

@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { PackagePlus } from "lucide-react";
 import { inventoryDataService, type InventoryItem } from "@/services/inventoryDataService";
 import { inventoryLogService } from "@/services/inventoryLogService";
+import { userService } from "@/services/userService";
 import { useToast } from "@/hooks/use-toast";
 import { CheckedOutItemSearch } from "@/components/checkin-out/CheckedOutItemSearch";
 
@@ -17,13 +18,11 @@ interface CheckInExistingItemProps {
 export const CheckInExistingItem = ({ onItemCheckedIn }: CheckInExistingItemProps) => {
   const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
   const [quantity, setQuantity] = useState("");
-  const [user, setUser] = useState("");
   const [reason, setReason] = useState("");
   const { toast } = useToast();
 
   const resetForm = () => {
     setQuantity("");
-    setUser("");
     setReason("");
     setSelectedItem(null);
   };
@@ -40,10 +39,10 @@ export const CheckInExistingItem = ({ onItemCheckedIn }: CheckInExistingItemProp
       return;
     }
 
-    if (!quantity || !user) {
+    if (!quantity) {
       toast({
         title: "Missing Information",
-        description: "Please fill in all required fields.",
+        description: "Please enter the quantity to check in.",
         variant: "destructive",
       });
       return;
@@ -73,7 +72,7 @@ export const CheckInExistingItem = ({ onItemCheckedIn }: CheckInExistingItemProp
       itemName: selectedItem.name,
       action: 'check-in',
       quantity: quantityNum,
-      user: user,
+      user: userService.getCurrentUserName(),
       reason: reason || `Manual check-in of ${quantityNum} units to existing inventory`,
       location: selectedItem.location,
       subLocation: selectedItem.subLocation
@@ -111,32 +110,18 @@ export const CheckInExistingItem = ({ onItemCheckedIn }: CheckInExistingItemProp
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="quantity">Quantity</Label>
-                  <Input
-                    id="quantity"
-                    type="number"
-                    min="1"
-                    value={quantity}
-                    onChange={(e) => setQuantity(e.target.value)}
-                    placeholder="Enter quantity"
-                    className="bg-background border-border"
-                    required
-                  />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="user">User</Label>
-                  <Input
-                    id="user"
-                    value={user}
-                    onChange={(e) => setUser(e.target.value)}
-                    placeholder="Your name"
-                    className="bg-background border-border"
-                    required
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="quantity">Quantity</Label>
+                <Input
+                  id="quantity"
+                  type="number"
+                  min="1"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  placeholder="Enter quantity"
+                  className="bg-background border-border"
+                  required
+                />
               </div>
 
               <div className="space-y-2">
