@@ -76,33 +76,35 @@ export const ActivityLogsTableRow = ({ log }: ActivityLogsTableRowProps) => {
 
   return (
     <tr className="border-b border-border hover:bg-muted/50 transition-colors">
-      <td className="p-4 align-middle">
+      <td className="p-3 align-top w-[110px]">
         <div className="font-mono text-xs">
           <div className="font-medium text-foreground">{date}</div>
           <div className="text-muted-foreground">{time}</div>
         </div>
       </td>
-      <td className="p-4 align-middle">
-        <Badge className={`${getActionColor(log.action)} text-xs`}>
+      <td className="p-3 align-top w-[100px]">
+        <Badge className={`${getActionColor(log.action)} text-xs whitespace-nowrap`}>
           {getActionIcon(log.action)}
           {getActionLabel(log.action)}
         </Badge>
       </td>
-      <td className="p-4 align-middle">
-        <div className="flex items-center gap-2">
-          <div className="font-medium text-foreground">{log.itemName}</div>
-          {showAlert && (
-            <AlertTriangle className="h-4 w-4 text-yellow-500" />
-          )}
-          {log.isLoan && (
-            <Badge variant="outline" className="text-xs">Loan</Badge>
-          )}
+      <td className="p-3 align-top w-[200px]">
+        <div className="flex items-start gap-2">
+          <div className="font-medium text-foreground break-words min-w-0">{log.itemName}</div>
+          <div className="flex items-center gap-1 flex-shrink-0">
+            {showAlert && (
+              <AlertTriangle className="h-4 w-4 text-yellow-500" />
+            )}
+            {log.isLoan && (
+              <Badge variant="outline" className="text-xs">Loan</Badge>
+            )}
+          </div>
         </div>
       </td>
-      <td className="p-4 align-middle">
-        <div className="font-mono text-sm text-foreground">{log.itemId || 'N/A'}</div>
+      <td className="p-3 align-top w-[80px]">
+        <div className="font-mono text-sm text-foreground break-all">{log.itemId || 'N/A'}</div>
       </td>
-      <td className="p-4 align-middle">
+      <td className="p-3 align-top w-[80px]">
         <div className={`font-semibold ${
           log.quantity === 0 && (log.action === 'check-out' || log.action === 'delete') 
             ? 'text-red-500' 
@@ -113,17 +115,17 @@ export const ActivityLogsTableRow = ({ log }: ActivityLogsTableRowProps) => {
           {log.quantity}
         </div>
       </td>
-      <td className="p-4 align-middle">
-        <div className="text-foreground">{log.user}</div>
+      <td className="p-3 align-top w-[80px]">
+        <div className="text-foreground break-words">{log.user}</div>
       </td>
-      <td className="p-4 align-middle">
-        <div className="text-foreground">{log.location || 'Unknown'}</div>
+      <td className="p-3 align-top w-[100px]">
+        <div className="text-foreground break-words">{log.location || 'Unknown'}</div>
       </td>
-      <td className="p-4 align-middle">
-        <div className="text-sm text-muted-foreground">{log.subLocation || '-'}</div>
+      <td className="p-3 align-top w-[100px]">
+        <div className="text-sm text-muted-foreground break-words">{log.subLocation || '-'}</div>
       </td>
-      <td className="p-4 align-middle">
-        <div className="text-sm text-muted-foreground max-w-[200px] truncate" title={log.reason}>
+      <td className="p-3 align-top min-w-[250px]">
+        <div className="text-sm text-muted-foreground break-words leading-relaxed">
           {log.reason}
         </div>
       </td>

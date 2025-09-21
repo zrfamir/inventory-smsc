@@ -45,15 +45,15 @@ export const ActivityLogsTableHeader = ({ onSort, getSortIcon }: ActivityLogsTab
   return (
     <thead className="[&_tr]:border-b">
       <tr className="border-border hover:bg-transparent">
-        <SortableHeader field="timestamp" className="w-[140px]">Date & Time</SortableHeader>
-        <SortableHeader field="action">Action</SortableHeader>
-        <SortableHeader field="itemName">Item Name</SortableHeader>
-        <SortableHeader field="itemId">Item ID</SortableHeader>
-        <SortableHeader field="quantity">Quantity</SortableHeader>
-        <SortableHeader field="user">User</SortableHeader>
-        <SortableHeader field="location">Location</SortableHeader>
-        <StaticHeader>Sub-Location</StaticHeader>
-        <StaticHeader>Reason</StaticHeader>
+        <SortableHeader field="timestamp" className="w-[110px]">Date & Time</SortableHeader>
+        <SortableHeader field="action" className="w-[100px]">Action</SortableHeader>
+        <SortableHeader field="itemName" className="w-[200px]">Item Name</SortableHeader>
+        <SortableHeader field="itemId" className="w-[80px]">Item ID</SortableHeader>
+        <SortableHeader field="quantity" className="w-[80px]">Quantity</SortableHeader>
+        <SortableHeader field="user" className="w-[80px]">User</SortableHeader>
+        <SortableHeader field="location" className="w-[100px]">Location</SortableHeader>
+        <StaticHeader className="w-[100px]">Sub-Location</StaticHeader>
+        <StaticHeader className="w-auto min-w-[250px]">Reason</StaticHeader>
       </tr>
     </thead>
   );

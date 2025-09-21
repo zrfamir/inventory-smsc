@@ -120,7 +120,7 @@ export const ActivityLogsTable = ({ data }: ActivityLogsTableProps) => {
 
         {/* Table with sticky header */}
         <div className="relative overflow-auto border border-border rounded-md" style={{ maxHeight: '70vh' }}>
-          <table className="w-full caption-bottom text-sm">
+          <table className="w-full caption-bottom text-sm table-fixed">
             <ActivityLogsTableHeader onSort={handleSort} getSortIcon={getSortIcon} />
             <tbody className="[&_tr:last-child]:border-0">
               {paginatedData.map((log) => (
