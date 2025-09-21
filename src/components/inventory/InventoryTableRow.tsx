@@ -99,9 +99,6 @@ export const InventoryTableRow = ({
           <div className="text-sm text-muted-foreground">{item.subLocation}</div>
         )}
       </TableCell>
-      <TableCell className="py-2">
-        <div className="text-sm text-muted-foreground">View only</div>
-      </TableCell>
     </TableRow>
   );
 };
