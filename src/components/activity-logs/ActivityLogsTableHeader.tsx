@@ -1,0 +1,60 @@
+import { Button } from "@/components/ui/button";
+import { ChevronUp, ChevronDown, ChevronsUpDown } from "lucide-react";
+import { type ActivityLogSortField, type SortDirection } from "@/hooks/useActivityLogsSorting";
+
+interface ActivityLogsTableHeaderProps {
+  onSort: (field: ActivityLogSortField) => void;
+  getSortIcon: (field: ActivityLogSortField) => SortDirection | null;
+}
+
+export const ActivityLogsTableHeader = ({ onSort, getSortIcon }: ActivityLogsTableHeaderProps) => {
+  const getSortIconComponent = (field: ActivityLogSortField) => {
+    const sortDirection = getSortIcon(field);
+    if (sortDirection === 'asc') {
+      return <ChevronUp className="h-4 w-4" />;
+    } else if (sortDirection === 'desc') {
+      return <ChevronDown className="h-4 w-4" />;
+    }
+    return <ChevronsUpDown className="h-4 w-4 opacity-50" />;
+  };
+
+  const SortableHeader = ({ field, children, className = "" }: { 
+    field: ActivityLogSortField; 
+    children: React.ReactNode;
+    className?: string;
+  }) => (
+    <th className={`h-12 px-4 text-left align-middle font-medium text-muted-foreground sticky top-0 z-30 bg-card border-b border-border shadow-md ${className}`}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-auto p-0 font-medium text-muted-foreground hover:text-foreground justify-start"
+        onClick={() => onSort(field)}
+      >
+        {children}
+        {getSortIconComponent(field)}
+      </Button>
+    </th>
+  );
+
+  const StaticHeader = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
+    <th className={`h-12 px-4 text-left align-middle font-medium text-muted-foreground sticky top-0 z-30 bg-card border-b border-border shadow-md ${className}`}>
+      {children}
+    </th>
+  );
+
+  return (
+    <thead className="[&_tr]:border-b">
+      <tr className="border-border hover:bg-transparent">
+        <SortableHeader field="timestamp" className="w-[140px]">Date & Time</SortableHeader>
+        <SortableHeader field="action">Action</SortableHeader>
+        <SortableHeader field="itemName">Item Name</SortableHeader>
+        <SortableHeader field="itemId">Item ID</SortableHeader>
+        <SortableHeader field="quantity">Quantity</SortableHeader>
+        <SortableHeader field="user">User</SortableHeader>
+        <SortableHeader field="location">Location</SortableHeader>
+        <StaticHeader>Sub-Location</StaticHeader>
+        <StaticHeader>Reason</StaticHeader>
+      </tr>
+    </thead>
+  );
+};

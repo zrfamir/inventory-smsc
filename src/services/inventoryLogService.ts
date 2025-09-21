@@ -1,0 +1,130 @@
+import { localLogService } from './localStorage/localLogService';
+
+export interface InventoryLogEntry {
+  id: string;
+  itemId: number;
+  itemName: string;
+  action: 'add' | 'update' | 'delete' | 'check-in' | 'check-out' | 'import';
+  quantity: number;
+  user: string;
+  reason: string;
+  timestamp: string;
+  location: string;
+  subLocation?: string;
+  isLoan?: boolean; // New field to distinguish loans from other checkouts
+}
+
+class InventoryLogService {
+  private logs: InventoryLogEntry[] = [];
+  private subscribers: Array<(logs: InventoryLogEntry[]) => void> = [];
+  private isInitialized = false;
+
+  async ensureInitialized(): Promise<void> {
+    if (!this.isInitialized) {
+      await this.loadAllLogs();
+    }
+  }
+
+  async loadAllLogs(): Promise<InventoryLogEntry[]> {
+    try {
+      this.logs = await localLogService.getAllLogs();
+      this.isInitialized = true;
+      this.notify();
+      return this.logs;
+    } catch (error) {
+      console.error('Error loading logs:', error);
+      this.logs = [];
+      this.isInitialized = true;
+      this.notify();
+      return this.logs;
+    }
+  }
+
+  getAllLogs(): InventoryLogEntry[] {
+    return this.logs;
+  }
+
+  async addLogEntry(entry: {
+    itemId: number;
+    itemName: string;
+    action: InventoryLogEntry['action'];
+    quantity: number;
+    user?: string;
+    reason?: string;
+    location?: string;
+    subLocation?: string;
+    isLoan?: boolean;
+  }): Promise<void> {
+    try {
+      console.log('DEBUG: InventoryLogService.addLogEntry called with:', entry);
+      await localLogService.addLogEntry(entry);
+      
+      // Update local cache
+      this.logs = await localLogService.getAllLogs();
+      console.log('DEBUG: Updated local cache, new log count:', this.logs.length);
+      this.notify();
+      console.log('DEBUG: Notified all subscribers');
+    } catch (error) {
+      console.error('Error adding log entry:', error);
+      throw error;
+    }
+  }
+
+  async resetLogs(): Promise<void> {
+    try {
+      await localLogService.deleteAllLogs();
+      this.logs = [];
+      this.notify();
+    } catch (error) {
+      console.error('Error resetting logs:', error);
+      throw error;
+    }
+  }
+
+  subscribe(callback: (logs: InventoryLogEntry[]) => void) {
+    this.subscribers.push(callback);
+    return () => {
+      this.subscribers = this.subscribers.filter(sub => sub !== callback);
+    };
+  }
+
+  private notify() {
+    this.subscribers.forEach(callback => callback([...this.logs]));
+  }
+
+  // Convenience methods for common log operations
+  logItemAdd(itemId: number, itemName: string, quantity: number, user = 'System', reason = 'Item added'): void {
+    this.addLogEntry({
+      itemId,
+      itemName,
+      action: 'add',
+      quantity,
+      user,
+      reason,
+    });
+  }
+
+  logItemUpdate(itemId: number, itemName: string, user = 'System', reason = 'Item updated'): void {
+    this.addLogEntry({
+      itemId,
+      itemName,
+      action: 'update',
+      quantity: 0,
+      user,
+      reason,
+    });
+  }
+
+  logItemDelete(itemId: number, itemName: string, quantity: number, user = 'System', reason = 'Item deleted'): void {
+    this.addLogEntry({
+      itemId,
+      itemName,
+      action: 'delete',
+      quantity,
+      user,
+      reason,
+    });
+  }
+}
+
+export const inventoryLogService = new InventoryLogService();

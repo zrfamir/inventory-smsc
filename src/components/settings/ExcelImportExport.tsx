@@ -1,0 +1,363 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { FileSpreadsheet, Upload, Download, FileDown, Activity, Monitor, FolderOpen, ChevronDown, ChevronUp, Info } from "lucide-react";
+import { SectionHeader } from "@/components/ui/section-header";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { excelService } from "@/services/excelService";
+import { inventoryDataService } from "@/services/inventoryDataService";
+import { categoryService, brandService, inventoryLogService } from "@/services";
+import { electronExportService } from "@/services/desktop/electronExportService";
+
+export const ExcelImportExport = () => {
+  const { toast } = useToast();
+  const [showDetails, setShowDetails] = useState(false);
+
+  // Check if running in Electron desktop app
+  const isDesktop = () => {
+    return !!(window && (window as any).process && (window as any).process.type);
+  };
+
+  const handleExcelImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
+    try {
+      toast({
+        title: "Intelligent Import Started",
+        description: `Processing ${file.name} with smart duplicate detection...`,
+      });
+      
+      const data = await excelService.importFromExcel(file);
+      console.log("Parsed Excel data:", data);
+      
+      if (data.length === 0) {
+        toast({
+          title: "No Data Found",
+          description: "The file doesn't contain any valid inventory data.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      // Import using intelligent import service
+      const { intelligentImportService } = await import("@/services/excel/intelligentImportService");
+      const result = await intelligentImportService.importWithIntelligentMerge(data);
+      
+      // Show detailed results
+      if (result.errors.length > 0) {
+        console.error('Import errors:', result.errors);
+        toast({
+          title: "Import Completed with Issues",
+          description: `${result.summary}. Check console for error details.`,
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Import Successful",
+          description: result.summary,
+        });
+      }
+      
+      // Clear the input
+      event.target.value = '';
+    } catch (error) {
+      console.error("Import error:", error);
+      toast({
+        title: "Import Failed",
+        description: error instanceof Error ? error.message : "There was an error processing the file. Please check the format.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleCompleteExport = async () => {
+    try {
+      await inventoryDataService.ensureInitialized();
+      const currentData = inventoryDataService.getAllItems().map(item => ({
+        itemId: item.itemId,
+        name: item.name,
+        partNumber: item.partNumber,
+        category: item.category,
+        description: item.description,
+        brand: item.brand,
+        location: item.location,
+        subLocation: item.subLocation,
+        quantity: item.quantity
+      }));
+
+      if (isDesktop()) {
+        // Desktop: Use native file save dialog
+        const result = await electronExportService.exportWithSaveDialog(currentData, 'complete');
+        if (result && result.success) {
+          toast({
+            title: "Export Successful",
+            description: `Complete data exported to: ${result.filePath}`,
+          });
+        }
+      } else {
+        // Web: Traditional download
+        const success = excelService.exportAllDataToExcel(currentData);
+        if (success) {
+          toast({
+            title: "Export Complete",
+            description: "Multi-sheet Excel file with complete system data has been downloaded.",
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Export error:", error);
+      toast({
+        title: "Export Failed",
+        description: "There was an error generating the Excel file.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleAutoSaveToDocuments = async () => {
+    try {
+      await inventoryDataService.ensureInitialized();
+      const currentData = inventoryDataService.getAllItems().map(item => ({
+        itemId: item.itemId,
+        name: item.name,
+        partNumber: item.partNumber,
+        category: item.category,
+        description: item.description,
+        brand: item.brand,
+        location: item.location,
+        subLocation: item.subLocation,
+        quantity: item.quantity
+      }));
+
+      const result = await electronExportService.autoSaveToDocuments(currentData, 'complete');
+      if (result && result.success) {
+        toast({
+          title: "Auto-Save Successful",
+          description: `Complete data saved to Documents/InventoryManager folder`,
+        });
+      }
+    } catch (error) {
+      console.error("Auto-save error:", error);
+      toast({
+        title: "Auto-Save Failed",
+        description: "There was an error saving the file.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleInventoryOnlyExport = async () => {
+    try {
+      await inventoryDataService.ensureInitialized();
+      const currentData = inventoryDataService.getAllItems();
+      
+      if (isDesktop()) {
+        const result = await electronExportService.exportWithSaveDialog(currentData, 'inventory');
+        if (result && result.success) {
+          toast({
+            title: "Inventory Export Successful",
+            description: `Inventory data exported to: ${result.filePath}`,
+          });
+        }
+      } else {
+        const success = excelService.exportToExcel(currentData);
+        if (success) {
+          toast({
+            title: "Inventory Export Complete",
+            description: "Inventory data has been exported to Excel.",
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Export error:", error);
+      toast({
+        title: "Export Failed",
+        description: "There was an error generating the Excel file.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleLogsExport = async () => {
+    try {
+      const logs = inventoryLogService.getAllLogs();
+      
+      if (isDesktop()) {
+        const result = await electronExportService.exportWithSaveDialog(logs, 'logs');
+        if (result && result.success) {
+          toast({
+            title: "Logs Export Successful",
+            description: `Activity logs exported to: ${result.filePath}`,
+          });
+        }
+      } else {
+        const success = excelService.exportLogsToExcel();
+        if (success) {
+          toast({
+            title: "Logs Export Complete",
+            description: "Activity logs have been exported to Excel.",
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Export error:", error);
+      toast({
+        title: "Export Failed",
+        description: "There was an error generating the Excel file.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  return (
+    <Card className="bg-card border-border">
+      <CardHeader>
+        <CardTitle className="flex items-center space-x-2">
+          <FileSpreadsheet className="h-5 w-5 text-accent" />
+          <span>Excel Import/Export</span>
+        </CardTitle>
+        <CardDescription>
+          Import/export inventory data with organized multi-sheet Excel files
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Desktop App Indicator */}
+        {isDesktop() && (
+          <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
+            <div className="flex items-center space-x-2">
+              <Monitor className="h-4 w-4 text-primary" />
+              <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30">
+                Desktop App
+              </Badge>
+              <span className="text-sm text-foreground">Enhanced file management available</span>
+            </div>
+          </div>
+        )}
+
+        {/* Import Section */}
+        <div className="space-y-4">
+          <div>
+            <h4 className="font-medium text-foreground mb-2 flex items-center">
+              <Upload className="h-4 w-4 mr-2" />
+              Import from Excel
+            </h4>
+            <p className="text-sm text-muted-foreground mb-4">
+              Upload Excel files (.xlsx, .xls) or CSV files. Smart import detects existing records and updates them instead of creating duplicates.
+            </p>
+            <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent/50 transition-colors">
+              <input
+                type="file"
+                accept=".xlsx,.xls,.csv"
+                onChange={handleExcelImport}
+                className="hidden"
+                id="excelImport"
+              />
+              <label htmlFor="excelImport" className="cursor-pointer">
+                <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">
+                  Click to select file or drag and drop
+                </p>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <Separator className="bg-border" />
+        
+        {/* Export Section */}
+        <div className="space-y-4">
+          <h4 className="font-medium text-foreground mb-2 flex items-center">
+            <Download className="h-4 w-4 mr-2" />
+            Export Options
+          </h4>
+          
+          <div className="grid gap-4 md:grid-cols-3">
+            <Button 
+              onClick={handleCompleteExport}
+              className="flex flex-col items-center space-y-2 h-auto py-4 bg-accent text-accent-foreground hover:bg-accent/90"
+            >
+              <FileSpreadsheet className="h-6 w-6" />
+              <div className="text-center">
+                <div className="font-medium">Complete Export</div>
+                <div className="text-xs opacity-80">
+                  {isDesktop() ? "Choose save location" : "Download to browser"}
+                </div>
+              </div>
+            </Button>
+            
+            <Button 
+              onClick={handleInventoryOnlyExport}
+              variant="outline"
+              className="flex flex-col items-center space-y-2 h-auto py-4"
+            >
+              <FileDown className="h-6 w-6" />
+              <div className="text-center">
+                <div className="font-medium">Inventory Only</div>
+                <div className="text-xs opacity-80">
+                  {isDesktop() ? "Choose save location" : "Download to browser"}
+                </div>
+              </div>
+            </Button>
+            
+            <Button 
+              onClick={handleLogsExport}
+              variant="outline"
+              className="flex flex-col items-center space-y-2 h-auto py-4"
+            >
+              <Activity className="h-6 w-6" />
+              <div className="text-center">
+                <div className="font-medium">Activity Logs</div>
+                <div className="text-xs opacity-80">
+                  {isDesktop() ? "Choose save location" : "Download to browser"}
+                </div>
+              </div>
+            </Button>
+          </div>
+
+        </div>
+        
+        {/* Show/Hide Details */}
+        <Collapsible open={showDetails} onOpenChange={setShowDetails}>
+          <CollapsibleTrigger asChild>
+            <Button
+              variant="ghost"
+              className="w-full justify-between p-3 h-auto text-left hover:bg-muted/50 rounded-lg"
+            >
+              <div className="flex items-center gap-2">
+                <Info className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium">Advanced Details & Features</span>
+              </div>
+              {showDetails ? (
+                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              )}
+            </Button>
+          </CollapsibleTrigger>
+          
+          <CollapsibleContent className="space-y-6 pt-4">
+            <Separator className="bg-border" />
+            
+            {/* Export Details */}
+            <SectionHeader 
+              title="Export Structure"
+              descriptionTooltip={`Complete Export (5 Sheets): Inventory • Activity Logs • Brands • Categories • Locations. ${isDesktop() ? "Desktop App Benefits: Native file dialogs, direct PC saving, Documents auto-save, keyboard shortcuts (Ctrl+E)" : "Benefits: Organized data structure, easy filtering, better data analysis, professional formatting"}`}
+            />
+            
+            <Separator className="bg-border" />
+            
+            {/* Import Guidelines */}
+            <SectionHeader 
+              title="Smart Import Features"
+              descriptionTooltip="Intelligent Duplicate Detection: Primary: Item ID/SKU match • Secondary: Part Number match • Fallback: Name + Location match. Smart Merging: Updates existing records instead of duplicating • Preserves activity logs • Maintains data relationships. Supported Formats: Multi-sheet Excel (.xlsx, .xls) • Single sheet/CSV • Auto-format detection"
+            />
+          </CollapsibleContent>
+        </Collapsible>
+      </CardContent>
+    </Card>
+  );
+};

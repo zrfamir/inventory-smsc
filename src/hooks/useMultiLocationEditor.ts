@@ -1,0 +1,420 @@
+import { useState, useEffect, useCallback } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { localMultiLocationInventoryService as multiLocationInventoryService } from "@/services/localStorage/localMultiLocationInventoryService";
+import { inventoryDataService } from "@/services/inventoryDataService";
+
+import { type MultiLocationItem, type CreateItemTemplateData } from "@/types/multiLocationInventory";
+import { type Location } from "@/types/inventory";
+
+interface LocationEntry {
+  id: string;
+  location: string;
+  subLocation: string;
+  quantity: string;
+  lowStockThreshold: string;
+}
+
+interface FormData {
+  itemId: string;
+  name: string;
+  partNumber: string;
+  brand: string;
+  category: string;
+  description: string;
+  stockAlertEnabled: boolean;
+}
+
+interface UseMultiLocationEditorProps {
+  item?: MultiLocationItem | null;
+  onSuccess?: () => void;
+}
+
+export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEditorProps) => {
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  
+  // Form data for item template
+  const [formData, setFormData] = useState<FormData>({
+    itemId: "",
+    name: "",
+    partNumber: "",
+    brand: "",
+    category: "",
+    description: "",
+    stockAlertEnabled: true,
+  });
+
+  // Location entries
+  const [locationEntries, setLocationEntries] = useState<LocationEntry[]>([]);
+
+  // Debug wrapper for setLocationEntries
+  const debugSetLocationEntries = (newEntries: LocationEntry[] | ((prev: LocationEntry[]) => LocationEntry[])) => {
+    setLocationEntries(prev => {
+      const result = typeof newEntries === 'function' ? newEntries(prev) : newEntries;
+      return result;
+    });
+  };
+
+  // Available options
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [brands, setBrands] = useState<string[]>([]);
+
+  // Load available options
+  useEffect(() => {
+    setLocations(inventoryDataService.getLocations());
+    setCategories(inventoryDataService.getCategories());
+    setBrands(inventoryDataService.getBrands());
+
+    const unsubscribeLocations = inventoryDataService.subscribeToLocations(setLocations);
+    const unsubscribeCategories = inventoryDataService.subscribeToCategories(setCategories);
+    const unsubscribeBrands = inventoryDataService.subscribeToBrands(setBrands);
+
+    return () => {
+      unsubscribeLocations();
+      unsubscribeCategories();
+      unsubscribeBrands();
+    };
+  }, []);
+
+  // Track if we've initialized for add mode to prevent clearing existing entries
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  useEffect(() => {
+    if (item) {
+      setFormData({
+        itemId: item.template.itemId,
+        name: item.template.name,
+        partNumber: item.template.partNumber || "",
+        brand: item.template.brand || "",
+        category: item.template.category,
+        description: item.template.description || "",
+        stockAlertEnabled: item.template.stockAlertEnabled ?? true,
+      });
+
+      const entries: LocationEntry[] = item.locations.map(loc => ({
+        id: loc.id,
+        location: loc.location,
+        subLocation: loc.subLocation || "",
+        quantity: loc.quantity.toString(),
+        lowStockThreshold: loc.lowStockThreshold.toString(),
+      }));
+      setLocationEntries(entries);
+      console.log('📍 useMultiLocationEditor: Set entries from item:', entries);
+      setIsInitialized(true);
+    } else if (!isInitialized) {
+      // Only clear state when first entering add mode, not on every re-render
+      setFormData({
+        itemId: "",
+        name: "",
+        partNumber: "",
+        brand: "",
+        category: "",
+        description: "",
+        stockAlertEnabled: true,
+      });
+      setLocationEntries([]);
+      console.log('🧹 useMultiLocationEditor: Cleared entries for add mode');
+      setIsInitialized(true);
+    }
+  }, [item, isInitialized]);
+
+  // Debug useEffect to monitor locationEntries changes
+  useEffect(() => {
+    console.log('🔍 locationEntries state changed:', locationEntries);
+  }, [locationEntries]);
+
+  const updateFormData = useCallback((updates: Partial<FormData>) => {
+    setFormData(prev => ({ ...prev, ...updates }));
+    // Clear related errors
+    setErrors(prev => {
+      const newErrors = { ...prev };
+      Object.keys(updates).forEach(key => {
+        delete newErrors[key];
+      });
+      return newErrors;
+    });
+  }, []);
+
+  const generateItemId = useCallback(async () => {
+    try {
+      // Use local storage-based ID generation
+      const allItems = inventoryDataService.getAllItems();
+      const existingIds = allItems.map(item => item.itemId);
+      
+      // Extract numeric parts from existing A000 format IDs
+      const numericIds = existingIds
+        .filter(id => /^A\d{3}$/.test(id))
+        .map(id => parseInt(id.substring(1)))
+        .sort((a, b) => a - b);
+      
+      // Find the first gap in the sequence, starting from 1
+      let nextId = 1;
+      for (const id of numericIds) {
+        if (id === nextId) {
+          nextId++;
+        } else if (id > nextId) {
+          // Found a gap, use the current nextId
+          break;
+        }
+      }
+      
+      // Format as A000 with zero-padding
+      const formattedId = `A${nextId.toString().padStart(3, '0')}`;
+      
+      console.log(`Generated item ID: ${formattedId} (existing IDs: ${existingIds.length})`);
+      
+      toast({
+        title: "ID Generated",
+        description: `Generated unique item ID: ${formattedId}`,
+      });
+      
+      return formattedId;
+    } catch (error) {
+      console.error('Error in generateItemId:', error);
+      toast({
+        title: "ID Generation Error",
+        description: "Failed to generate item ID.",
+        variant: "destructive",
+      });
+      // Simple fallback that still follows A000 format
+      const timestamp = Date.now().toString().slice(-3);
+      return `A${timestamp}`;
+    }
+  }, [toast]);
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    // Validate basic info
+    if (!formData.itemId.trim()) newErrors.itemId = "Item ID is required";
+    if (!formData.name.trim()) newErrors.name = "Item name is required";
+    if (!formData.category.trim()) newErrors.category = "Category is required";
+
+    // Validate locations
+    if (locationEntries.length === 0) {
+      newErrors.locations = "At least one location is required";
+    } else {
+      // Check for duplicates and invalid entries
+      const locationCombos = new Set<string>();
+      let hasInvalidEntry = false;
+
+      for (const entry of locationEntries) {
+        if (!entry.location.trim()) {
+          newErrors.locations = "All locations must have a location selected";
+          hasInvalidEntry = true;
+          break;
+        }
+
+        if (!entry.quantity || parseInt(entry.quantity) < 0) {
+          newErrors.locations = "All locations must have valid quantities";
+          hasInvalidEntry = true;
+          break;
+        }
+
+        const combo = `${entry.location}|${entry.subLocation}`;
+        if (locationCombos.has(combo)) {
+          newErrors.locations = "Duplicate location combinations are not allowed";
+          hasInvalidEntry = true;
+          break;
+        }
+        locationCombos.add(combo);
+      }
+    }
+
+    // Check if item ID already exists (for new items)
+    if (!item && formData.itemId) {
+      // Check both old and new inventory systems
+      const existingOld = inventoryDataService.getItemByItemId(formData.itemId);
+      if (existingOld) {
+        newErrors.itemId = "Item ID already exists in legacy inventory";
+      } else {
+        // Check new multi-location system
+        try {
+          // This will be checked server-side, but we can add a client-side check if needed
+          // For now, we'll rely on server-side validation and show a better error message
+        } catch (error) {
+          // Server-side will catch duplicates
+        }
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const saveItem = useCallback(async (): Promise<boolean> => {
+    if (!validateForm()) {
+      toast({
+        title: "Validation Error",
+        description: "Please fix the errors before saving",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    setIsLoading(true);
+    
+    try {
+      if (item) {
+        // Update existing item
+        await multiLocationInventoryService.updateItemTemplate(item.template.id, {
+          itemId: formData.itemId,
+          name: formData.name,
+          partNumber: formData.partNumber,
+          category: formData.category,
+          brand: formData.brand,
+          description: formData.description,
+          stockAlertEnabled: formData.stockAlertEnabled,
+        });
+
+        // Handle location updates (simplified - you might want more sophisticated sync)
+        const currentLocationIds = item.locations.map(loc => loc.id);
+        const updatedLocationIds = locationEntries.filter(entry => 
+          currentLocationIds.includes(entry.id)
+        ).map(entry => entry.id);
+
+        // Remove deleted locations
+        for (const currentId of currentLocationIds) {
+          if (!updatedLocationIds.includes(currentId)) {
+            await multiLocationInventoryService.deleteItemLocation(currentId);
+          }
+        }
+
+        // Update existing and create new locations
+        for (const entry of locationEntries) {
+          if (currentLocationIds.includes(entry.id)) {
+            // Update existing
+            await multiLocationInventoryService.updateItemLocation(entry.id, {
+              itemTemplateId: item.template.id,
+              location: entry.location,
+              subLocation: entry.subLocation || undefined,
+              quantity: parseInt(entry.quantity),
+              lowStockThreshold: parseInt(entry.lowStockThreshold),
+            });
+          } else {
+            // Create new
+            await multiLocationInventoryService.createItemLocation({
+              itemTemplateId: item.template.id,
+              location: entry.location,
+              subLocation: entry.subLocation || undefined,
+              quantity: parseInt(entry.quantity),
+              lowStockThreshold: parseInt(entry.lowStockThreshold),
+            });
+          }
+        }
+
+        toast({
+          title: "Item Updated",
+          description: `${formData.name} has been updated successfully`,
+        });
+      } else {
+        // Create new item
+        const template = await multiLocationInventoryService.createItemTemplate({
+          itemId: formData.itemId,
+          name: formData.name,
+          partNumber: formData.partNumber,
+          category: formData.category,
+          brand: formData.brand,
+          description: formData.description,
+          stockAlertEnabled: formData.stockAlertEnabled,
+        });
+
+        // Create locations
+        for (const entry of locationEntries) {
+          await multiLocationInventoryService.createItemLocation({
+            itemTemplateId: template.id,
+            location: entry.location,
+            subLocation: entry.subLocation || undefined,
+            quantity: parseInt(entry.quantity),
+            lowStockThreshold: parseInt(entry.lowStockThreshold),
+          });
+        }
+
+        // Also add to main inventory system for dashboard compatibility
+        const totalQuantity = locationEntries.reduce((sum, entry) => sum + parseInt(entry.quantity), 0);
+        const primaryLocation = locationEntries[0]; // Use first location as primary
+        
+        await inventoryDataService.addItem({
+          itemId: formData.itemId,
+          name: formData.name,
+          partNumber: formData.partNumber,
+          brand: formData.brand,
+          category: formData.category,
+          quantity: totalQuantity,
+          lowStockThreshold: parseInt(primaryLocation.lowStockThreshold),
+          location: primaryLocation.location,
+          subLocation: primaryLocation.subLocation || undefined,
+          description: formData.description,
+        });
+
+        toast({
+          title: "Item Created",
+          description: `${formData.name} has been added to inventory`,
+        });
+      }
+
+      onSuccess?.();
+      return true;
+    } catch (error) {
+      console.error('Error saving item:', error);
+      
+      // Handle specific database errors
+      let errorMessage = "Failed to save item";
+      if (error && typeof error === 'object' && 'code' in error) {
+        switch (error.code) {
+          case '23505':
+            if (error.message?.includes('item_id_key')) {
+              errorMessage = `Item ID "${formData.itemId}" already exists. Please use a different ID or generate a new one.`;
+            } else {
+              errorMessage = "This item configuration already exists";
+            }
+            break;
+          default:
+            errorMessage = error.message || "Failed to save item";
+        }
+      } else if (error instanceof Error) {
+        errorMessage = error.message;
+      }
+      
+      toast({
+        title: "Save Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  }, [formData, locationEntries, item, toast, onSuccess]);
+
+  const refreshBrands = useCallback(async () => {
+    try {
+      await inventoryDataService.refreshBrands();
+      setBrands(inventoryDataService.getBrands());
+    } catch (error) {
+      console.error('Error refreshing brands:', error);
+      toast({
+        title: "Error",
+        description: "Failed to refresh brands list",
+        variant: "destructive",
+      });
+    }
+  }, [toast]);
+
+  return {
+    formData,
+    updateFormData,
+    locationEntries,
+    setLocationEntries: debugSetLocationEntries,
+    locations,
+    categories,
+    brands,
+    errors,
+    isLoading,
+    saveItem,
+    generateItemId,
+    refreshBrands,
+  };
+};
