@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageLayout } from "@/components/ui/page-layout";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
@@ -6,13 +7,23 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle, Package, Edit } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { RestockDialog } from "@/components/RestockDialog";
 
 const StockAlerts = () => {
-  const { data: inventoryData } = useUnifiedInventoryData();
+  const { data: inventoryData, updateItem } = useUnifiedInventoryData();
   const navigate = useNavigate();
+  const [restockingItem, setRestockingItem] = useState<any>(null);
 
-  const handleEditItem = (item: any) => {
-    navigate(`/editor?itemId=${encodeURIComponent(item.itemId)}`);
+  const handleRestockItem = (item: any) => {
+    setRestockingItem(item);
+  };
+
+  const handleConfirmRestock = async (item: any, addedQuantity: number) => {
+    const updatedItem = {
+      ...item,
+      quantity: item.quantity + addedQuantity
+    };
+    await updateItem(updatedItem);
   };
 
   // Calculate alert statistics using per-item thresholds
@@ -92,7 +103,7 @@ const StockAlerts = () => {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => handleEditItem(item)}
+                              onClick={() => handleRestockItem(item)}
                               className="border-destructive/30 text-destructive hover:bg-destructive/10"
                             >
                               <Edit className="h-3 w-3 mr-1" />
@@ -120,11 +131,11 @@ const StockAlerts = () => {
                             <Button
                               variant="outline"
                               size="sm"
-                              onClick={() => handleEditItem(item)}
+                              onClick={() => handleRestockItem(item)}
                               className="border-warning/30 text-warning hover:bg-warning/10"
                             >
                               <Edit className="h-3 w-3 mr-1" />
-                              Update
+                              Restock
                             </Button>
                           </div>
                         ))}
@@ -145,6 +156,13 @@ const StockAlerts = () => {
             </Card>
           )}
           </ErrorBoundary>
+
+          <RestockDialog
+            item={restockingItem}
+            open={!!restockingItem}
+            onOpenChange={(open) => !open && setRestockingItem(null)}
+            onRestock={handleConfirmRestock}
+          />
       </div>
     </PageLayout>
   );
