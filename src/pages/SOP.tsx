@@ -45,10 +45,6 @@ const SOP = () => {
   ]);
   
   const [editMode, setEditMode] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(() => {
-    const stored = localStorage.getItem('showAdvanced');
-    return stored ? JSON.parse(stored) : false;
-  });
   const [selectedSop, setSelectedSop] = useState<SOPItem | null>(null);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -60,24 +56,6 @@ const SOP = () => {
   
   const { toast } = useToast();
 
-  // Listen for changes in advanced toggle from localStorage
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const stored = localStorage.getItem('showAdvanced');
-      setShowAdvanced(stored ? JSON.parse(stored) : false);
-    };
-
-    // Listen for storage changes
-    window.addEventListener('storage', handleStorageChange);
-    
-    // Also poll for changes since localStorage events don't fire in the same tab
-    const interval = setInterval(handleStorageChange, 100);
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange);
-      clearInterval(interval);
-    };
-  }, []);
 
   const handleAddSop = () => {
     setFormData({ title: "", description: "", content: "", category: "" });
@@ -154,18 +132,16 @@ const SOP = () => {
       titleIcon={<FileText className="w-6 h-6" />}
       headerActions={
         <div className="flex items-center gap-4">
-          {showAdvanced && (
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="edit-mode"
-                checked={editMode}
-                onCheckedChange={setEditMode}
-              />
-              <Label htmlFor="edit-mode" className="text-sm font-medium">
-                Edit Mode
-              </Label>
-            </div>
-          )}
+          <div className="flex items-center space-x-2">
+            <Switch
+              id="edit-mode"
+              checked={editMode}
+              onCheckedChange={setEditMode}
+            />
+            <Label htmlFor="edit-mode" className="text-sm font-medium">
+              Edit Mode
+            </Label>
+          </div>
           <Button onClick={handleAddSop} className="gap-2">
             <Plus className="w-4 h-4" />
             Add SOP
