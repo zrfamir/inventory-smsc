@@ -1,14 +1,26 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Trash2, RotateCcw } from "lucide-react";
+import { Trash2, RotateCcw, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect } from "react";
 import { inventoryDataService } from "@/services/inventoryDataService";
 import { inventoryLogService } from "@/services";
 
 export const DataManagement = () => {
   const { toast } = useToast();
+  
+  const [showAdvanced, setShowAdvanced] = useState(() => {
+    const stored = localStorage.getItem('showAdvanced');
+    return stored ? JSON.parse(stored) : false;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('showAdvanced', JSON.stringify(showAdvanced));
+  }, [showAdvanced]);
 
   const handleResetInventory = async () => {
     try {
@@ -70,17 +82,49 @@ export const DataManagement = () => {
   };
 
   return (
-    <Card className="bg-card border-border">
-      <CardHeader>
-        <CardTitle className="flex items-center space-x-2">
-          <RotateCcw className="h-5 w-5 text-accent" />
-          <span>Data Management</span>
-        </CardTitle>
-        <CardDescription>
-          Reset or clear data from the inventory system
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="space-y-6">
+      {/* Advanced Mode Toggle */}
+      <Card className="bg-card border-border">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <Settings className="h-5 w-5 text-accent" />
+            <span>Advanced Settings</span>
+          </CardTitle>
+          <CardDescription>
+            Enable advanced features and options throughout the application
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label htmlFor="advanced-mode" className="text-base">
+                Advanced Mode
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Enable advanced features like edit modes and additional controls
+              </p>
+            </div>
+            <Switch
+              id="advanced-mode"
+              checked={showAdvanced}
+              onCheckedChange={setShowAdvanced}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Data Management */}
+      <Card className="bg-card border-border">
+        <CardHeader>
+          <CardTitle className="flex items-center space-x-2">
+            <RotateCcw className="h-5 w-5 text-accent" />
+            <span>Data Management</span>
+          </CardTitle>
+          <CardDescription>
+            Reset or clear data from the inventory system
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
         <div className="grid gap-4 md:grid-cols-3">
           <AlertDialog>
             <AlertDialogTrigger asChild>
@@ -153,5 +197,6 @@ export const DataManagement = () => {
         </div>
       </CardContent>
     </Card>
+    </div>
   );
 };
