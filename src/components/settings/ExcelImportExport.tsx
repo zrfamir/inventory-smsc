@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { FileSpreadsheet, Upload, Download, FileDown, Activity, Monitor, FolderOpen, ChevronDown, ChevronUp, Info } from "lucide-react";
+import { FileSpreadsheet, Upload, Download, FileDown, Activity, Monitor, FolderOpen, ChevronDown, ChevronUp, Info, ImageIcon, Archive } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { excelService } from "@/services/excelService";
 import { inventoryDataService } from "@/services/inventoryDataService";
 import { categoryService, brandService, inventoryLogService } from "@/services";
 import { electronExportService } from "@/services/desktop/electronExportService";
+import { imageExportService } from "@/services/imageExportService";
 
 export const ExcelImportExport = () => {
   const { toast } = useToast();
@@ -213,6 +214,70 @@ export const ExcelImportExport = () => {
     }
   };
 
+  const handleImageExport = async () => {
+    try {
+      await imageExportService.exportAllImages();
+      toast({
+        title: "Images Export Complete",
+        description: "All item images have been exported as a ZIP file.",
+      });
+    } catch (error) {
+      console.error("Image export error:", error);
+      toast({
+        title: "Export Failed",
+        description: error instanceof Error ? error.message : "There was an error exporting the images.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleImageImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith('.zip')) {
+      toast({
+        title: "Invalid File",
+        description: "Please select a ZIP file containing images.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      toast({
+        title: "Image Import Started",
+        description: `Processing ${file.name}...`,
+      });
+
+      const result = await imageExportService.importImages(file);
+      
+      if (result.errors.length > 0) {
+        console.warn('Import warnings:', result.errors);
+        toast({
+          title: "Images Imported with Issues",
+          description: `${result.success} images imported successfully. ${result.errors.length} had issues.`,
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Images Import Successful",
+          description: `${result.success} images imported successfully.`,
+        });
+      }
+
+      // Clear the input
+      event.target.value = '';
+    } catch (error) {
+      console.error("Image import error:", error);
+      toast({
+        title: "Import Failed",
+        description: error instanceof Error ? error.message : "There was an error processing the image file.",
+        variant: "destructive"
+      });
+    }
+  };
+
   return (
     <Card className="bg-card border-border">
       <CardHeader>
@@ -317,7 +382,50 @@ export const ExcelImportExport = () => {
               </div>
             </Button>
           </div>
-
+        </div>
+        
+        <Separator className="bg-border" />
+        
+        {/* Image Import/Export Section */}
+        <div className="space-y-4">
+          <h4 className="font-medium text-foreground mb-2 flex items-center">
+            <ImageIcon className="h-4 w-4 mr-2" />
+            Image Management
+          </h4>
+          <p className="text-sm text-muted-foreground mb-4">
+            Export all item images as a ZIP file or import images from a ZIP file. Images are automatically matched to items by ID.
+          </p>
+          
+          <div className="grid gap-4 md:grid-cols-2">
+            <Button 
+              onClick={handleImageExport}
+              variant="outline"
+              className="flex flex-col items-center space-y-2 h-auto py-4"
+            >
+              <Archive className="h-6 w-6" />
+              <div className="text-center">
+                <div className="font-medium">Export Images</div>
+                <div className="text-xs opacity-80">Download as ZIP file</div>
+              </div>
+            </Button>
+            
+            <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent/50 transition-colors">
+              <input
+                type="file"
+                accept=".zip"
+                onChange={handleImageImport}
+                className="hidden"
+                id="imageImport"
+              />
+              <label htmlFor="imageImport" className="cursor-pointer">
+                <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+                <div className="text-center">
+                  <div className="font-medium text-sm">Import Images</div>
+                  <div className="text-xs text-muted-foreground">Select ZIP file</div>
+                </div>
+              </label>
+            </div>
+          </div>
         </div>
         
         {/* Show/Hide Details */}
@@ -354,6 +462,14 @@ export const ExcelImportExport = () => {
             <SectionHeader 
               title="Smart Import Features"
               descriptionTooltip="Intelligent Duplicate Detection: Primary: Item ID/SKU match • Secondary: Part Number match • Fallback: Name + Location match. Smart Merging: Updates existing records instead of duplicating • Preserves activity logs • Maintains data relationships. Supported Formats: Multi-sheet Excel (.xlsx, .xls) • Single sheet/CSV • Auto-format detection"
+            />
+            
+            <Separator className="bg-border" />
+            
+            {/* Image Management Details */}
+            <SectionHeader 
+              title="Image Management"
+              descriptionTooltip="Export: Creates ZIP file with all item images • Includes mapping file for reference • Preserves image quality. Import: Accepts ZIP files • Auto-matches images to items by filename pattern (ItemID_ImageNumber.extension) • Uses mapping file if available • Supports JPG, PNG, GIF, WEBP formats"
             />
           </CollapsibleContent>
         </Collapsible>
