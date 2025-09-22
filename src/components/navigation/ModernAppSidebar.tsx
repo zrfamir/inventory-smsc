@@ -51,16 +51,16 @@ const primaryNavItems = [
     url: "/logs", 
     icon: Activity,
     description: "Transaction History"
-  },
+  }
+];
+
+const managementNavItems = [
   { 
     title: "Stock Alerts", 
     url: "/stock-alerts", 
     icon: AlertTriangle,
     description: "Low Stock Warnings"
-  }
-];
-
-const managementNavItems = [
+  },
   { 
     title: "Item Editor", 
     url: "/editor", 
