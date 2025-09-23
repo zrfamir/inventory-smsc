@@ -35,7 +35,7 @@ export const InventoryTableHeader = ({ onSort, getSortIcon }: InventoryTableHead
   );
 
   return (
-    <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur-sm border-b border-border shadow-lg">
+    <TableHeader className="sticky top-0 z-[5] bg-card/95 backdrop-blur-sm border-b border-border shadow-lg">
       <TableRow className="border-border hover:bg-transparent">
         <SortableHeader field="itemId">Item ID</SortableHeader>
         <SortableHeader field="name">Name & Description</SortableHeader>
