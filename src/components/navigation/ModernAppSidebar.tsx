@@ -82,7 +82,7 @@ const managementNavItems = [
 ];
 
 export function ModernAppSidebar({ totalItems }: ModernAppSidebarProps) {
-  const { state } = useSidebar();
+  const { state, setOpen } = useSidebar();
   const location = useLocation();
   const isCollapsed = state === "collapsed";
   const [showManagement, setShowManagement] = useState(() => {
@@ -99,6 +99,15 @@ export function ModernAppSidebar({ totalItems }: ModernAppSidebarProps) {
     const newState = !showManagement;
     setShowManagement(newState);
     localStorage.setItem('showManagement', JSON.stringify(newState));
+  };
+
+  // Auto-hover functionality
+  const handleMouseEnter = () => {
+    setOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    setOpen(false);
   };
 
   const NavItem = ({ item, isMain = false }: { item: any; isMain?: boolean }) => {
@@ -150,7 +159,12 @@ export function ModernAppSidebar({ totalItems }: ModernAppSidebarProps) {
   };
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border/50 bg-background/95 backdrop-blur-sm">
+    <Sidebar 
+      collapsible="icon" 
+      className="border-r border-border/50 bg-background/95 backdrop-blur-sm"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
       {/* Header with User */}
       <SidebarHeader className="border-b border-border/30 p-0">
         <ModernSidebarUserMenu isCollapsed={isCollapsed} />
