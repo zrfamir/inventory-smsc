@@ -15,7 +15,18 @@ import { imageExportService } from "@/services/imageExportService";
 
 export const ExcelImportExport = () => {
   const { toast } = useToast();
-  const [showDetails, setShowDetails] = useState(false);
+  const [expandedSections, setExpandedSections] = useState({
+    export: false,
+    import: false,
+    images: false
+  });
+
+  const toggleSection = (section: 'export' | 'import' | 'images') => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [section]: !prev[section]
+    }));
+  };
 
   // Check if running in Electron desktop app
   const isDesktop = () => {
@@ -313,166 +324,256 @@ export const ExcelImportExport = () => {
             <p className="text-sm text-muted-foreground mb-4">
               Upload Excel files (.xlsx, .xls) or CSV files. Smart import detects existing records and updates them instead of creating duplicates.
             </p>
-            <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent/50 transition-colors">
-              <input
-                type="file"
-                accept=".xlsx,.xls,.csv"
-                onChange={handleExcelImport}
-                className="hidden"
-                id="excelImport"
-              />
-              <label htmlFor="excelImport" className="cursor-pointer">
-                <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm text-muted-foreground">
-                  Click to select file or drag and drop
-                </p>
-              </label>
-            </div>
           </div>
         </div>
-        
         <Separator className="bg-border" />
         
         {/* Export Section */}
         <div className="space-y-4">
-          <h4 className="font-medium text-foreground mb-2 flex items-center">
-            <Download className="h-4 w-4 mr-2" />
-            Export Options
-          </h4>
-          
-          <div className="grid gap-4 md:grid-cols-3">
-            <Button 
-              onClick={handleCompleteExport}
-              className="flex flex-col items-center space-y-2 h-auto py-4 bg-accent text-accent-foreground hover:bg-accent/90"
-            >
-              <FileSpreadsheet className="h-6 w-6" />
-              <div className="text-center">
-                <div className="font-medium">Complete Export</div>
-                <div className="text-xs opacity-80">
-                  {isDesktop() ? "Choose save location" : "Download to browser"}
+          <Collapsible open={expandedSections.export} onOpenChange={() => toggleSection('export')}>
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                className="w-full justify-between p-0 h-auto text-left hover:bg-transparent"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <Download className="h-4 w-4" />
+                    <span className="font-medium text-foreground">Export Structure</span>
+                    {expandedSections.export ? (
+                      <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </div>
+                  {!expandedSections.export && (
+                    <p className="text-sm text-muted-foreground">
+                      Export inventory data with organized multi-sheet Excel files
+                    </p>
+                  )}
                 </div>
-              </div>
-            </Button>
+              </Button>
+            </CollapsibleTrigger>
             
-            <Button 
-              onClick={handleInventoryOnlyExport}
-              variant="outline"
-              className="flex flex-col items-center space-y-2 h-auto py-4"
-            >
-              <FileDown className="h-6 w-6" />
-              <div className="text-center">
-                <div className="font-medium">Inventory Only</div>
-                <div className="text-xs opacity-80">
-                  {isDesktop() ? "Choose save location" : "Download to browser"}
-                </div>
+            <CollapsibleContent className="space-y-4 pt-4">
+              <div className="bg-muted/30 rounded-lg p-4 space-y-3">
+                <h5 className="font-medium text-foreground">Complete Export Structure (5 Sheets)</h5>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• <strong>Inventory:</strong> All item data with quantities and locations</li>
+                  <li>• <strong>Activity Logs:</strong> Complete transaction history</li>
+                  <li>• <strong>Brands:</strong> All brand data for reference</li>
+                  <li>• <strong>Categories:</strong> Category organization structure</li>
+                  <li>• <strong>Locations:</strong> Location hierarchy and sub-locations</li>
+                </ul>
+                {isDesktop() && (
+                  <div className="mt-3 pt-3 border-t border-border">
+                    <p className="text-sm text-muted-foreground">
+                      <strong>Desktop App Benefits:</strong> Native file dialogs, direct PC saving, Documents auto-save, keyboard shortcuts (Ctrl+E)
+                    </p>
+                  </div>
+                )}
               </div>
-            </Button>
-            
-            <Button 
-              onClick={handleLogsExport}
-              variant="outline"
-              className="flex flex-col items-center space-y-2 h-auto py-4"
-            >
-              <Activity className="h-6 w-6" />
-              <div className="text-center">
-                <div className="font-medium">Activity Logs</div>
-                <div className="text-xs opacity-80">
-                  {isDesktop() ? "Choose save location" : "Download to browser"}
-                </div>
+              
+              <div className="grid gap-4 md:grid-cols-3">
+                <Button 
+                  onClick={handleCompleteExport}
+                  className="flex flex-col items-center space-y-2 h-auto py-4 bg-accent text-accent-foreground hover:bg-accent/90"
+                >
+                  <FileSpreadsheet className="h-6 w-6" />
+                  <div className="text-center">
+                    <div className="font-medium">Complete Export</div>
+                    <div className="text-xs opacity-80">
+                      {isDesktop() ? "Choose save location" : "Download to browser"}
+                    </div>
+                  </div>
+                </Button>
+                
+                <Button 
+                  onClick={handleInventoryOnlyExport}
+                  variant="outline"
+                  className="flex flex-col items-center space-y-2 h-auto py-4"
+                >
+                  <FileDown className="h-6 w-6" />
+                  <div className="text-center">
+                    <div className="font-medium">Inventory Only</div>
+                    <div className="text-xs opacity-80">
+                      {isDesktop() ? "Choose save location" : "Download to browser"}
+                    </div>
+                  </div>
+                </Button>
+                
+                <Button 
+                  onClick={handleLogsExport}
+                  variant="outline"
+                  className="flex flex-col items-center space-y-2 h-auto py-4"
+                >
+                  <Activity className="h-6 w-6" />
+                  <div className="text-center">
+                    <div className="font-medium">Activity Logs</div>
+                    <div className="text-xs opacity-80">
+                      {isDesktop() ? "Choose save location" : "Download to browser"}
+                    </div>
+                  </div>
+                </Button>
               </div>
-            </Button>
-          </div>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
         
         <Separator className="bg-border" />
         
-        {/* Image Import/Export Section */}
+        {/* Import Section */}
         <div className="space-y-4">
-          <h4 className="font-medium text-foreground mb-2 flex items-center">
-            <ImageIcon className="h-4 w-4 mr-2" />
-            Image Management
-          </h4>
-          <p className="text-sm text-muted-foreground mb-4">
-            Export all item images as a ZIP file or import images from a ZIP file. Images are automatically matched to items by ID.
-          </p>
-          
-          <div className="grid gap-4 md:grid-cols-2">
-            <Button 
-              onClick={handleImageExport}
-              variant="outline"
-              className="flex flex-col items-center space-y-2 h-auto py-4"
-            >
-              <Archive className="h-6 w-6" />
-              <div className="text-center">
-                <div className="font-medium">Export Images</div>
-                <div className="text-xs opacity-80">Download as ZIP file</div>
-              </div>
-            </Button>
-            
-            <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent/50 transition-colors">
-              <input
-                type="file"
-                accept=".zip"
-                onChange={handleImageImport}
-                className="hidden"
-                id="imageImport"
-              />
-              <label htmlFor="imageImport" className="cursor-pointer">
-                <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
-                <div className="text-center">
-                  <div className="font-medium text-sm">Import Images</div>
-                  <div className="text-xs text-muted-foreground">Select ZIP file</div>
+          <Collapsible open={expandedSections.import} onOpenChange={() => toggleSection('import')}>
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                className="w-full justify-between p-0 h-auto text-left hover:bg-transparent"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <Upload className="h-4 w-4" />
+                    <span className="font-medium text-foreground">Smart Import Features</span>
+                    {expandedSections.import ? (
+                      <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </div>
+                  {!expandedSections.import && (
+                    <p className="text-sm text-muted-foreground">
+                      Intelligent import with duplicate detection and smart merging
+                    </p>
+                  )}
                 </div>
-              </label>
-            </div>
-          </div>
+              </Button>
+            </CollapsibleTrigger>
+            
+            <CollapsibleContent className="space-y-4 pt-4">
+              <div className="bg-muted/30 rounded-lg p-4 space-y-3">
+                <h5 className="font-medium text-foreground">Intelligent Duplicate Detection</h5>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• <strong>Primary Match:</strong> Item ID/SKU comparison</li>
+                  <li>• <strong>Secondary Match:</strong> Part Number verification</li>
+                  <li>• <strong>Fallback Match:</strong> Name + Location combination</li>
+                </ul>
+                
+                <h5 className="font-medium text-foreground pt-2">Smart Merging Process</h5>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• Updates existing records instead of creating duplicates</li>
+                  <li>• Preserves activity logs and transaction history</li>
+                  <li>• Maintains data relationships and references</li>
+                </ul>
+                
+                <h5 className="font-medium text-foreground pt-2">Supported Formats</h5>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• Multi-sheet Excel (.xlsx, .xls)</li>
+                  <li>• Single sheet Excel and CSV files</li>
+                  <li>• Automatic format detection and parsing</li>
+                </ul>
+              </div>
+              
+              <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent/50 transition-colors">
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  onChange={handleExcelImport}
+                  className="hidden"
+                  id="excelImport"
+                />
+                <label htmlFor="excelImport" className="cursor-pointer">
+                  <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">
+                    Click to select file or drag and drop
+                  </p>
+                </label>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
         
-        {/* Show/Hide Details */}
-        <Collapsible open={showDetails} onOpenChange={setShowDetails}>
-          <CollapsibleTrigger asChild>
-            <Button
-              variant="ghost"
-              className="w-full justify-between p-3 h-auto text-left hover:bg-muted/50 rounded-lg"
-            >
-              <div className="flex items-center gap-2">
-                <Info className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm font-medium">Advanced Details & Features</span>
+        <Separator className="bg-border" />
+        
+        {/* Image Management Section */}
+        <div className="space-y-4">
+          <Collapsible open={expandedSections.images} onOpenChange={() => toggleSection('images')}>
+            <CollapsibleTrigger asChild>
+              <Button
+                variant="ghost"
+                className="w-full justify-between p-0 h-auto text-left hover:bg-transparent"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center space-x-2">
+                    <ImageIcon className="h-4 w-4" />
+                    <span className="font-medium text-foreground">Image Management</span>
+                    {expandedSections.images ? (
+                      <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </div>
+                  {!expandedSections.images && (
+                    <p className="text-sm text-muted-foreground">
+                      Export and import item images with automatic ID matching
+                    </p>
+                  )}
+                </div>
+              </Button>
+            </CollapsibleTrigger>
+            
+            <CollapsibleContent className="space-y-4 pt-4">
+              <div className="bg-muted/30 rounded-lg p-4 space-y-3">
+                <h5 className="font-medium text-foreground">Image Export Features</h5>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• Exports all item images as a compressed ZIP file</li>
+                  <li>• Includes mapping file for automatic item association</li>
+                  <li>• Preserves original image quality and formats</li>
+                  <li>• Organizes images by item ID for easy identification</li>
+                </ul>
+                
+                <h5 className="font-medium text-foreground pt-2">Image Import Process</h5>
+                <ul className="text-sm text-muted-foreground space-y-1">
+                  <li>• Accepts ZIP files containing item images</li>
+                  <li>• Automatically matches images to items by filename or mapping</li>
+                  <li>• Supports common image formats (JPG, PNG, GIF, WebP)</li>
+                  <li>• Updates existing item images or adds new ones</li>
+                </ul>
               </div>
-              {showDetails ? (
-                <ChevronUp className="h-4 w-4 text-muted-foreground" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-muted-foreground" />
-              )}
-            </Button>
-          </CollapsibleTrigger>
-          
-          <CollapsibleContent className="space-y-6 pt-4">
-            <Separator className="bg-border" />
-            
-            {/* Export Details */}
-            <SectionHeader 
-              title="Export Structure"
-              descriptionTooltip={`Complete Export (5 Sheets): Inventory • Activity Logs • Brands • Categories • Locations. ${isDesktop() ? "Desktop App Benefits: Native file dialogs, direct PC saving, Documents auto-save, keyboard shortcuts (Ctrl+E)" : "Benefits: Organized data structure, easy filtering, better data analysis, professional formatting"}`}
-            />
-            
-            <Separator className="bg-border" />
-            
-            {/* Import Guidelines */}
-            <SectionHeader 
-              title="Smart Import Features"
-              descriptionTooltip="Intelligent Duplicate Detection: Primary: Item ID/SKU match • Secondary: Part Number match • Fallback: Name + Location match. Smart Merging: Updates existing records instead of duplicating • Preserves activity logs • Maintains data relationships. Supported Formats: Multi-sheet Excel (.xlsx, .xls) • Single sheet/CSV • Auto-format detection"
-            />
-            
-            <Separator className="bg-border" />
-            
-            {/* Image Management Details */}
-            <SectionHeader 
-              title="Image Management"
-              descriptionTooltip="Export: Creates ZIP file with all item images • Includes mapping file for reference • Preserves image quality. Import: Accepts ZIP files • Auto-matches images to items by filename pattern (ItemID_ImageNumber.extension) • Uses mapping file if available • Supports JPG, PNG, GIF, WEBP formats"
-            />
-          </CollapsibleContent>
-        </Collapsible>
+              
+              <div className="grid gap-4 md:grid-cols-2">
+                <Button 
+                  onClick={handleImageExport}
+                  variant="outline"
+                  className="flex flex-col items-center space-y-2 h-auto py-4"
+                >
+                  <Archive className="h-6 w-6" />
+                  <div className="text-center">
+                    <div className="font-medium">Export Images</div>
+                    <div className="text-xs opacity-80">Download as ZIP file</div>
+                  </div>
+                </Button>
+                
+                <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent/50 transition-colors">
+                  <input
+                    type="file"
+                    accept=".zip"
+                    onChange={handleImageImport}
+                    className="hidden"
+                    id="imageImport"
+                  />
+                  <label htmlFor="imageImport" className="cursor-pointer">
+                    <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+                    <div className="text-center">
+                      <div className="font-medium text-sm">Import Images</div>
+                      <div className="text-xs text-muted-foreground">Select ZIP file</div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
+        
       </CardContent>
     </Card>
   );
