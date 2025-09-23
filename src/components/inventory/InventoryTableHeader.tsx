@@ -21,7 +21,7 @@ export const InventoryTableHeader = ({ onSort, getSortIcon }: InventoryTableHead
   };
 
   const SortableHeader = ({ field, children }: { field: SortField; children: React.ReactNode }) => (
-    <TableHead className="text-muted-foreground font-medium bg-card">{/* Simplified background */}
+    <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">
       <Button
         variant="ghost"
         size="sm"
@@ -35,17 +35,17 @@ export const InventoryTableHeader = ({ onSort, getSortIcon }: InventoryTableHead
   );
 
   return (
-    <TableHeader className="sticky top-0 z-30 bg-card border-b border-border shadow-md">{/* Simplified but stronger sticky */}
+    <TableHeader className="sticky top-0 z-40 bg-card/95 backdrop-blur-sm border-b border-border shadow-lg">
       <TableRow className="border-border hover:bg-transparent">
         <SortableHeader field="itemId">Item ID</SortableHeader>
         <SortableHeader field="name">Name & Description</SortableHeader>
-        <TableHead className="text-muted-foreground font-medium bg-card">Images</TableHead>
+        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">Images</TableHead>
         <SortableHeader field="partNumber">Part Number</SortableHeader>
         <SortableHeader field="brand">Brand</SortableHeader>
         <SortableHeader field="category">Category</SortableHeader>
         <SortableHeader field="quantity">Quantity</SortableHeader>
         <SortableHeader field="location">Location</SortableHeader>
-        <TableHead className="text-muted-foreground font-medium bg-card">Sub-Location</TableHead>
+        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">Sub-Location</TableHead>
       </TableRow>
     </TableHeader>
   );
