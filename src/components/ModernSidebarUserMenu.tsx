@@ -1,18 +1,15 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { LogOut, Settings, ChevronDown, User } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { userService } from "@/services/userService";
-import { UserIdentificationDialog } from "./UserIdentificationDialog";
-import { toast } from "sonner";
 
 interface ModernSidebarUserMenuProps {
   isCollapsed: boolean;
 }
 
 export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProps) => {
-  const [showUserDialog, setShowUserDialog] = useState(false);
   const [currentUser, setCurrentUser] = useState(() => userService.getCurrentUser());
 
   useEffect(() => {
@@ -33,17 +30,6 @@ export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProp
       .slice(0, 2);
   };
 
-  const handleSwitchUser = () => {
-    setShowUserDialog(true);
-  };
-
-  const handleUserSet = (userName: string) => {
-    setShowUserDialog(false);
-    toast.success(`Switched to ${userName}`);
-    // Update the local state instead of calling updateLastActive which causes re-renders
-    const updatedUser = userService.getCurrentUser();
-    setCurrentUser(updatedUser);
-  };
 
   const formatLastActive = (timestamp: string) => {
     const date = new Date(timestamp);
@@ -93,22 +79,9 @@ export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProp
                   </p>
                 </div>
               </div>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem 
-                onClick={handleSwitchUser} 
-                className="text-sm hover:bg-muted/50 transition-colors duration-200"
-              >
-                <LogOut className="mr-3 h-4 w-4" />
-                Switch User
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-
-        <UserIdentificationDialog 
-          open={showUserDialog} 
-          onUserSet={handleUserSet}
-        />
       </>
     );
   }
@@ -162,22 +135,9 @@ export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProp
                 </p>
               </div>
             </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem 
-              onClick={handleSwitchUser} 
-              className="text-sm hover:bg-muted/50 transition-colors duration-200"
-            >
-              <LogOut className="mr-3 h-4 w-4" />
-              Switch User
-            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-
-      <UserIdentificationDialog 
-        open={showUserDialog} 
-        onUserSet={handleUserSet}
-      />
     </>
   );
 };
