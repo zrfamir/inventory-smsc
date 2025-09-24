@@ -64,60 +64,43 @@ export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProp
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                className="w-12 h-12 p-0 rounded-2xl hover:bg-accent/50 transition-all duration-300 hover:scale-105 relative group"
+                className="w-12 h-12 p-0 rounded-xl hover:bg-muted/50 transition-all duration-200 hover:scale-105"
                 title={`Current user: ${currentUser.name}`}
               >
-                <Avatar className="h-10 w-10 ring-2 ring-primary/30 group-hover:ring-primary/50 transition-all duration-300">
-                  <AvatarFallback className="text-sm font-bold bg-gradient-to-br from-primary via-primary to-primary/90 text-primary-foreground">
+                <Avatar className="h-10 w-10 ring-2 ring-primary/20">
+                  <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
                     {getInitials(currentUser.name)}
                   </AvatarFallback>
                 </Avatar>
-                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 rounded-full border-2 border-background animate-pulse" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent 
               side="right" 
               align="start" 
-              className="w-80 z-50 bg-card/95 backdrop-blur-xl border-2 border-border/50 shadow-2xl rounded-2xl overflow-hidden animate-in slide-in-from-left-2 duration-300"
+              className="w-72 z-50 bg-background/95 backdrop-blur-sm border shadow-lg animate-scale-in"
             >
-              <div className="bg-gradient-to-r from-primary/5 to-primary/10 p-6 border-b border-border/30">
-                <div className="flex items-center gap-4">
-                  <div className="relative">
-                    <Avatar className="h-14 w-14 ring-3 ring-primary/30 shadow-lg">
-                      <AvatarFallback className="text-lg font-bold bg-gradient-to-br from-primary via-primary to-primary/90 text-primary-foreground">
-                        {getInitials(currentUser.name)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-3 border-background animate-pulse shadow-sm" />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="text-lg font-bold text-foreground tracking-tight">{currentUser.name}</p>
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-sm" />
-                      <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                        {formatLastActive(currentUser.lastActive)}
-                      </p>
-                    </div>
-                  </div>
+              <div className="flex items-center gap-3 p-4">
+                <Avatar className="h-12 w-12 ring-2 ring-primary/20">
+                  <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
+                    {getInitials(currentUser.name)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col">
+                  <p className="text-sm font-semibold text-foreground">{currentUser.name}</p>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                    {formatLastActive(currentUser.lastActive)}
+                  </p>
                 </div>
               </div>
-              
-              <div className="p-2">
-                <DropdownMenuItem 
-                  onClick={handleSwitchUser} 
-                  className="p-4 rounded-xl hover:bg-accent/50 transition-all duration-200 cursor-pointer group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-muted/50 group-hover:bg-primary/10 transition-colors duration-200">
-                      <LogOut className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-foreground">Switch User</span>
-                      <span className="text-xs text-muted-foreground">Change to a different user account</span>
-                    </div>
-                  </div>
-                </DropdownMenuItem>
-              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem 
+                onClick={handleSwitchUser} 
+                className="text-sm hover:bg-muted/50 transition-colors duration-200"
+              >
+                <LogOut className="mr-3 h-4 w-4" />
+                Switch User
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -137,77 +120,56 @@ export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProp
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              className="w-full h-auto p-4 rounded-2xl hover:bg-accent/50 transition-all duration-300 hover:scale-[1.02] group relative"
+              className="w-full h-auto p-3 rounded-xl hover:bg-muted/50 transition-all duration-200 hover:scale-[1.02]"
             >
-              <div className="flex items-center gap-4 w-full">
-                <div className="relative">
-                  <Avatar className="h-12 w-12 ring-3 ring-primary/30 group-hover:ring-primary/50 flex-shrink-0 transition-all duration-300 shadow-lg">
-                    <AvatarFallback className="text-base font-bold bg-gradient-to-br from-primary via-primary to-primary/90 text-primary-foreground">
-                      {getInitials(currentUser.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-background animate-pulse shadow-sm" />
-                </div>
+              <div className="flex items-center gap-3 w-full">
+                <Avatar className="h-10 w-10 ring-2 ring-primary/20 flex-shrink-0">
+                  <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
+                    {getInitials(currentUser.name)}
+                  </AvatarFallback>
+                </Avatar>
                 
-                <div className="flex flex-col items-start flex-1 min-w-0 gap-1">
-                  <p className="text-base font-bold text-foreground truncate w-full text-left tracking-tight">
+                <div className="flex flex-col items-start flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-foreground truncate w-full text-left">
                     {currentUser.name}
                   </p>
-                  <div className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse shadow-sm" />
-                    <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                      {formatLastActive(currentUser.lastActive)}
-                    </p>
-                  </div>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+                    {formatLastActive(currentUser.lastActive)}
+                  </p>
                 </div>
                 
-                <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 transition-all duration-300 group-hover:rotate-180 group-hover:text-primary" />
+                <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 transition-transform duration-200 group-hover:rotate-180" />
               </div>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent 
             side="right" 
             align="start" 
-            className="w-80 z-50 bg-card/95 backdrop-blur-xl border-2 border-border/50 shadow-2xl rounded-2xl overflow-hidden animate-in slide-in-from-left-2 duration-300"
+            className="w-72 z-50 bg-background/95 backdrop-blur-sm border shadow-lg animate-scale-in"
           >
-            <div className="bg-gradient-to-r from-primary/5 to-primary/10 p-6 border-b border-border/30">
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <Avatar className="h-14 w-14 ring-3 ring-primary/30 shadow-lg">
-                    <AvatarFallback className="text-lg font-bold bg-gradient-to-br from-primary via-primary to-primary/90 text-primary-foreground">
-                      {getInitials(currentUser.name)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-3 border-background animate-pulse shadow-sm" />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <p className="text-lg font-bold text-foreground tracking-tight">{currentUser.name}</p>
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-sm" />
-                    <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-                      {formatLastActive(currentUser.lastActive)}
-                    </p>
-                  </div>
-                </div>
+            <div className="flex items-center gap-3 p-4">
+              <Avatar className="h-12 w-12 ring-2 ring-primary/20">
+                <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
+                  {getInitials(currentUser.name)}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col">
+                <p className="text-sm font-semibold text-foreground">{currentUser.name}</p>
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                  {formatLastActive(currentUser.lastActive)}
+                </p>
               </div>
             </div>
-            
-            <div className="p-2">
-              <DropdownMenuItem 
-                onClick={handleSwitchUser} 
-                className="p-4 rounded-xl hover:bg-accent/50 transition-all duration-200 cursor-pointer group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-muted/50 group-hover:bg-primary/10 transition-colors duration-200">
-                    <LogOut className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors duration-200" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-foreground">Switch User</span>
-                    <span className="text-xs text-muted-foreground">Change to a different user account</span>
-                  </div>
-                </div>
-              </DropdownMenuItem>
-            </div>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem 
+              onClick={handleSwitchUser} 
+              className="text-sm hover:bg-muted/50 transition-colors duration-200"
+            >
+              <LogOut className="mr-3 h-4 w-4" />
+              Switch User
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
