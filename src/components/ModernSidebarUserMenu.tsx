@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -13,7 +13,12 @@ interface ModernSidebarUserMenuProps {
 
 export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProps) => {
   const [showUserDialog, setShowUserDialog] = useState(false);
-  const currentUser = userService.getCurrentUser();
+  const [currentUser, setCurrentUser] = useState(() => userService.getCurrentUser());
+
+  useEffect(() => {
+    const user = userService.getCurrentUser();
+    setCurrentUser(user);
+  }, []);
 
   if (!currentUser) {
     return null;
@@ -35,7 +40,9 @@ export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProp
   const handleUserSet = (userName: string) => {
     setShowUserDialog(false);
     toast.success(`Switched to ${userName}`);
-    userService.updateLastActive();
+    // Update the local state instead of calling updateLastActive which causes re-renders
+    const updatedUser = userService.getCurrentUser();
+    setCurrentUser(updatedUser);
   };
 
   const formatLastActive = (timestamp: string) => {
