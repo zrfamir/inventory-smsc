@@ -1,8 +1,5 @@
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ChevronDown } from "lucide-react";
 import { userService } from "@/services/userService";
 
 interface ModernSidebarUserMenuProps {
@@ -44,100 +41,42 @@ export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProp
 
   if (isCollapsed) {
     return (
-      <>
-        <div className="p-3 flex justify-center">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="w-12 h-12 p-0 rounded-xl hover:bg-muted/50 transition-all duration-200 hover:scale-105"
-                title={`Current user: ${currentUser.name}`}
-              >
-                <Avatar className="h-10 w-10 ring-2 ring-primary/20">
-                  <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
-                    {getInitials(currentUser.name)}
-                  </AvatarFallback>
-                </Avatar>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent 
-              side="right" 
-              align="start" 
-              className="w-72 z-50 bg-background/95 backdrop-blur-sm border shadow-lg animate-scale-in"
-            >
-              <div className="flex items-center gap-3 p-4">
-                <Avatar className="h-12 w-12 ring-2 ring-primary/20">
-                  <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
-                    {getInitials(currentUser.name)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col">
-                  <p className="text-sm font-semibold text-foreground">{currentUser.name}</p>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                    {formatLastActive(currentUser.lastActive)}
-                  </p>
-                </div>
-              </div>
-            </DropdownMenuContent>
-          </DropdownMenu>
+      <div className="p-3 flex justify-center">
+        <div 
+          className="w-12 h-12 p-0 rounded-xl"
+          title={`Current user: ${currentUser.name}`}
+        >
+          <Avatar className="h-10 w-10 ring-2 ring-primary/20">
+            <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
+              {getInitials(currentUser.name)}
+            </AvatarFallback>
+          </Avatar>
         </div>
-      </>
+      </div>
     );
   }
 
   return (
-    <>
-      <div className="p-4">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="w-full h-auto p-3 rounded-xl hover:bg-muted/50 transition-all duration-200 hover:scale-[1.02]"
-            >
-              <div className="flex items-center gap-3 w-full">
-                <Avatar className="h-10 w-10 ring-2 ring-primary/20 flex-shrink-0">
-                  <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
-                    {getInitials(currentUser.name)}
-                  </AvatarFallback>
-                </Avatar>
-                
-                <div className="flex flex-col items-start flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground truncate w-full text-left">
-                    {currentUser.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-                    {formatLastActive(currentUser.lastActive)}
-                  </p>
-                </div>
-                
-                <ChevronDown className="h-4 w-4 text-muted-foreground flex-shrink-0 transition-transform duration-200 group-hover:rotate-180" />
-              </div>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent 
-            side="right" 
-            align="start" 
-            className="w-72 z-50 bg-background/95 backdrop-blur-sm border shadow-lg animate-scale-in"
-          >
-            <div className="flex items-center gap-3 p-4">
-              <Avatar className="h-12 w-12 ring-2 ring-primary/20">
-                <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
-                  {getInitials(currentUser.name)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col">
-                <p className="text-sm font-semibold text-foreground">{currentUser.name}</p>
-                <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
-                  {formatLastActive(currentUser.lastActive)}
-                </p>
-              </div>
-            </div>
-          </DropdownMenuContent>
-        </DropdownMenu>
+    <div className="p-4">
+      <div className="w-full h-auto p-3 rounded-xl bg-muted/20">
+        <div className="flex items-center gap-3 w-full">
+          <Avatar className="h-10 w-10 ring-2 ring-primary/20 flex-shrink-0">
+            <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-primary to-primary/80 text-primary-foreground">
+              {getInitials(currentUser.name)}
+            </AvatarFallback>
+          </Avatar>
+          
+          <div className="flex flex-col items-start flex-1 min-w-0">
+            <p className="text-sm font-semibold text-foreground truncate w-full text-left">
+              {currentUser.name}
+            </p>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <div className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+              {formatLastActive(currentUser.lastActive)}
+            </p>
+          </div>
+        </div>
       </div>
-    </>
+    </div>
   );
 };
