@@ -10,8 +10,25 @@ export const ModernSidebarUserMenu = ({ isCollapsed }: ModernSidebarUserMenuProp
   const [currentUser, setCurrentUser] = useState(() => userService.getCurrentUser());
 
   useEffect(() => {
-    const user = userService.getCurrentUser();
-    setCurrentUser(user);
+    // Check for user changes periodically or on focus
+    const checkUser = () => {
+      const user = userService.getCurrentUser();
+      setCurrentUser(user);
+    };
+
+    // Check immediately
+    checkUser();
+
+    // Check when window gains focus (useful when user returns from another tab)
+    window.addEventListener('focus', checkUser);
+
+    // Optional: Check periodically (every 5 seconds)
+    const interval = setInterval(checkUser, 5000);
+
+    return () => {
+      window.removeEventListener('focus', checkUser);
+      clearInterval(interval);
+    };
   }, []);
 
   if (!currentUser) {
