@@ -1,6 +1,9 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ModernAppSidebar } from "./ModernAppSidebar";
-import { PanelLeftClose } from "lucide-react";
+import { PanelLeftClose, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { userService } from "@/services/userService";
+import { toast } from "sonner";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -8,19 +11,37 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children, totalItems = 0 }: AppLayoutProps) {
+  const handleLogout = () => {
+    userService.clearCurrentUser();
+    toast.success("Logged out successfully");
+    window.location.reload();
+  };
+
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen flex w-full bg-background">
         <ModernAppSidebar totalItems={totalItems} />
         <div className="flex-1 flex flex-col">
           <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm">
-            <div className="flex h-10 items-center px-3 gap-2">
-              <SidebarTrigger className="h-7 px-2 hover:bg-muted/50">
-                <PanelLeftClose className="h-3.5 w-3.5" />
-              </SidebarTrigger>
-              <div className="text-xs text-muted-foreground lg:hidden">
-                {totalItems.toLocaleString()} items
+            <div className="flex h-10 items-center justify-between px-3 gap-2">
+              <div className="flex items-center gap-2">
+                <SidebarTrigger className="h-7 px-2 hover:bg-muted/50">
+                  <PanelLeftClose className="h-3.5 w-3.5" />
+                </SidebarTrigger>
+                <div className="text-xs text-muted-foreground lg:hidden">
+                  {totalItems.toLocaleString()} items
+                </div>
               </div>
+              
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                className="h-7 w-7 p-0 hover:bg-muted/50"
+                title="Log out"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </Button>
             </div>
           </header>
           <main className="flex-1 overflow-auto bg-muted/20">
