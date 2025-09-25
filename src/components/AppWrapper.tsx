@@ -32,6 +32,9 @@ export const AppWrapper = ({ children }: AppWrapperProps) => {
 
   const handleUserChange = () => {
     setShowUserDialog(true);
+    setIsInitialized(false);
+    // Reset initialization to properly show user dialog
+    setTimeout(() => setIsInitialized(true), 100);
   };
 
   // Don't render anything until we've checked user status

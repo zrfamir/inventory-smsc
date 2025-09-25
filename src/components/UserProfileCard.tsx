@@ -18,7 +18,7 @@ export const UserProfileCard = ({ onUserChange }: UserProfileCardProps) => {
 
   const handleLogout = () => {
     userService.clearCurrentUser();
-    toast.success("User logged out successfully");
+    toast.success("Logged out successfully");
     onUserChange();
   };
 
@@ -60,7 +60,7 @@ export const UserProfileCard = ({ onUserChange }: UserProfileCardProps) => {
             className="flex items-center gap-2"
           >
             <LogOut className="h-4 w-4" />
-            Switch User
+            Log Out
           </Button>
         </div>
       </CardContent>
