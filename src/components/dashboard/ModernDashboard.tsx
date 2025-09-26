@@ -1,6 +1,7 @@
 import { AppLayout } from "@/components/navigation/AppLayout";
 import { DashboardLoading } from "./DashboardLoading";
 import { DashboardContent } from "./DashboardContent";
+import { RightPanel } from "./RightPanel";
 import { CheckInOutDialog } from "@/components/CheckInOutDialog";
 import { EmptyStateGuide } from "@/components/EmptyStateGuide";
 import { DesktopKeyboardShortcuts } from "@/components/desktop/DesktopKeyboardShortcuts";
@@ -67,7 +68,9 @@ export const ModernDashboard = () => {
       <AppLayout 
         totalItems={inventoryData.length}
       >
-        <div className="pb-6">
+        {/* Three-column layout with better space utilization */}
+        <div className="flex min-h-screen bg-gradient-to-br from-background via-background to-card/30">
+          {/* Main Content Area */}
           <DashboardContent
             inventoryData={inventoryData}
             filteredData={filteredData}
@@ -85,6 +88,11 @@ export const ModernDashboard = () => {
             onToggleFilters={() => setShowFilters(!showFilters)}
             onClearFilters={handleClearFilters}
           />
+          
+          {/* Right Panel - Hidden on mobile, shown on larger screens */}
+          <div className="hidden xl:block border-l border-border/50 bg-background/80 backdrop-blur-sm">
+            <RightPanel />
+          </div>
         </div>
 
         <CheckInOutDialog

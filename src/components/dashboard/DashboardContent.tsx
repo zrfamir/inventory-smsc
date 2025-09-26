@@ -62,31 +62,47 @@ export const DashboardContent = ({
   const getLocationDisplayName = (location: string) => location || 'Unknown Location';
 
   return (
-    <div className="p-4 space-y-4">
-      <CompactStatsCards />
-      
-      <CompactControlPanel
-        searchTerm={searchTerm}
-        onSearchChange={onSearchChange}
-        selectedLocation={selectedLocation}
-        onLocationChange={onLocationChange}
-        selectedCategory={selectedCategory}
-        onCategoryChange={onCategoryChange}
-        selectedBrand={selectedBrand}
-        onBrandChange={onBrandChange}
-        locations={locations}
-        categories={categories}
-        brands={brands}
-        totalItems={inventoryData.length}
-        filteredItems={filteredData.length}
-        onClearFilters={onClearFilters}
-      />
+    <div className="flex-1 min-w-0">
+      <div className="p-4 lg:p-6 space-y-6">
+        {/* Enhanced Stats Cards - Better spacing and responsive */}
+        <div className="space-y-1">
+          <h2 className="text-lg font-semibold text-foreground">Inventory Overview</h2>
+          <p className="text-sm text-muted-foreground">Monitor your inventory status and performance</p>
+        </div>
+        
+        <CompactStatsCards />
+        
+        {/* Search and Filter Section */}
+        <div className="space-y-1">
+          <h3 className="text-base font-medium text-foreground">Search & Filter</h3>
+          <CompactControlPanel
+            searchTerm={searchTerm}
+            onSearchChange={onSearchChange}
+            selectedLocation={selectedLocation}
+            onLocationChange={onLocationChange}
+            selectedCategory={selectedCategory}
+            onCategoryChange={onCategoryChange}
+            selectedBrand={selectedBrand}
+            onBrandChange={onBrandChange}
+            locations={locations}
+            categories={categories}
+            brands={brands}
+            totalItems={inventoryData.length}
+            filteredItems={filteredData.length}
+            onClearFilters={onClearFilters}
+          />
+        </div>
 
-      <ImprovedInventoryTable
-        data={filteredData}
-        getCategoryColor={getCategoryColor}
-        getLocationDisplayName={getLocationDisplayName}
-      />
+        {/* Inventory Table Section */}
+        <div className="space-y-1">
+          <h3 className="text-base font-medium text-foreground">Items Catalog</h3>
+          <ImprovedInventoryTable
+            data={filteredData}
+            getCategoryColor={getCategoryColor}
+            getLocationDisplayName={getLocationDisplayName}
+          />
+        </div>
+      </div>
     </div>
   );
 };
