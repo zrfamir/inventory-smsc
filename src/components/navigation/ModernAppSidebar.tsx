@@ -41,7 +41,7 @@ const primaryNavItems = [
     description: "Overview & Analytics"
   },
   { 
-    title: "Check I/O", 
+    title: "Check In/Out", 
     url: "/checkin-out", 
     icon: RefreshCw,
     description: "Item Transactions"
