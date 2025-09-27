@@ -116,7 +116,7 @@ export const ItemSearch = ({ selectedItem, onItemSelect }: ItemSearchProps) => {
           />
         </div>
 
-        <div className="space-y-2 max-h-96 overflow-y-auto">
+        <div className="space-y-2 max-h-[60vh] overflow-y-auto">
           {filteredItems.map((item) => (
             <div
               key={item.id}
