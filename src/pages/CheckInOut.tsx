@@ -2,17 +2,15 @@ import { useState } from "react";
 import { PageLayout } from "@/components/ui/page-layout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ActionCard } from "@/components/ui/action-card";
 import { 
   PackagePlus, 
   PackageMinus, 
-  Zap,
-  Shield,
-  Clock,
   Archive
 } from "lucide-react";
 import { ModernCheckInForm } from "@/components/checkin-out/ModernCheckInForm";
 import { ModernCheckOutForm } from "@/components/checkin-out/ModernCheckOutForm";
+import { EnhancedActionSelector } from "@/components/checkin-out/EnhancedActionSelector";
+import { RecentTransactionsPanel } from "@/components/checkin-out/RecentTransactionsPanel";
 import { useToast } from "@/hooks/use-toast";
 
 type ActionMode = 'selector' | 'checkin' | 'checkout';
@@ -95,51 +93,15 @@ const CheckInOut = () => {
       descriptionTooltip="Manage your inventory with quick check-ins and check-outs. Track loaned items and maintain accurate stock levels."
       titleIcon={<Archive className="h-8 w-8 text-primary" />}
     >
-      <div className="space-y-3xl">
-        {/* Action Selection Cards */}
-        <div className="grid lg:grid-cols-2 gap-lg max-w-5xl mx-auto">
-          <ActionCard
-            title="Check In"
-            description="Return borrowed items back to inventory or add new stock to existing items"
-            icon={PackagePlus}
-            buttonText="Start Check In"
-            badge="Return"
-            badgeVariant="success"
-            colorScheme="success"
-            features={["Restore inventory levels", "Quick bulk operations"]}
-            featureIcons={[Shield, Zap]}
-            onClick={() => handleModeSelect('checkin')}
-          />
-
-          <ActionCard
-            title="Check Out"
-            description="Loan items temporarily or permanently remove them from inventory"
-            icon={PackageMinus}
-            buttonText="Start Check Out"
-            badge="Loan"
-            badgeVariant="error"
-            colorScheme="error"
-            features={["Track loan duration", "Instant availability updates"]}
-            featureIcons={[Clock, Zap]}
-            onClick={() => handleModeSelect('checkout')}
-          />
+      <div className="flex gap-lg min-h-[calc(100vh-200px)]">
+        {/* Main Content Area */}
+        <div className="flex-1">
+          <EnhancedActionSelector onModeSelect={handleModeSelect} />
         </div>
-
-        {/* Status Footer */}
-        <div className="max-w-2xl mx-auto">
-          <Card className="card-glass">
-            <div className="p-lg flex items-center justify-center gap-lg text-center">
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-success animate-pulse"></div>
-                <span className="text-caption">Real-time tracking active</span>
-              </div>
-              <div className="text-muted-foreground">•</div>
-              <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
-                <span className="text-caption">Search by Item ID or barcode</span>
-              </div>
-            </div>
-          </Card>
+        
+        {/* Right Panel */}
+        <div className="w-80 flex-shrink-0 hidden xl:block">
+          <RecentTransactionsPanel />
         </div>
       </div>
     </PageLayout>
