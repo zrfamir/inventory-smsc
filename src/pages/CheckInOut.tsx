@@ -10,8 +10,7 @@ import {
 import { ModernCheckInForm } from "@/components/checkin-out/ModernCheckInForm";
 import { ModernCheckOutForm } from "@/components/checkin-out/ModernCheckOutForm";
 import { EnhancedActionSelector } from "@/components/checkin-out/EnhancedActionSelector";
-import { QuickActionsPanel } from "@/components/checkin-out/QuickActionsPanel";
-import { LiveInventoryPanel } from "@/components/checkin-out/LiveInventoryPanel";
+import { RecentTransactionsPanel } from "@/components/checkin-out/RecentTransactionsPanel";
 import { useToast } from "@/hooks/use-toast";
 
 type ActionMode = 'selector' | 'checkin' | 'checkout';
@@ -55,26 +54,11 @@ const CheckInOut = () => {
           </Button>
         }
       >
-        <div className="flex gap-lg min-h-[calc(100vh-200px)]">
-          {/* Left Panel */}
-          <div className="w-80 flex-shrink-0 hidden lg:block">
-            <QuickActionsPanel onModeSelect={handleModeSelect} activeMode={activeMode} />
+        <Card className="card-modern bg-success/5 border-success/20">
+          <div className="p-2xl">
+            <ModernCheckInForm onTransactionComplete={(itemName, quantity) => handleTransactionComplete('checkin', itemName, quantity)} />
           </div>
-          
-          {/* Main Content */}
-          <div className="flex-1">
-            <Card className="card-modern bg-success/5 border-success/20">
-              <div className="p-2xl">
-                <ModernCheckInForm onTransactionComplete={(itemName, quantity) => handleTransactionComplete('checkin', itemName, quantity)} />
-              </div>
-            </Card>
-          </div>
-          
-          {/* Right Panel */}
-          <div className="w-80 flex-shrink-0 hidden xl:block">
-            <LiveInventoryPanel />
-          </div>
-        </div>
+        </Card>
       </PageLayout>
     );
   }
@@ -94,26 +78,11 @@ const CheckInOut = () => {
           </Button>
         }
       >
-        <div className="flex gap-lg min-h-[calc(100vh-200px)]">
-          {/* Left Panel */}
-          <div className="w-80 flex-shrink-0 hidden lg:block">
-            <QuickActionsPanel onModeSelect={handleModeSelect} activeMode={activeMode} />
+        <Card className="card-modern bg-destructive/5 border-destructive/20">
+          <div className="p-2xl">
+            <ModernCheckOutForm onTransactionComplete={(itemName, quantity) => handleTransactionComplete('checkout', itemName, quantity)} />
           </div>
-          
-          {/* Main Content */}
-          <div className="flex-1">
-            <Card className="card-modern bg-destructive/5 border-destructive/20">
-              <div className="p-2xl">
-                <ModernCheckOutForm onTransactionComplete={(itemName, quantity) => handleTransactionComplete('checkout', itemName, quantity)} />
-              </div>
-            </Card>
-          </div>
-          
-          {/* Right Panel */}
-          <div className="w-80 flex-shrink-0 hidden xl:block">
-            <LiveInventoryPanel />
-          </div>
-        </div>
+        </Card>
       </PageLayout>
     );
   }
@@ -125,19 +94,14 @@ const CheckInOut = () => {
       titleIcon={<Archive className="h-8 w-8 text-primary" />}
     >
       <div className="flex gap-lg min-h-[calc(100vh-200px)]">
-        {/* Left Panel - Quick Actions */}
-        <div className="w-80 flex-shrink-0 hidden lg:block">
-          <QuickActionsPanel onModeSelect={handleModeSelect} activeMode={activeMode} />
-        </div>
-        
         {/* Main Content Area */}
         <div className="flex-1">
           <EnhancedActionSelector onModeSelect={handleModeSelect} />
         </div>
         
-        {/* Right Panel - Live Inventory */}
+        {/* Right Panel */}
         <div className="w-80 flex-shrink-0 hidden xl:block">
-          <LiveInventoryPanel />
+          <RecentTransactionsPanel />
         </div>
       </div>
     </PageLayout>
