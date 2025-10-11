@@ -99,30 +99,6 @@ export const InventoryTableRow = ({
           <div className="text-sm text-muted-foreground">{item.subLocation}</div>
         )}
       </TableCell>
-      <TableCell className="py-2">
-        {(item.priceRM || item.priceUSD) ? (
-          <PriceBadge
-            priceRM={item.priceRM}
-            priceUSD={item.priceUSD}
-            quantity={1}
-            showBoth={false}
-          />
-        ) : (
-          <span className="text-sm text-muted-foreground">-</span>
-        )}
-      </TableCell>
-      <TableCell className="py-2">
-        {(item.priceRM || item.priceUSD) ? (
-          <PriceBadge
-            priceRM={item.priceRM}
-            priceUSD={item.priceUSD}
-            quantity={item.quantity}
-            showBoth={false}
-          />
-        ) : (
-          <span className="text-sm text-muted-foreground">-</span>
-        )}
-      </TableCell>
     </TableRow>
   );
 };

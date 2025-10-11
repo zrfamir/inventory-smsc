@@ -46,8 +46,6 @@ export const InventoryTableHeader = ({ onSort, getSortIcon }: InventoryTableHead
         <SortableHeader field="quantity">Quantity</SortableHeader>
         <SortableHeader field="location">Location</SortableHeader>
         <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">Sub-Location</TableHead>
-        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">Unit Price</TableHead>
-        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">Total Value</TableHead>
       </TableRow>
     </TableHeader>
   );
