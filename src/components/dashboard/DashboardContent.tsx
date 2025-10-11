@@ -1,6 +1,8 @@
 import { CompactStatsCards } from "./CompactStatsCards";
 import { CompactControlPanel } from "./CompactControlPanel";
 import { ImprovedInventoryTable } from "./ImprovedInventoryTable";
+import { TotalValueCard } from "./TotalValueCard";
+import { TopValuableItems } from "./TopValuableItems";
 import { type InventoryItem } from "@/services/inventoryDataService";
 import { inventoryDataService } from "@/services/inventoryDataService";
 
@@ -64,6 +66,11 @@ export const DashboardContent = ({
   return (
     <div className="p-4 space-y-4">
       <CompactStatsCards />
+      
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <TotalValueCard items={inventoryData} />
+        <TopValuableItems items={inventoryData} limit={10} />
+      </div>
       
       <CompactControlPanel
         searchTerm={searchTerm}

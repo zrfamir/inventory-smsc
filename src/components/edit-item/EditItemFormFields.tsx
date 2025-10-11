@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { PriceInput } from "@/components/ui/price-input";
 import { type Location } from "@/services/inventoryDataService";
 
 interface FormData {
@@ -18,6 +19,8 @@ interface FormData {
   subLocation: string;
   description: string;
   images?: string[];
+  priceRM?: number;
+  priceUSD?: number;
 }
 
 interface EditItemFormFieldsProps {
@@ -185,6 +188,13 @@ export const EditItemFormFields = ({
           rows={3}
         />
       </div>
+
+      <PriceInput
+        priceRM={formData.priceRM || 0}
+        priceUSD={formData.priceUSD || 0}
+        onPriceChange={(priceRM, priceUSD) => setFormData({ priceRM, priceUSD })}
+        label="Unit Price"
+      />
 
       <ImageUpload
         images={formData.images || []}

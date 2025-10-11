@@ -15,7 +15,8 @@ export const exportService = {
     // Sheet 1: Inventory Data
     const inventoryHeaders = [
       'Item ID', 'Item Name', 'Part Number', 'Category', 'Description',
-      'Brand', 'Location', 'Sub Location', 'Quantity', 'Low Stock Threshold'
+      'Brand', 'Location', 'Sub Location', 'Quantity', 'Low Stock Threshold',
+      'Price (RM)', 'Price (USD)', 'Total Value (RM)', 'Total Value (USD)'
     ];
     
     const inventorySheetData = [
@@ -30,7 +31,11 @@ export const exportService = {
         item.location || '',
         item.subLocation || '',
         item.quantity || 0,
-        item.lowStockThreshold || 10
+        item.lowStockThreshold || 10,
+        item.priceRM || 0,
+        item.priceUSD || 0,
+        ((item.priceRM || 0) * (item.quantity || 0)).toFixed(2),
+        ((item.priceUSD || 0) * (item.quantity || 0)).toFixed(2)
       ])
     ];
     
@@ -112,7 +117,8 @@ export const exportService = {
     
     const headers = [
       'Item ID', 'Item Name', 'Part Number', 'Category', 'Description',
-      'Brand', 'Location', 'Sub Location', 'Quantity', 'Low Stock Threshold'
+      'Brand', 'Location', 'Sub Location', 'Quantity', 'Low Stock Threshold',
+      'Price (RM)', 'Price (USD)', 'Total Value (RM)', 'Total Value (USD)'
     ];
     
     const sheetData = [
@@ -127,7 +133,11 @@ export const exportService = {
         item.location || '',
         item.subLocation || '',
         item.quantity || 0,
-        item.lowStockThreshold || 10
+        item.lowStockThreshold || 10,
+        item.priceRM || 0,
+        item.priceUSD || 0,
+        ((item.priceRM || 0) * (item.quantity || 0)).toFixed(2),
+        ((item.priceUSD || 0) * (item.quantity || 0)).toFixed(2)
       ])
     ];
     

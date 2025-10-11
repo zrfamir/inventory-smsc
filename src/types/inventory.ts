@@ -13,6 +13,8 @@ export interface InventoryItem {
   brand?: string;
   stockAlertEnabled?: boolean; // Controls whether this item triggers stock alerts
   images?: string[]; // Base64 encoded images
+  priceRM?: number; // Price in Malaysian Ringgit
+  priceUSD?: number; // Price in US Dollars
 }
 
 export interface Location {

@@ -6,6 +6,7 @@ import { BasicItemFields } from "@/components/add-item/BasicItemFields";
 import { CategoryLocationFields } from "@/components/add-item/CategoryLocationFields";
 import { QuantityLocationFields } from "@/components/add-item/QuantityLocationFields";
 import { DescriptionField } from "@/components/add-item/DescriptionField";
+import { PriceInput } from "@/components/ui/price-input";
 
 interface AddItemDialogProps {
   open: boolean;
@@ -58,6 +59,15 @@ export const AddItemDialog = ({ open, onOpenChange }: AddItemDialogProps) => {
           <DescriptionField 
             value={formData.description}
             onChange={(value) => handleFieldChange('description', value)}
+          />
+
+          <PriceInput
+            priceRM={formData.priceRM || 0}
+            priceUSD={formData.priceUSD || 0}
+            onPriceChange={(priceRM, priceUSD) => {
+              setFormData({ ...formData, priceRM, priceUSD });
+            }}
+            label="Unit Price"
           />
 
           <DialogFooter>

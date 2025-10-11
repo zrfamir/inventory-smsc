@@ -8,6 +8,8 @@ export interface ItemTemplate {
   description?: string;
   stockAlertEnabled: boolean;
   images?: string[]; // Base64 encoded images
+  priceRM?: number; // Price in Malaysian Ringgit
+  priceUSD?: number; // Price in US Dollars
   createdAt: string;
   updatedAt: string;
 }

@@ -5,7 +5,7 @@ import { AlertTriangle } from "lucide-react";
 import { type InventoryItem } from "@/services/inventoryDataService";
 import { LowStockAnalyzer } from "@/services/lowStockAnalyzer";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
-import { ImageGallery } from "@/components/ui/image-gallery";
+import { PriceBadge } from "@/components/ui/price-badge";
 
 interface InventoryTableRowProps {
   item: InventoryItem;
@@ -97,6 +97,30 @@ export const InventoryTableRow = ({
       <TableCell className="text-foreground py-2">
         {item.subLocation && (
           <div className="text-sm text-muted-foreground">{item.subLocation}</div>
+        )}
+      </TableCell>
+      <TableCell className="py-2">
+        {(item.priceRM || item.priceUSD) ? (
+          <PriceBadge
+            priceRM={item.priceRM}
+            priceUSD={item.priceUSD}
+            quantity={1}
+            showBoth={false}
+          />
+        ) : (
+          <span className="text-sm text-muted-foreground">-</span>
+        )}
+      </TableCell>
+      <TableCell className="py-2">
+        {(item.priceRM || item.priceUSD) ? (
+          <PriceBadge
+            priceRM={item.priceRM}
+            priceUSD={item.priceUSD}
+            quantity={item.quantity}
+            showBoth={false}
+          />
+        ) : (
+          <span className="text-sm text-muted-foreground">-</span>
         )}
       </TableCell>
     </TableRow>

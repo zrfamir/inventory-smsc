@@ -16,6 +16,8 @@ interface FormData {
   description: string;
   brand: string;
   images?: string[];
+  priceRM?: number;
+  priceUSD?: number;
 }
 
 export const useAddItemForm = () => {
@@ -32,7 +34,9 @@ export const useAddItemForm = () => {
     subLocation: "",
     description: "",
     brand: "",
-    images: []
+    images: [],
+    priceRM: 0,
+    priceUSD: 0
   });
 
   const resetForm = () => {
@@ -47,7 +51,9 @@ export const useAddItemForm = () => {
       subLocation: "",
       description: "",
       brand: "",
-      images: []
+      images: [],
+      priceRM: 0,
+      priceUSD: 0
     });
   };
 
@@ -95,7 +101,9 @@ export const useAddItemForm = () => {
         subLocation: formData.subLocation || undefined,
         description: formData.description,
         brand: formData.brand,
-        images: formData.images
+        images: formData.images,
+        priceRM: formData.priceRM || 0,
+        priceUSD: formData.priceUSD || 0
       };
       
       await addItem(newItem);

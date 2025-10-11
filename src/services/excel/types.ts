@@ -10,4 +10,6 @@ export interface ExcelRowData {
   description?: string;
   lowStockThreshold?: number;
   brand?: string;
+  priceRM?: number;
+  priceUSD?: number;
 }

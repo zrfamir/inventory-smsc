@@ -51,7 +51,9 @@ export const importService = {
                     location: row[6] || '',
                     subLocation: row[7] || '',
                     quantity: parseInt(row[8]) || 0,
-                    lowStockThreshold: parseInt(row[9]) || 10
+                    lowStockThreshold: parseInt(row[9]) || 10,
+                    priceRM: parseFloat(row[10]) || 0,
+                    priceUSD: parseFloat(row[11]) || 0
                   });
                 }
               }

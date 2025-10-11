@@ -4,8 +4,8 @@ import { PageLayout } from "@/components/ui/page-layout";
 import { ExcelImportExport } from "@/components/settings/ExcelImportExport";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { UserProfileCard } from "@/components/UserProfileCard";
-import { useState, useEffect } from "react";
-import { userService } from "@/services/userService";
+import { CurrencySettings } from "@/components/settings/CurrencySettings";
+import { useState } from "react";
 
 const Settings = () => {
   const [, forceUpdate] = useState({});
@@ -25,6 +25,7 @@ const Settings = () => {
     >
       <div className="space-y-2xl">
         <UserProfileCard onUserChange={handleUserChange} />
+        <CurrencySettings />
         <DataManagement />
         <ExcelImportExport />
       </div>

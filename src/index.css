@@ -35,6 +35,11 @@
     --success: 142 86% 28%;
     --success-foreground: 210 40% 98%;
 
+    /* Value-based color tokens */
+    --value-high: 0 84% 60%;      /* High value items - red */
+    --value-medium: 38 92% 50%;   /* Medium value items - orange */
+    --value-low: 142 86% 28%;     /* Low value items - green */
+
     --border: 210 11% 15%;
     --input: 210 11% 15%;
     --ring: 142 86% 28%;
