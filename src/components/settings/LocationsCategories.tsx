@@ -38,29 +38,15 @@ export const LocationsCategories = () => {
         setCategories(initialCategories);
         setBrands(initialBrands);
 
-        // Subscribe to location changes
+        // Subscribe to all changes
         const unsubscribeLocations = inventoryDataService.subscribeToLocations(setLocations);
-        
-        // Set up polling for categories and brands since they don't have real-time subscriptions
-        const refreshCategoriesAndBrands = async () => {
-          try {
-            await inventoryDataService.refreshCategoriesAndBrands();
-            const updatedCategories = inventoryDataService.getCategories();
-            const updatedBrands = inventoryDataService.getBrands();
-            
-            setCategories(updatedCategories);
-            setBrands(updatedBrands);
-          } catch (error) {
-            console.error('Failed to refresh categories and brands:', error);
-          }
-        };
-
-        // Refresh every 5 seconds to catch any changes
-        const intervalId = setInterval(refreshCategoriesAndBrands, 5000);
+        const unsubscribeCategories = inventoryDataService.subscribeToCategories(setCategories);
+        const unsubscribeBrands = inventoryDataService.subscribeToBrands(setBrands);
 
         return () => {
           unsubscribeLocations();
-          clearInterval(intervalId);
+          unsubscribeCategories();
+          unsubscribeBrands();
         };
       } catch (error) {
         console.error("Error loading data:", error);
@@ -74,6 +60,7 @@ export const LocationsCategories = () => {
         setLocations([]);
         setCategories([]);
         setBrands([]);
+        return () => {}; // Return empty cleanup function
       }
     };
 
@@ -193,11 +180,6 @@ export const LocationsCategories = () => {
     
     try {
       await inventoryDataService.addCategory(newCategory.trim());
-      
-      // Immediately refresh the categories list
-      const updatedCategories = inventoryDataService.getCategories();
-      setCategories(updatedCategories);
-      
       setNewCategory("");
       toast({
         title: "Category Added",
@@ -230,11 +212,6 @@ export const LocationsCategories = () => {
       }
 
       await inventoryDataService.removeCategory(category);
-      
-      // Immediately refresh the categories list
-      const updatedCategories = inventoryDataService.getCategories();
-      setCategories(updatedCategories);
-      
       toast({
         title: "Category Removed",
         description: "Category has been removed.",
@@ -254,11 +231,6 @@ export const LocationsCategories = () => {
     
     try {
       await inventoryDataService.addBrand(newBrand.trim());
-      
-      // Immediately refresh the brands list
-      const updatedBrands = inventoryDataService.getBrands();
-      setBrands(updatedBrands);
-      
       setNewBrand("");
       toast({
         title: "Brand Added",
@@ -291,11 +263,6 @@ export const LocationsCategories = () => {
       }
 
       await inventoryDataService.removeBrand(brand);
-      
-      // Immediately refresh the brands list
-      const updatedBrands = inventoryDataService.getBrands();
-      setBrands(updatedBrands);
-      
       toast({
         title: "Brand Removed",
         description: "Brand has been removed.",
