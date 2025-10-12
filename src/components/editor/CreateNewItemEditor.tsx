@@ -36,16 +36,14 @@ export const CreateNewItemEditor = ({ onSuccess, onCancel }: CreateNewItemEditor
     
     // Generate ID if not set
     if (!formData.itemId) {
-      const newId = await generateItemId();
-      updateFormData({ itemId: newId });
+      await generateItemId();
     }
     
     await saveItem();
   };
 
   const handleGenerateId = async () => {
-    const newId = await generateItemId();
-    updateFormData({ itemId: newId });
+    await generateItemId();
   };
 
   const sections = [

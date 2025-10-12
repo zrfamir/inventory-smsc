@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { localMultiLocationInventoryService as multiLocationInventoryService } from "@/services/localStorage/localMultiLocationInventoryService";
 import { inventoryDataService } from "@/services/inventoryDataService";
+import { categoryPrefixService } from "@/services/categoryPrefixService";
+import { userService } from "@/services/userService";
 
 import { type MultiLocationItem, type CreateItemTemplateData } from "@/types/multiLocationInventory";
 import { type Location } from "@/types/inventory";
@@ -139,14 +141,31 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
 
   const generateItemId = useCallback(async () => {
     try {
+      if (!formData.category) {
+        toast({
+          title: "Category Required",
+          description: "Please select a category before generating an Item ID",
+          variant: "destructive",
+        });
+        return;
+      }
+
       // Use local storage-based ID generation
       const allItems = inventoryDataService.getAllItems();
       const existingIds = allItems.map(item => item.itemId);
       
-      // Extract numeric parts from existing A000 format IDs
+      // Get prefix for the selected category
+      const prefix = categoryPrefixService.getPrefixForCategory(formData.category);
+      
+      // Extract numeric parts from existing IDs with this prefix
+      const pattern = new RegExp(`^${prefix}(\\d+)$`, 'i');
       const numericIds = existingIds
-        .filter(id => /^A\d{3}$/.test(id))
-        .map(id => parseInt(id.substring(1)))
+        .filter(id => pattern.test(id))
+        .map(id => {
+          const match = id.match(pattern);
+          return match ? parseInt(match[1]) : 0;
+        })
+        .filter(num => num > 0)
         .sort((a, b) => a - b);
       
       // Find the first gap in the sequence, starting from 1
@@ -160,17 +179,39 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
         }
       }
       
-      // Format as A000 with zero-padding
-      const formattedId = `A${nextId.toString().padStart(3, '0')}`;
+      // Format with prefix and zero-padding
+      const formattedId = `${prefix}${nextId.toString().padStart(3, '0')}`;
       
-      console.log(`Generated item ID: ${formattedId} (existing IDs: ${existingIds.length})`);
+      // Double-check uniqueness
+      if (existingIds.includes(formattedId)) {
+        while (existingIds.includes(`${prefix}${nextId.toString().padStart(3, '0')}`)) {
+          nextId++;
+        }
+        const finalId = `${prefix}${nextId.toString().padStart(3, '0')}`;
+        updateFormData({ itemId: finalId });
+        
+        // Log ID generation to history
+        const currentUser = userService.getCurrentUser();
+        categoryPrefixService.logIDGeneration(finalId, formData.category, currentUser?.name);
+        
+        toast({
+          title: "ID Generated",
+          description: `Generated unique item ID: ${finalId}`,
+        });
+        
+        return;
+      }
+      
+      updateFormData({ itemId: formattedId });
+      
+      // Log ID generation to history
+      const currentUser = userService.getCurrentUser();
+      categoryPrefixService.logIDGeneration(formattedId, formData.category, currentUser?.name);
       
       toast({
         title: "ID Generated",
         description: `Generated unique item ID: ${formattedId}`,
       });
-      
-      return formattedId;
     } catch (error) {
       console.error('Error in generateItemId:', error);
       toast({
@@ -178,11 +219,8 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
         description: "Failed to generate item ID.",
         variant: "destructive",
       });
-      // Simple fallback that still follows A000 format
-      const timestamp = Date.now().toString().slice(-3);
-      return `A${timestamp}`;
     }
-  }, [toast]);
+  }, [formData.category, toast, updateFormData]);
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};

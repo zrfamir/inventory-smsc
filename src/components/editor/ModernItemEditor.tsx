@@ -52,16 +52,14 @@ export const ModernItemEditor = ({ mode, item, onModeSwitch, onSuccess }: Modern
     
     // Generate ID if in add mode and no ID is set
     if (mode === 'add' && !formData.itemId) {
-      const newId = await generateItemId();
-      updateFormData({ itemId: newId });
+      await generateItemId();
     }
     
     await saveItem();
   };
 
   const handleGenerateId = async () => {
-    const newId = await generateItemId();
-    updateFormData({ itemId: newId });
+    await generateItemId();
   };
 
   const sections = [

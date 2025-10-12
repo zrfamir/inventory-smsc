@@ -5,6 +5,7 @@ import { ExcelImportExport } from "@/components/settings/ExcelImportExport";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { UserProfileCard } from "@/components/UserProfileCard";
 import { CurrencySettings } from "@/components/settings/CurrencySettings";
+import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
 import { useState } from "react";
 
 const Settings = () => {
@@ -26,6 +27,7 @@ const Settings = () => {
       <div className="space-y-2xl">
         <UserProfileCard onUserChange={handleUserChange} />
         <CurrencySettings />
+        <CategoryPrefixSettings />
         <DataManagement />
         <ExcelImportExport />
       </div>

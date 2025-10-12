@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { inventoryDataService, type InventoryItem, type Location } from "@/services/inventoryDataService";
+import { categoryPrefixService } from "@/services/categoryPrefixService";
+import { userService } from "@/services/userService";
 
 interface FormData {
   itemId: string;
@@ -116,13 +118,30 @@ export const useModernItemForm = ({ item, onSuccess }: UseModernItemFormProps = 
   };
 
   const generateItemId = (): string => {
+    if (!formData.category) {
+      toast({
+        title: "Category Required",
+        description: "Please select a category before generating an Item ID",
+        variant: "destructive",
+      });
+      return "";
+    }
+
     const allItems = inventoryDataService.getAllItems();
     const existingIds = allItems.map(item => item.itemId);
     
-    // Extract numeric parts from existing A000 format IDs
+    // Get prefix for the selected category
+    const prefix = categoryPrefixService.getPrefixForCategory(formData.category);
+    
+    // Extract numeric parts from existing IDs with this prefix
+    const pattern = new RegExp(`^${prefix}(\\d+)$`, 'i');
     const numericIds = existingIds
-      .filter(id => /^A\d{3}$/.test(id))
-      .map(id => parseInt(id.substring(1)))
+      .filter(id => pattern.test(id))
+      .map(id => {
+        const match = id.match(pattern);
+        return match ? parseInt(match[1]) : 0;
+      })
+      .filter(num => num > 0)
       .sort((a, b) => a - b);
     
     // Find the first gap in the sequence, starting from 1
@@ -136,17 +155,24 @@ export const useModernItemForm = ({ item, onSuccess }: UseModernItemFormProps = 
       }
     }
     
-    // Format as A000 with zero-padding
-    const formattedId = `A${nextId.toString().padStart(3, '0')}`;
+    // Format with prefix and zero-padding
+    const formattedId = `${prefix}${nextId.toString().padStart(3, '0')}`;
     
     // Double-check uniqueness to prevent race conditions
     if (existingIds.includes(formattedId)) {
-      // If somehow the ID exists, find the next available sequential ID
-      while (existingIds.includes(`A${nextId.toString().padStart(3, '0')}`)) {
+      while (existingIds.includes(`${prefix}${nextId.toString().padStart(3, '0')}`)) {
         nextId++;
       }
-      return `A${nextId.toString().padStart(3, '0')}`;
+      return `${prefix}${nextId.toString().padStart(3, '0')}`;
     }
+    
+    // Log ID generation to history
+    const currentUser = userService.getCurrentUser();
+    categoryPrefixService.logIDGeneration(
+      formattedId,
+      formData.category,
+      currentUser?.name
+    );
     
     return formattedId;
   };
