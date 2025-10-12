@@ -25,6 +25,7 @@ class CategoryPrefixService {
 
   constructor() {
     this.loadPrefixes();
+    this.cleanupDeletedCategories();
   }
 
   private loadPrefixes() {
@@ -50,6 +51,27 @@ class CategoryPrefixService {
   private notifyListeners() {
     const prefixes = this.getAllPrefixes();
     this.listeners.forEach(listener => listener(prefixes));
+  }
+
+  /**
+   * Clean up prefixes for categories that no longer exist
+   */
+  private cleanupDeletedCategories(): void {
+    const currentCategories = inventoryDataService.getCategories();
+    const categoriesToDelete: string[] = [];
+    
+    this.prefixes.forEach((_, category) => {
+      if (!currentCategories.includes(category)) {
+        categoriesToDelete.push(category);
+      }
+    });
+    
+    if (categoriesToDelete.length > 0) {
+      categoriesToDelete.forEach(category => {
+        this.prefixes.delete(category);
+      });
+      this.savePrefixes();
+    }
   }
 
   /**
@@ -266,6 +288,19 @@ class CategoryPrefixService {
         this.getPrefixForCategory(category); // This will auto-generate
       }
     });
+    
+    // Clean up prefixes for deleted categories
+    this.cleanupDeletedCategories();
+  }
+
+  /**
+   * Remove prefix for a deleted category
+   */
+  removePrefix(category: string): void {
+    if (this.prefixes.has(category)) {
+      this.prefixes.delete(category);
+      this.savePrefixes();
+    }
   }
 }
 

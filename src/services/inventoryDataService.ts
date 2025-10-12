@@ -48,6 +48,8 @@ class InventoryDataService {
   // Category methods - cached for synchronous access
   private categories: string[] = [];
   private brands: string[] = [];
+  private categorySubscribers: Array<(categories: string[]) => void> = [];
+  private brandSubscribers: Array<(brands: string[]) => void> = [];
 
   getCategories(): string[] {
     return this.categories;
@@ -56,12 +58,14 @@ class InventoryDataService {
   async addCategory(category: string) {
     const result = await localCategoryService.addCategory(category);
     await this.refreshCategoriesAndBrands(); // Refresh cache
+    this.notifyCategorySubscribers();
     return result;
   }
 
   async removeCategory(category: string) {
     const result = await localCategoryService.removeCategory(category);
     await this.refreshCategoriesAndBrands(); // Refresh cache
+    this.notifyCategorySubscribers();
     return result;
   }
 
@@ -70,9 +74,16 @@ class InventoryDataService {
   }
 
   subscribeToCategories(callback: (categories: string[]) => void) {
-    // Categories don't have real-time subscription - they come from database
-    // For now, return empty unsubscribe function
-    return () => {};
+    this.categorySubscribers.push(callback);
+    // Immediately call with current data
+    callback(this.categories);
+    return () => {
+      this.categorySubscribers = this.categorySubscribers.filter(cb => cb !== callback);
+    };
+  }
+
+  private notifyCategorySubscribers() {
+    this.categorySubscribers.forEach(callback => callback(this.categories));
   }
 
   // Brand methods - cached for synchronous access
@@ -83,19 +94,28 @@ class InventoryDataService {
   async addBrand(brand: string) {
     const result = await localBrandService.addBrand(brand);
     await this.refreshCategoriesAndBrands(); // Refresh cache
+    this.notifyBrandSubscribers();
     return result;
   }
 
   async removeBrand(brand: string) {
     const result = await localBrandService.removeBrand(brand);
     await this.refreshCategoriesAndBrands(); // Refresh cache
+    this.notifyBrandSubscribers();
     return result;
   }
 
   subscribeToBrands(callback: (brands: string[]) => void) {
-    // Brands don't have real-time subscription - they come from database
-    // For now, return empty unsubscribe function
-    return () => {};
+    this.brandSubscribers.push(callback);
+    // Immediately call with current data
+    callback(this.brands);
+    return () => {
+      this.brandSubscribers = this.brandSubscribers.filter(cb => cb !== callback);
+    };
+  }
+
+  private notifyBrandSubscribers() {
+    this.brandSubscribers.forEach(callback => callback(this.brands));
   }
 
   async refreshBrands(): Promise<void> {
