@@ -86,53 +86,28 @@ export const ItemDetailsDialog: React.FC<ItemDetailsDialogProps> = ({
           </Card>
 
           {/* Pricing Information */}
-          {(item.priceRM || item.priceUSD) && (
+          {item.priceRM && (
             <Card className="p-4">
               <h3 className="text-lg font-semibold mb-3 text-foreground">Pricing Information</h3>
-              <div className="space-y-4">
-                <div className="text-xs text-muted-foreground">
-                  Exchange Rate: 1 USD = {currencyService.getExchangeRate().toFixed(2)} RM
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-muted-foreground">Unit Price</p>
+                  <p className="text-lg font-semibold text-foreground">
+                    {currencyService.formatPrice(item.priceRM || 0, 'RM')}
+                  </p>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Unit Price (RM)</p>
-                    <p className="text-lg font-semibold text-foreground">
-                      {currencyService.formatPrice(item.priceRM || 0, 'RM')}
+                <div>
+                  <p className="text-sm text-muted-foreground">Total Value</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-xl font-bold text-foreground">
+                      {currencyService.formatPrice((item.priceRM || 0) * (item.quantity || 0), 'RM')}
                     </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Unit Price (USD)</p>
-                    <p className="text-lg font-semibold text-foreground">
-                      {currencyService.formatPrice(item.priceUSD || 0, 'USD')}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total Value (RM)</p>
-                    <div className="flex items-center gap-2">
-                      <p className="text-xl font-bold text-foreground">
-                        {currencyService.formatPrice((item.priceRM || 0) * (item.quantity || 0), 'RM')}
-                      </p>
-                      <PriceBadge 
-                        priceRM={item.priceRM || 0}
-                        priceUSD={item.priceUSD || 0}
-                        quantity={item.quantity || 0}
-                        currency="RM"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Total Value (USD)</p>
-                    <div className="flex items-center gap-2">
-                      <p className="text-xl font-bold text-foreground">
-                        {currencyService.formatPrice((item.priceUSD || 0) * (item.quantity || 0), 'USD')}
-                      </p>
-                      <PriceBadge 
-                        priceRM={item.priceRM || 0}
-                        priceUSD={item.priceUSD || 0}
-                        quantity={item.quantity || 0}
-                        currency="USD"
-                      />
-                    </div>
+                    <PriceBadge 
+                      priceRM={item.priceRM || 0}
+                      priceUSD={item.priceUSD || 0}
+                      quantity={item.quantity || 0}
+                      currency="RM"
+                    />
                   </div>
                 </div>
               </div>

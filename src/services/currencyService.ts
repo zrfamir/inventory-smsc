@@ -10,7 +10,7 @@ export interface PriceData {
 class CurrencyService {
   // Default exchange rate: 1 USD = 4.50 RM (can be updated via settings)
   private exchangeRate: number = 4.50;
-  private defaultCurrency: Currency = 'RM';
+  private defaultCurrency: Currency = 'RM'; // App standardized to RM
 
   setExchangeRate(rate: number): void {
     if (rate > 0) {

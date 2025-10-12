@@ -1,10 +1,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp } from "lucide-react";
-import { currencyService, type Currency } from "@/services/currencyService";
+import { currencyService } from "@/services/currencyService";
 import { type InventoryItem } from "@/types/inventory";
 import { PriceBadge } from "@/components/ui/price-badge";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
 
 interface TopValuableItemsProps {
   items: InventoryItem[];
@@ -12,44 +10,23 @@ interface TopValuableItemsProps {
 }
 
 export const TopValuableItems = ({ items, limit = 10 }: TopValuableItemsProps) => {
-  const [currency, setCurrency] = useState<Currency>(currencyService.getDefaultCurrency());
-
   const topItems = items
     .map(item => ({
       ...item,
-      totalValue: currencyService.calculateValue(
-        item.quantity,
-        item.priceRM || 0,
-        item.priceUSD || 0,
-        currency
-      )
+      totalValue: (item.quantity || 0) * (item.priceRM || 0)
     }))
     .filter(item => item.totalValue > 0)
     .sort((a, b) => b.totalValue - a.totalValue)
     .slice(0, limit);
 
-  const toggleCurrency = () => {
-    setCurrency(prev => prev === 'RM' ? 'USD' : 'RM');
-  };
-
   return (
     <Card className="bg-card border-border">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <div>
-          <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-primary" />
-            Top {limit} Most Valuable Items
-          </CardTitle>
-          <CardDescription className="text-xs">Items with highest total value</CardDescription>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={toggleCurrency}
-          className="text-xs"
-        >
-          {currency}
-        </Button>
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-primary" />
+          Top {limit} Most Valuable Items
+        </CardTitle>
+        <CardDescription className="text-xs">Items with highest total value (RM)</CardDescription>
       </CardHeader>
       <CardContent>
         {topItems.length === 0 ? (
@@ -81,13 +58,10 @@ export const TopValuableItems = ({ items, limit = 10 }: TopValuableItemsProps) =
                     priceRM={item.priceRM}
                     priceUSD={item.priceUSD}
                     quantity={item.quantity}
-                    currency={currency}
+                    currency="RM"
                   />
                   <p className="text-xs text-muted-foreground">
-                    {currencyService.formatPrice(
-                      currencyService.getPriceInCurrency(item.priceRM || 0, item.priceUSD || 0, currency),
-                      currency
-                    )} each
+                    {currencyService.formatPrice(item.priceRM || 0, 'RM')} each
                   </p>
                 </div>
               </div>
