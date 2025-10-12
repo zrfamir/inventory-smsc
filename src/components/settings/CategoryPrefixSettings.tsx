@@ -22,47 +22,33 @@ interface CategoryPrefix {
 export const CategoryPrefixSettings = () => {
   const { toast } = useToast();
   const [prefixes, setPrefixes] = useState<CategoryPrefix[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
   const [editingCategory, setEditingCategory] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
 
-  useEffect(() => {
-    // Load current categories from inventory
-    const loadCategories = () => {
-      const currentCategories = inventoryDataService.getCategories();
-      setCategories(currentCategories);
-      
-      // Initialize prefixes for all categories
-      categoryPrefixService.initializePrefixesForCategories();
-      
-      // Filter prefixes to only show those with existing categories
-      const allPrefixes = categoryPrefixService.getAllPrefixes();
-      const validPrefixes = allPrefixes.filter(p => 
-        currentCategories.includes(p.category)
-      );
-      setPrefixes(validPrefixes);
-    };
+  const updatePrefixesWithCurrentCategories = () => {
+    const currentCategories = inventoryDataService.getCategories();
+    const allPrefixes = categoryPrefixService.getAllPrefixes();
+    
+    // Filter to only show prefixes for existing categories
+    const validPrefixes = allPrefixes.filter(p => 
+      currentCategories.includes(p.category)
+    );
+    setPrefixes(validPrefixes);
+  };
 
-    loadCategories();
+  useEffect(() => {
+    // Initialize prefixes for all categories
+    categoryPrefixService.initializePrefixesForCategories();
+    updatePrefixesWithCurrentCategories();
 
     // Subscribe to category changes
-    const unsubscribeCategories = inventoryDataService.subscribeToCategories((newCategories) => {
-      setCategories(newCategories);
-      
-      // Update prefixes when categories change
-      const allPrefixes = categoryPrefixService.getAllPrefixes();
-      const validPrefixes = allPrefixes.filter(p => 
-        newCategories.includes(p.category)
-      );
-      setPrefixes(validPrefixes);
+    const unsubscribeCategories = inventoryDataService.subscribeToCategories(() => {
+      updatePrefixesWithCurrentCategories();
     });
 
-    const unsubscribePrefixes = categoryPrefixService.subscribe((newPrefixes) => {
-      // Filter to only show prefixes for existing categories
-      const validPrefixes = newPrefixes.filter(p => 
-        categories.includes(p.category)
-      );
-      setPrefixes(validPrefixes);
+    // Subscribe to prefix changes
+    const unsubscribePrefixes = categoryPrefixService.subscribe(() => {
+      updatePrefixesWithCurrentCategories();
     });
 
     return () => {
