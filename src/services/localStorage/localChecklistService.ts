@@ -341,6 +341,67 @@ class LocalChecklistService {
     });
   }
 
+  async addItemToSession(
+    sessionId: string, 
+    inventoryItemId: number, 
+    physicalCount: number,
+    locationName: string,
+    subLocation?: string
+  ): Promise<ChecklistItem> {
+    const now = new Date().toISOString();
+    
+    // Get inventory item to determine system quantity
+    await inventoryDataService.ensureInitialized();
+    const inventoryItems = inventoryDataService.getAllItems();
+    const inventoryItem = inventoryItems.find(item => item.id === inventoryItemId);
+    
+    if (!inventoryItem) {
+      throw new Error(`Inventory item with ID ${inventoryItemId} not found`);
+    }
+
+    // Calculate discrepancy
+    const discrepancyAmount = physicalCount - inventoryItem.quantity;
+    let discrepancyType: 'pending' | 'match' | 'minor' | 'major' = 'match';
+    
+    if (discrepancyAmount !== 0) {
+      const absDiscrepancy = Math.abs(discrepancyAmount);
+      if (absDiscrepancy <= 2) {
+        discrepancyType = 'minor';
+      } else {
+        discrepancyType = 'major';
+      }
+    }
+
+    // Create checklist item
+    const newChecklistItem: ChecklistItem = {
+      id: this.getNextItemId(),
+      session_id: sessionId,
+      inventory_item_id: inventoryItemId,
+      location_id: inventoryItem.location,
+      location_name: locationName,
+      system_quantity: inventoryItem.quantity,
+      physical_count: physicalCount,
+      discrepancy_amount: discrepancyAmount,
+      discrepancy_type: discrepancyType,
+      is_verified: true, // Auto-verify since it was just counted
+      verified_at: now,
+      verified_by: 'Current User',
+      requires_recount: false,
+      created_at: now,
+      updated_at: now,
+    };
+
+    // Save to storage
+    const existingItems = this.getStoredItems();
+    const allItems = [...existingItems, newChecklistItem];
+    this.saveItems(allItems);
+
+    // Update session statistics
+    await this.updateSessionStatistics(sessionId);
+
+    return newChecklistItem;
+  }
+
   // Smart Features - Discrepancy Reasons
   async getDiscrepancyReasons(searchTerm: string = ''): Promise<DiscrepancyReason[]> {
     const reasons = this.getStoredReasons()

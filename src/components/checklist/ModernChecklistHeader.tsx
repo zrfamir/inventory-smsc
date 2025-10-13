@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, FileText, CheckCircle2, Clock } from "lucide-react";
+import { ArrowLeft, FileText, CheckCircle2, Clock, PackagePlus } from "lucide-react";
 import { ChecklistSession } from "@/types/database-checklist";
 
 interface ModernChecklistHeaderProps {
@@ -10,6 +10,7 @@ interface ModernChecklistHeaderProps {
   totalCount: number;
   onBackToSessions: () => void;
   onCompleteSession: () => void;
+  onAddNewItem: () => void;
   readonly?: boolean;
 }
 
@@ -19,6 +20,7 @@ export const ModernChecklistHeader = ({
   totalCount,
   onBackToSessions,
   onCompleteSession,
+  onAddNewItem,
   readonly = false
 }: ModernChecklistHeaderProps) => {
   const completionPercentage = totalCount > 0 ? (verifiedCount / totalCount) * 100 : 0;
@@ -98,8 +100,19 @@ export const ModernChecklistHeader = ({
               </div>
             </div>
 
-            {/* Action Button */}
-            <div className="flex justify-end">
+            {/* Action Buttons */}
+            <div className="flex justify-end gap-3">
+              {!readonly && currentSession.status === 'in_progress' && (
+                <Button 
+                  onClick={onAddNewItem}
+                  size="lg"
+                  variant="outline"
+                  className="border-accent text-accent hover:bg-accent/10 font-medium px-6 py-3"
+                >
+                  <PackagePlus className="h-4 w-4 mr-2" />
+                  Add New Item
+                </Button>
+              )}
               {!readonly && currentSession.status === 'in_progress' && isComplete && (
                 <Button 
                   onClick={onCompleteSession}

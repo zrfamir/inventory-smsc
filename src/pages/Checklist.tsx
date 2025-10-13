@@ -13,6 +13,7 @@ import { ModernChecklistHeader } from "@/components/checklist/ModernChecklistHea
 import { ModernChecklistSearch } from "@/components/checklist/ModernChecklistSearch";
 import { ModernChecklistGrid } from "@/components/checklist/ModernChecklistGrid";
 import { LocationEditDialog } from "@/components/checklist/LocationEditDialog";
+import { AddItemDuringAudit } from "@/components/AddItemDuringAudit";
 import { locationService } from "@/services/cache/locationService";
 
 const Checklist = () => {
@@ -27,6 +28,7 @@ const Checklist = () => {
     item: ChecklistItem;
     isOpen: boolean;
   } | null>(null);
+  const [isAddItemDialogOpen, setIsAddItemDialogOpen] = useState(false);
   const [allLocations, setAllLocations] = useState(locationService.getLocations());
   const { totalItems } = useLayoutData();
   const { toast } = useToast();
@@ -231,6 +233,40 @@ const Checklist = () => {
     }
   };
 
+  const handleAddNewItem = () => {
+    setIsAddItemDialogOpen(true);
+  };
+
+  const handleItemAdded = async (inventoryItemId: number, physicalCount: number, location: string, subLocation?: string) => {
+    if (!currentSession) return;
+
+    try {
+      // Add the new inventory item to the checklist session
+      await checklistService.addItemToSession(
+        currentSession.id, 
+        inventoryItemId, 
+        physicalCount,
+        location,
+        subLocation
+      );
+
+      // Refresh the session items to show the new item
+      await loadSessionItems();
+
+      toast({
+        title: "Item Added to Audit",
+        description: "New item has been added to inventory and verified in this session.",
+      });
+    } catch (error) {
+      console.error('Failed to add item to session:', error);
+      toast({
+        title: "Error",
+        description: "Failed to add item to checklist session",
+        variant: "destructive"
+      });
+    }
+  };
+
   const getVerifiedLocations = () => items.filter(item => item.is_verified).length;
   const getTotalLocations = () => items.length;
 
@@ -278,6 +314,7 @@ const Checklist = () => {
         totalCount={getTotalLocations()}
         onBackToSessions={handleBackToSessions}
         onCompleteSession={handleCompleteSession}
+        onAddNewItem={handleAddNewItem}
         readonly={currentSession.status === 'completed'}
       />
 
@@ -331,6 +368,15 @@ const Checklist = () => {
           onLocationUpdate={handleLocationEditUpdate}
         />
       )}
+
+      {/* Add Item During Audit Dialog */}
+      <AddItemDuringAudit
+        open={isAddItemDialogOpen}
+        onOpenChange={setIsAddItemDialogOpen}
+        onItemAdded={handleItemAdded}
+        prefilledLocation={locationFilter !== 'all' ? locationFilter : ""}
+        prefilledSubLocation={subLocationFilter !== 'all' ? subLocationFilter : ""}
+      />
     </AppLayout>
   );
 };
