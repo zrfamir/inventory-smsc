@@ -101,14 +101,7 @@ export function ModernAppSidebar({ totalItems }: ModernAppSidebarProps) {
     localStorage.setItem('showManagement', JSON.stringify(newState));
   };
 
-  // Auto-hover functionality
-  const handleMouseEnter = () => {
-    setOpen(true);
-  };
-
-  const handleMouseLeave = () => {
-    setOpen(false);
-  };
+  // Removed auto-hover functionality
 
   const NavItem = ({ item, isMain = false }: { item: any; isMain?: boolean }) => {
     const active = isActive(item.url);
@@ -162,8 +155,6 @@ export function ModernAppSidebar({ totalItems }: ModernAppSidebarProps) {
     <Sidebar 
       collapsible="icon" 
       className="border-r border-border/50 bg-background/95 backdrop-blur-sm"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
     >
       {/* Header with User */}
       <SidebarHeader className="border-b border-border/30 p-0">

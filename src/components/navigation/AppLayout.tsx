@@ -18,7 +18,7 @@ export function AppLayout({ children, totalItems = 0 }: AppLayoutProps) {
   };
 
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full bg-background">
         <ModernAppSidebar totalItems={totalItems} />
         <div className="flex-1 flex flex-col">
