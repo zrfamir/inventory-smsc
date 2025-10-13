@@ -9,6 +9,21 @@ export const exportService = {
   exportAllDataToExcel: async (inventoryData: any[]) => {
     console.log("Starting multi-sheet Excel export");
     
+    // Log the export operation
+    const { userService } = await import("@/services/userService");
+    const { inventoryLogService } = await import("@/services/inventoryLogService");
+    const currentUser = userService.getCurrentUser();
+    
+    await inventoryLogService.addLogEntry({
+      itemId: 'EXPORT',
+      itemName: 'Complete Data Export',
+      action: 'import',
+      quantity: inventoryData.length,
+      user: currentUser?.name || 'System',
+      reason: `Exported complete inventory data (${inventoryData.length} items)`,
+      location: 'System'
+    });
+    
     // Create a new workbook
     const workbook = XLSX.utils.book_new();
     
@@ -110,8 +125,23 @@ export const exportService = {
     return true;
   },
 
-  exportToExcel: (data: any[]) => {
+  exportToExcel: async (data: any[]) => {
     console.log("Starting inventory-only Excel export");
+    
+    // Log the export operation
+    const { userService } = await import("@/services/userService");
+    const { inventoryLogService } = await import("@/services/inventoryLogService");
+    const currentUser = userService.getCurrentUser();
+    
+    await inventoryLogService.addLogEntry({
+      itemId: 'EXPORT',
+      itemName: 'Inventory Data Export',
+      action: 'import',
+      quantity: data.length,
+      user: currentUser?.name || 'System',
+      reason: `Exported inventory data (${data.length} items)`,
+      location: 'System'
+    });
     
     const workbook = XLSX.utils.book_new();
     
@@ -150,11 +180,25 @@ export const exportService = {
     return true;
   },
 
-  exportLogsToExcel: () => {
+  exportLogsToExcel: async () => {
     console.log("Starting logs-only Excel export");
+    
+    // Log the export operation
+    const { userService } = await import("@/services/userService");
+    const currentUser = userService.getCurrentUser();
     
     const workbook = XLSX.utils.book_new();
     const logs = inventoryLogService.getAllLogs();
+    
+    await inventoryLogService.addLogEntry({
+      itemId: 'EXPORT',
+      itemName: 'Activity Logs Export',
+      action: 'import',
+      quantity: logs.length,
+      user: currentUser?.name || 'System',
+      reason: `Exported activity logs (${logs.length} entries)`,
+      location: 'System'
+    });
     
     const headers = [
       'Date', 'Time', 'Action', 'Item Name', 'Quantity',

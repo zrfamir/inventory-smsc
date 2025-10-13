@@ -272,6 +272,20 @@ class InventoryDataService {
       console.log('Adding item to localStorage:', item);
       const newItem = await localCompatibilityService.addItem(item);
       this.items.unshift(newItem);
+      
+      // Log the add operation to activity logs
+      const currentUser = userService.getCurrentUser();
+      await inventoryLogService.addLogEntry({
+        itemId: newItem.itemId,
+        itemName: newItem.name,
+        action: 'add',
+        quantity: newItem.quantity,
+        user: currentUser?.name || 'System',
+        reason: 'New item manually added to inventory',
+        location: newItem.location,
+        subLocation: newItem.subLocation
+      });
+      
       this.notify();
       console.log('Item added successfully:', newItem);
       return newItem;

@@ -101,7 +101,7 @@ export const ExcelImportExport = () => {
         }
       } else {
         // Web: Traditional download
-        const success = excelService.exportAllDataToExcel(currentData);
+        const success = await excelService.exportAllDataToExcel(currentData);
         if (success) {
           toast({
             title: "Export Complete",
@@ -165,7 +165,7 @@ export const ExcelImportExport = () => {
           });
         }
       } else {
-        const success = excelService.exportToExcel(currentData);
+        const success = await excelService.exportToExcel(currentData);
         if (success) {
           toast({
             title: "Inventory Export Complete",
@@ -196,7 +196,7 @@ export const ExcelImportExport = () => {
           });
         }
       } else {
-        const success = excelService.exportLogsToExcel();
+        const success = await excelService.exportLogsToExcel();
         if (success) {
           toast({
             title: "Logs Export Complete",
