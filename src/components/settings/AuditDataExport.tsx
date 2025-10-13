@@ -5,11 +5,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Download, FileSpreadsheet } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { exportService } from "@/services/excel/exportService";
-import { localInventoryAuditService } from "@/services/localStorage/localInventoryAuditService";
+import { localChecklistService } from "@/services/localStorage/localChecklistService";
 
 export const AuditDataExport = () => {
   const { toast } = useToast();
-  const [sessions, setSessions] = useState<string[]>([]);
+  const [sessions, setSessions] = useState<Array<{ id: string; name: string; created_at: string }>>([]);
   const [selectedSession, setSelectedSession] = useState<string>("all");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -19,14 +19,16 @@ export const AuditDataExport = () => {
 
   const loadAvailableSessions = async () => {
     try {
-      const adjustments = await localInventoryAuditService.getAdjustmentHistory(undefined, 10000);
-      const uniqueSessions = Array.from(new Set(
-        adjustments
-          .map(adj => adj.session_id)
-          .filter(Boolean)
-      )) as string[];
+      // Load sessions from checklist service
+      const checklistSessions = await localChecklistService.getAllSessions();
       
-      setSessions(uniqueSessions.sort());
+      const sessionsList = checklistSessions.map(session => ({
+        id: session.id,
+        name: session.session_name,
+        created_at: session.created_at
+      }));
+      
+      setSessions(sessionsList);
     } catch (error) {
       console.error('Error loading sessions:', error);
     }
@@ -82,8 +84,8 @@ export const AuditDataExport = () => {
                 All Sessions
               </SelectItem>
               {sessions.map(session => (
-                <SelectItem key={session} value={session} className="text-foreground">
-                  {session}
+                <SelectItem key={session.id} value={session.id} className="text-foreground">
+                  {session.name} ({new Date(session.created_at).toLocaleDateString()})
                 </SelectItem>
               ))}
             </SelectContent>
