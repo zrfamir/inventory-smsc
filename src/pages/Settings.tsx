@@ -1,6 +1,7 @@
 import { Settings2, User, Hash, Database, FileSpreadsheet } from "lucide-react";
 import { PageLayout } from "@/components/ui/page-layout";
 import { ExcelImportExport } from "@/components/settings/ExcelImportExport";
+import { AuditDataExport } from "@/components/settings/AuditDataExport";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { UserProfileCard } from "@/components/UserProfileCard";
 import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
@@ -57,6 +58,7 @@ const Settings = () => {
 
         <TabsContent value="excel" className="space-y-4">
           <ExcelImportExport />
+          <AuditDataExport />
         </TabsContent>
       </Tabs>
     </PageLayout>

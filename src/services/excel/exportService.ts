@@ -230,5 +230,107 @@ export const exportService = {
     XLSX.writeFile(workbook, fileName);
     
     return true;
+  },
+
+  exportAuditDataToExcel: async (sessionId?: string) => {
+    console.log("Starting audit data Excel export", sessionId ? `for session: ${sessionId}` : "(all sessions)");
+    
+    // Log the export operation
+    const { userService } = await import("@/services/userService");
+    const { localInventoryAuditService } = await import("@/services/localStorage/localInventoryAuditService");
+    const currentUser = userService.getCurrentUser();
+    
+    const workbook = XLSX.utils.book_new();
+    
+    // Get all adjustments
+    let adjustments = await localInventoryAuditService.getAdjustmentHistory(undefined, 10000);
+    
+    // Filter by session if specified
+    if (sessionId && sessionId !== 'all') {
+      adjustments = adjustments.filter(adj => adj.session_id === sessionId);
+    }
+    
+    // Get all audit logs
+    let logs = await localInventoryAuditService.getAllLogs();
+    
+    // Filter by session if specified
+    if (sessionId && sessionId !== 'all') {
+      logs = logs.filter(log => log.session_id === sessionId);
+    }
+    
+    // Sheet 1: Inventory Adjustments
+    const adjustmentHeaders = [
+      'Date', 'Time', 'Item Name', 'Old Quantity', 'New Quantity', 
+      'Adjustment Type', 'Reason', 'Notes', 'Session ID', 
+      'Adjusted By', 'Requires Approval', 'Approval Status', 
+      'Approved By', 'Approved At'
+    ];
+    
+    const adjustmentSheetData = [
+      adjustmentHeaders,
+      ...adjustments.map(adj => {
+        const date = new Date(adj.created_at || '');
+        return [
+          date.toLocaleDateString(),
+          date.toLocaleTimeString(),
+          adj.item_name,
+          adj.old_quantity,
+          adj.new_quantity,
+          adj.adjustment_type,
+          adj.reason,
+          adj.notes || '',
+          adj.session_id || '',
+          adj.adjusted_by,
+          adj.requires_approval ? 'Yes' : 'No',
+          adj.approval_status,
+          adj.approved_by || '',
+          adj.approved_at ? new Date(adj.approved_at).toLocaleString() : ''
+        ];
+      })
+    ];
+    
+    const adjustmentSheet = XLSX.utils.aoa_to_sheet(adjustmentSheetData);
+    XLSX.utils.book_append_sheet(workbook, adjustmentSheet, "Inventory Adjustments");
+    
+    // Sheet 2: Audit Logs
+    const logHeaders = [
+      'Date', 'Time', 'Action', 'Old Quantity', 'New Quantity',
+      'Session ID', 'Notes'
+    ];
+    
+    const logSheetData = [
+      logHeaders,
+      ...logs.map(log => {
+        const date = new Date(log.created_at);
+        return [
+          date.toLocaleDateString(),
+          date.toLocaleTimeString(),
+          log.action,
+          log.old_quantity,
+          log.new_quantity,
+          log.session_id || '',
+          log.notes || ''
+        ];
+      })
+    ];
+    
+    const logSheet = XLSX.utils.aoa_to_sheet(logSheetData);
+    XLSX.utils.book_append_sheet(workbook, logSheet, "Audit Logs");
+    
+    // Log the export operation
+    await inventoryLogService.addLogEntry({
+      itemId: 'EXPORT',
+      itemName: 'Audit Data Export',
+      action: 'import',
+      quantity: adjustments.length + logs.length,
+      user: currentUser?.name || 'System',
+      reason: `Exported audit data${sessionId && sessionId !== 'all' ? ` for session ${sessionId}` : ''} (${adjustments.length} adjustments, ${logs.length} logs)`,
+      location: 'System'
+    });
+    
+    const fileName = `audit_data${sessionId && sessionId !== 'all' ? `_${sessionId}` : ''}_${new Date().toISOString().split('T')[0]}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+    
+    return true;
   }
 };
