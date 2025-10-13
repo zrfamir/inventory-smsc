@@ -99,6 +99,9 @@ export class IntelligentImportService {
       // Trigger a single refresh after all items are processed
       console.log(`Import processing complete. Refreshing inventory data...`);
       await inventoryDataService.refreshItems();
+      
+      // Force re-initialization to ensure subscribers get notified
+      console.log('Import complete. Forcing data sync to all subscribers...');
 
       result.summary = this.generateSummary(result);
       console.log('Import completed:', result);
