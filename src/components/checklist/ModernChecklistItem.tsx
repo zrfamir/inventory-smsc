@@ -93,42 +93,54 @@ export const ModernChecklistItem = ({
   const canUnverify = item.is_verified && onUnverify && !readonly;
 
   return (
-    <Card className="group hover:shadow-md transition-all duration-200 border-border/60 bg-card/40 backdrop-blur-sm">
+    <Card className="group relative overflow-hidden hover:shadow-xl transition-all duration-300 border-border/40 bg-gradient-to-br from-card/60 to-card/30 backdrop-blur-sm animate-fade-in">
+      {/* Status indicator bar */}
+      <div className={`absolute top-0 left-0 w-1 h-full ${
+        item.is_verified ? 'bg-gradient-to-b from-green-500 to-green-600' :
+        statusInfo.status === 'major-discrepancy' ? 'bg-gradient-to-b from-red-500 to-red-600' :
+        statusInfo.status === 'minor-discrepancy' ? 'bg-gradient-to-b from-yellow-500 to-yellow-600' :
+        'bg-gradient-to-b from-muted to-muted-foreground/30'
+      }`} />
       <div className="p-6">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4 mb-4">
           <div className="flex-1 min-w-0">
             <div className="flex items-start gap-3 mb-3">
-              <div className="bg-accent/10 p-2 rounded-lg">
-                <Package className="h-5 w-5 text-accent" />
+              <div className="bg-gradient-to-br from-accent/20 to-accent/10 p-3 rounded-xl shadow-sm group-hover:shadow-md transition-shadow">
+                <Package className="h-6 w-6 text-accent" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-lg text-foreground truncate mb-1">
+                <h3 className="font-bold text-xl text-foreground truncate mb-2 group-hover:text-accent transition-colors">
                   {inventoryData.name || 'Unknown Item'}
                 </h3>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
                   {inventoryData.part_number && (
-                    <Badge variant="outline" className="bg-muted/30 border-border/60 text-muted-foreground">
-                      <Hash className="h-3 w-3 mr-1" />
+                    <Badge variant="outline" className="bg-gradient-to-r from-muted/40 to-muted/20 border-border/40 text-foreground font-medium hover-scale">
+                      <Hash className="h-3 w-3 mr-1.5" />
                       {inventoryData.part_number}
                     </Badge>
                   )}
                   {inventoryData.category && (
-                    <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/30">
-                      <Building className="h-3 w-3 mr-1" />
+                    <Badge variant="outline" className="bg-gradient-to-r from-blue-500/15 to-blue-500/5 text-blue-400 border-blue-500/20 font-medium hover-scale">
+                      <Building className="h-3 w-3 mr-1.5" />
                       {inventoryData.category}
+                    </Badge>
+                  )}
+                  {inventoryData.brand && (
+                    <Badge variant="outline" className="bg-gradient-to-r from-purple-500/15 to-purple-500/5 text-purple-400 border-purple-500/20 font-medium hover-scale">
+                      {inventoryData.brand}
                     </Badge>
                   )}
                 </div>
                 
                 {/* Location */}
-                <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <MapPin className="h-4 w-4" />
-                  <span>{item.location_name}</span>
+                <div className="flex items-center gap-2 text-sm bg-muted/20 rounded-lg px-3 py-2 border border-border/30">
+                  <MapPin className="h-4 w-4 text-accent shrink-0" />
+                  <span className="font-medium text-foreground">{item.location_name}</span>
                   {inventoryData.sub_location && (
                     <>
-                      <span className="text-muted-foreground/60">›</span>
-                      <span>{inventoryData.sub_location}</span>
+                      <span className="text-muted-foreground/40">›</span>
+                      <span className="text-muted-foreground">{inventoryData.sub_location}</span>
                     </>
                   )}
                 </div>
@@ -137,27 +149,27 @@ export const ModernChecklistItem = ({
           </div>
 
           {/* Status Badge */}
-          <Badge className={`${statusInfo.color} font-medium px-3 py-1 shrink-0`}>
-            <StatusIcon className="h-3 w-3 mr-1" />
+          <Badge className={`${statusInfo.color} font-semibold px-4 py-2 text-sm shrink-0 shadow-sm hover:shadow-md transition-shadow`}>
+            <StatusIcon className="h-4 w-4 mr-1.5" />
             {statusInfo.label}
           </Badge>
         </div>
 
         {/* Counts and Actions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
           {/* System Count */}
-          <div className="text-center">
-            <div className="text-xs font-medium text-muted-foreground mb-1 uppercase tracking-wide">
+          <div className="text-center group/card">
+            <div className="text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wider">
               System Count
             </div>
-            <div className="text-2xl font-bold text-foreground bg-muted/30 rounded-lg py-2 px-3">
+            <div className="text-3xl font-black text-foreground bg-gradient-to-br from-muted/40 to-muted/20 rounded-xl py-3 px-4 border border-border/30 shadow-sm group-hover/card:shadow-md transition-all">
               {item.system_quantity}
             </div>
           </div>
 
           {/* Physical Count Input */}
-          <div className="text-center">
-            <div className="text-xs font-medium text-muted-foreground mb-1 uppercase tracking-wide">
+          <div className="text-center group/input">
+            <div className="text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wider">
               Physical Count
             </div>
             <Input
@@ -177,22 +189,22 @@ export const ModernChecklistItem = ({
               onBlur={(e) => {
                 e.preventDefault();
               }}
-              className="text-center text-lg font-semibold bg-background/60 border-border/60 focus:border-accent/60 transition-all"
+              className="text-center text-xl font-bold bg-gradient-to-br from-background/80 to-background/60 border-2 border-accent/20 focus:border-accent/60 rounded-xl transition-all shadow-sm focus:shadow-lg h-[52px]"
               disabled={readonly}
             />
           </div>
 
           {/* Difference */}
-          <div className="text-center">
-            <div className="text-xs font-medium text-muted-foreground mb-1 uppercase tracking-wide">
+          <div className="text-center group/diff">
+            <div className="text-xs font-bold text-muted-foreground mb-2 uppercase tracking-wider">
               Difference
             </div>
-            <div className={`text-lg font-semibold py-2 px-3 rounded-lg ${
+            <div className={`text-2xl font-black py-3 px-4 rounded-xl border-2 shadow-sm group-hover/diff:shadow-md transition-all ${
               item.physical_count === null || item.physical_count === undefined
-                ? 'text-muted-foreground bg-muted/30'
+                ? 'text-muted-foreground bg-muted/20 border-border/30'
                 : item.physical_count === item.system_quantity
-                ? 'text-green-400 bg-green-500/10'
-                : 'text-red-400 bg-red-500/10'
+                ? 'text-green-500 bg-gradient-to-br from-green-500/20 to-green-500/10 border-green-500/30'
+                : 'text-red-500 bg-gradient-to-br from-red-500/20 to-red-500/10 border-red-500/30 animate-pulse'
             }`}>
               {item.physical_count === null || item.physical_count === undefined
                 ? '—'
@@ -202,16 +214,16 @@ export const ModernChecklistItem = ({
           </div>
 
           {/* Actions */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2.5">
             {!readonly && (
               <>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => onLocationEdit(item)}
-                  className="border-border/60 hover:bg-muted/60 transition-colors"
+                  className="border-border/40 hover:bg-accent/10 hover:border-accent/40 transition-all hover-scale font-medium"
                 >
-                  <Edit3 className="h-3 w-3 mr-2" />
+                  <Edit3 className="h-4 w-4 mr-2" />
                   Edit Location
                 </Button>
                 
@@ -220,12 +232,12 @@ export const ModernChecklistItem = ({
                     onClick={handleQuickVerify}
                     disabled={isVerifying}
                     size="sm"
-                    className="bg-accent/90 hover:bg-accent text-accent-foreground font-medium transition-all shadow-sm hover:shadow-md"
+                    className="bg-gradient-to-r from-accent to-accent/90 hover:from-accent hover:to-accent text-accent-foreground font-bold transition-all shadow-md hover:shadow-xl hover-scale"
                   >
                     {isVerifying ? (
-                      <div className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
                     ) : (
-                      <Check className="h-3 w-3 mr-2" />
+                      <Check className="h-4 w-4 mr-2" />
                     )}
                     Verify
                   </Button>
@@ -237,12 +249,12 @@ export const ModernChecklistItem = ({
                     disabled={isUnverifying}
                     variant="outline"
                     size="sm"
-                    className="border-orange-500/30 text-orange-400 hover:bg-orange-500/10 transition-colors animate-fade-in"
+                    className="border-orange-500/40 text-orange-400 hover:bg-orange-500/15 hover:border-orange-500/60 transition-all animate-fade-in hover-scale font-medium"
                   >
                     {isUnverifying ? (
-                      <div className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
+                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
                     ) : (
-                      <RotateCcw className="h-3 w-3 mr-2" />
+                      <RotateCcw className="h-4 w-4 mr-2" />
                     )}
                     Re-verify
                   </Button>
@@ -254,17 +266,17 @@ export const ModernChecklistItem = ({
 
         {/* Notes */}
         {(item.confirmation_notes || item.discrepancy_reason) && (
-          <div className="mt-4 p-4 bg-muted/20 rounded-lg border border-border/30">
+          <div className="mt-5 p-5 bg-gradient-to-br from-muted/30 to-muted/10 rounded-xl border border-border/30 animate-fade-in">
             {item.confirmation_notes && (
-              <div className="text-sm">
-                <span className="font-medium text-foreground">Notes: </span>
-                <span className="text-muted-foreground">{item.confirmation_notes}</span>
+              <div className="text-sm mb-2">
+                <span className="font-bold text-foreground">Notes: </span>
+                <span className="text-muted-foreground italic">{item.confirmation_notes}</span>
               </div>
             )}
             {item.discrepancy_reason && (
-              <div className="text-sm mt-1">
-                <span className="font-medium text-foreground">Discrepancy Reason: </span>
-                <span className="text-muted-foreground">{item.discrepancy_reason}</span>
+              <div className="text-sm">
+                <span className="font-bold text-foreground">Discrepancy Reason: </span>
+                <span className="text-muted-foreground italic">{item.discrepancy_reason}</span>
               </div>
             )}
           </div>
