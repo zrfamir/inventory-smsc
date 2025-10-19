@@ -642,6 +642,98 @@ class LocalChecklistService {
       }
     }
   }
+  
+  // Apply audit changes to inventory
+  async applyAuditChanges(sessionId: string, appliedBy: string = 'Current User'): Promise<{
+    appliedCount: number;
+    skippedCount: number;
+    errors: string[];
+  }> {
+    const { inventoryDataService } = await import("@/services/inventoryDataService");
+    const { localInventoryAuditService } = await import("@/services/localStorage/localInventoryAuditService");
+    
+    await inventoryDataService.ensureInitialized();
+    
+    const items = await this.getSessionItems(sessionId);
+    const session = await this.getSession(sessionId);
+    
+    if (!session) {
+      throw new Error(`Session ${sessionId} not found`);
+    }
+    
+    let appliedCount = 0;
+    let skippedCount = 0;
+    const errors: string[] = [];
+    
+    // Process each verified item with discrepancies
+    for (const item of items) {
+      // Only apply changes for verified items with physical counts
+      if (!item.is_verified || item.physical_count === undefined || item.physical_count === null) {
+        skippedCount++;
+        continue;
+      }
+      
+      // Skip items with no discrepancy
+      if (item.discrepancy_amount === 0) {
+        skippedCount++;
+        continue;
+      }
+      
+      try {
+        const inventoryItems = inventoryDataService.getAllItems();
+        const inventoryItem = inventoryItems.find(inv => inv.id === item.inventory_item_id);
+        
+        if (!inventoryItem) {
+          errors.push(`Inventory item ${item.inventory_item_id} not found`);
+          continue;
+        }
+        
+        // Determine adjustment type
+        let adjustmentType: 'increase' | 'decrease' | 'correction' = 'correction';
+        if (item.discrepancy_amount > 0) {
+          adjustmentType = 'increase';
+        } else if (item.discrepancy_amount < 0) {
+          adjustmentType = 'decrease';
+        }
+        
+        // Create inventory adjustment record
+        await localInventoryAuditService.createInventoryAdjustment({
+          inventory_item_id: item.inventory_item_id,
+          item_name: inventoryItem.name,
+          old_quantity: item.system_quantity,
+          new_quantity: item.physical_count,
+          adjustment_type: adjustmentType,
+          reason: `Audit adjustment from session: ${session.session_name}`,
+          notes: item.discrepancy_reason 
+            ? `Discrepancy reason: ${item.discrepancy_reason}${item.confirmation_notes ? `. Notes: ${item.confirmation_notes}` : ''}`
+            : item.confirmation_notes || undefined,
+          session_id: sessionId,
+          checklist_item_id: item.id,
+          adjusted_by: item.verified_by || appliedBy,
+          requires_approval: false, // Auto-approve since it's from verified audit
+          approval_status: 'approved',
+          approved_by: appliedBy,
+          approved_at: new Date().toISOString()
+        });
+        
+        appliedCount++;
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        errors.push(`Failed to apply change for item ${item.inventory_item_id}: ${errorMessage}`);
+      }
+    }
+    
+    // Update session with application metadata
+    await this.updateSession(sessionId, {
+      notes: `${session.notes || ''}\n\nChanges applied on ${new Date().toISOString()} by ${appliedBy}. Applied: ${appliedCount}, Skipped: ${skippedCount}`.trim()
+    });
+    
+    return {
+      appliedCount,
+      skippedCount,
+      errors
+    };
+  }
 }
 
 export const localChecklistService = new LocalChecklistService()

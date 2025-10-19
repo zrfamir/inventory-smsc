@@ -6,6 +6,7 @@ import { PageLayout } from "@/components/ui/page-layout";
 import { AppLayout } from "@/components/navigation/AppLayout";
 import { useLayoutData } from "@/hooks/useLayoutData";
 import { useToast } from "@/hooks/use-toast";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ChecklistSession, ChecklistItem } from "@/types/database-checklist";
 import { localChecklistService as checklistService } from "@/services/localStorage/localChecklistService";
 import { SessionSelector } from "@/components/checklist/SessionSelector";
@@ -29,6 +30,8 @@ const Checklist = () => {
     isOpen: boolean;
   } | null>(null);
   const [isAddItemDialogOpen, setIsAddItemDialogOpen] = useState(false);
+  const [isApplyChangesDialogOpen, setIsApplyChangesDialogOpen] = useState(false);
+  const [isApplyingChanges, setIsApplyingChanges] = useState(false);
   const [allLocations, setAllLocations] = useState(locationService.getLocations());
   const { totalItems } = useLayoutData();
   const { toast } = useToast();
@@ -267,8 +270,57 @@ const Checklist = () => {
     }
   };
 
+  const handleApplyChanges = () => {
+    setIsApplyChangesDialogOpen(true);
+  };
+
+  const confirmApplyChanges = async () => {
+    if (!currentSession) return;
+
+    try {
+      setIsApplyingChanges(true);
+      
+      const result = await checklistService.applyAuditChanges(currentSession.id);
+      
+      setIsApplyChangesDialogOpen(false);
+
+      if (result.errors.length > 0) {
+        toast({
+          title: "Changes Applied with Errors",
+          description: `Applied ${result.appliedCount} changes, skipped ${result.skippedCount}. ${result.errors.length} errors occurred.`,
+          variant: "destructive"
+        });
+        console.error('Apply changes errors:', result.errors);
+      } else {
+        toast({
+          title: "Inventory Updated Successfully",
+          description: `Applied ${result.appliedCount} changes to inventory. ${result.skippedCount} items were skipped (no discrepancies or not verified). All changes have been logged.`,
+        });
+      }
+
+      // Reload session items to refresh the view
+      await loadSessionItems();
+      
+    } catch (error) {
+      console.error('Failed to apply audit changes:', error);
+      toast({
+        title: "Error",
+        description: "Failed to apply audit changes to inventory",
+        variant: "destructive"
+      });
+      setIsApplyChangesDialogOpen(false);
+    } finally {
+      setIsApplyingChanges(false);
+    }
+  };
+
   const getVerifiedLocations = () => items.filter(item => item.is_verified).length;
   const getTotalLocations = () => items.length;
+  const getDiscrepancyCount = () => items.filter(item => 
+    item.is_verified && 
+    item.physical_count !== undefined && 
+    item.discrepancy_amount !== 0
+  ).length;
 
   // Get locations with their sub-locations for the search component
   const locationsWithSubLocations = allLocations.map(location => ({
@@ -308,15 +360,17 @@ const Checklist = () => {
   return (
     <AppLayout totalItems={totalItems}>
       {/* Modern Header */}
-      <ModernChecklistHeader
-        currentSession={currentSession}
-        verifiedCount={getVerifiedLocations()}
-        totalCount={getTotalLocations()}
-        onBackToSessions={handleBackToSessions}
-        onCompleteSession={handleCompleteSession}
-        onAddNewItem={handleAddNewItem}
-        readonly={currentSession.status === 'completed'}
-      />
+              <ModernChecklistHeader 
+                currentSession={currentSession}
+                verifiedCount={getVerifiedLocations()}
+                totalCount={getTotalLocations()}
+                discrepancyCount={getDiscrepancyCount()}
+                onBackToSessions={handleBackToSessions}
+                onCompleteSession={handleCompleteSession}
+                onAddNewItem={handleAddNewItem}
+                onApplyChanges={handleApplyChanges}
+                readonly={currentSession.status === 'completed'}
+              />
 
       <div className="container mx-auto px-4 py-6 space-y-6">
         {loading ? (
@@ -377,6 +431,47 @@ const Checklist = () => {
         prefilledLocation={locationFilter !== 'all' ? locationFilter : ""}
         prefilledSubLocation={subLocationFilter !== 'all' ? subLocationFilter : ""}
       />
+
+      {/* Apply Changes Confirmation Dialog */}
+      <AlertDialog open={isApplyChangesDialogOpen} onOpenChange={setIsApplyChangesDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Apply Audit Changes to Inventory?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will update the inventory quantities based on the physical counts from this audit session.
+              <br /><br />
+              <strong>{getDiscrepancyCount()} item(s)</strong> with discrepancies will be updated.
+              <br /><br />
+              All changes will be recorded in detail including:
+              <ul className="list-disc list-inside mt-2 space-y-1">
+                <li>Inventory adjustments with old and new quantities</li>
+                <li>Activity logs for each change</li>
+                <li>Discrepancy reasons and notes</li>
+                <li>Who verified and when</li>
+              </ul>
+              <br />
+              This action cannot be undone automatically, but all changes are tracked.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isApplyingChanges}>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={confirmApplyChanges}
+              disabled={isApplyingChanges}
+              className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+            >
+              {isApplyingChanges ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Applying Changes...
+                </>
+              ) : (
+                'Apply Changes'
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppLayout>
   );
 };

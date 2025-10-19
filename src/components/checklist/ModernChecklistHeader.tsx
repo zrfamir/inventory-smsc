@@ -1,16 +1,18 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { ArrowLeft, FileText, CheckCircle2, Clock, PackagePlus } from "lucide-react";
+import { ArrowLeft, FileText, CheckCircle2, Clock, PackagePlus, Download } from "lucide-react";
 import { ChecklistSession } from "@/types/database-checklist";
 
 interface ModernChecklistHeaderProps {
   currentSession: ChecklistSession;
   verifiedCount: number;
   totalCount: number;
+  discrepancyCount: number;
   onBackToSessions: () => void;
   onCompleteSession: () => void;
   onAddNewItem: () => void;
+  onApplyChanges?: () => void;
   readonly?: boolean;
 }
 
@@ -18,9 +20,11 @@ export const ModernChecklistHeader = ({
   currentSession,
   verifiedCount,
   totalCount,
+  discrepancyCount,
   onBackToSessions,
   onCompleteSession,
   onAddNewItem,
+  onApplyChanges,
   readonly = false
 }: ModernChecklistHeaderProps) => {
   const completionPercentage = totalCount > 0 ? (verifiedCount / totalCount) * 100 : 0;
@@ -101,7 +105,7 @@ export const ModernChecklistHeader = ({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex justify-end gap-3">
+            <div className="flex flex-wrap justify-end gap-3">
               {!readonly && currentSession.status === 'in_progress' && (
                 <Button 
                   onClick={onAddNewItem}
@@ -111,6 +115,16 @@ export const ModernChecklistHeader = ({
                 >
                   <PackagePlus className="h-4 w-4 mr-2" />
                   Add New Item
+                </Button>
+              )}
+              {currentSession.status === 'completed' && onApplyChanges && discrepancyCount > 0 && (
+                <Button 
+                  onClick={onApplyChanges}
+                  size="lg"
+                  className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium px-6 py-3 shadow-lg hover:shadow-xl transition-all duration-200"
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  Apply Changes to Inventory
                 </Button>
               )}
               {!readonly && currentSession.status === 'in_progress' && isComplete && (
