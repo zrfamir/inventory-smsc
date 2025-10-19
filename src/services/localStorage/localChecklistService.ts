@@ -529,6 +529,81 @@ class LocalChecklistService {
     this.saveAnalytics(analytics)
   }
 
+  // Import methods for data restoration
+  async importSession(sessionData: {
+    id: string;
+    session_name: string;
+    status: 'in_progress' | 'completed' | 'cancelled';
+    started_at: string;
+    completed_at?: string;
+    total_items: number;
+    verified_items: number;
+    items_with_discrepancies: number;
+    notes?: string;
+  }): Promise<ChecklistSession> {
+    const sessions = this.getStoredSessions();
+    const now = new Date().toISOString();
+    
+    // Check if session already exists
+    const existingIndex = sessions.findIndex(s => s.id === sessionData.id);
+    
+    const session: ChecklistSession = {
+      ...sessionData,
+      created_by: 'Imported',
+      created_at: sessionData.started_at,
+      updated_at: now,
+    };
+    
+    if (existingIndex !== -1) {
+      sessions[existingIndex] = session;
+    } else {
+      sessions.push(session);
+    }
+    
+    this.saveSessions(sessions);
+    return session;
+  }
+
+  async importChecklistItem(itemData: {
+    id: string;
+    session_id: string;
+    inventory_item_id: number;
+    location_id: string;
+    location_name: string;
+    system_quantity: number;
+    physical_count?: number;
+    discrepancy_amount: number;
+    discrepancy_type: 'pending' | 'match' | 'minor' | 'major';
+    is_verified: boolean;
+    verified_at?: string;
+    verified_by?: string;
+    confirmation_notes?: string;
+    discrepancy_reason?: string;
+    requires_recount: boolean;
+  }): Promise<ChecklistItem> {
+    const items = this.getStoredItems();
+    const now = new Date().toISOString();
+    
+    // Check if item already exists
+    const existingIndex = items.findIndex(i => i.id === itemData.id);
+    
+    const item: ChecklistItem = {
+      ...itemData,
+      photo_url: undefined,
+      created_at: itemData.verified_at || now,
+      updated_at: now,
+    };
+    
+    if (existingIndex !== -1) {
+      items[existingIndex] = item;
+    } else {
+      items.push(item);
+    }
+    
+    this.saveItems(items);
+    return item;
+  }
+
   // Real-time subscriptions (simplified for local storage)
   subscribeToSession(sessionId: string, callback: (payload: any) => void) {
     // For local storage, we can simulate this with a simple event system
