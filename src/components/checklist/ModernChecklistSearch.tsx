@@ -52,19 +52,19 @@ export const ModernChecklistSearch = ({
     <div className="space-y-7 animate-fade-in">
       {/* Quick Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-gradient-to-br from-card/60 to-card/30 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
+        <div className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
           <div className="flex items-center justify-center mb-3">
-            <div className="bg-gradient-to-br from-accent/20 to-accent/10 p-3 rounded-xl group-hover:shadow-md transition-all">
-              <Package className="h-6 w-6 text-accent" />
+            <div className="bg-muted/30 p-3 rounded-xl group-hover:shadow-md transition-all">
+              <Package className="h-6 w-6 text-foreground" />
             </div>
           </div>
           <div className="text-3xl font-black text-foreground group-hover:text-accent transition-colors">{statsOverview.total}</div>
           <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">Total Items</div>
         </div>
         
-        <div className="bg-gradient-to-br from-card/60 to-card/30 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
+        <div className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
           <div className="flex items-center justify-center mb-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/25 to-green-500/10 flex items-center justify-center group-hover:shadow-md transition-all">
+            <div className="w-12 h-12 rounded-xl bg-muted/30 flex items-center justify-center group-hover:shadow-md transition-all">
               <div className="w-3 h-3 rounded-full bg-green-500 shadow-lg shadow-green-500/50"></div>
             </div>
           </div>
@@ -72,9 +72,9 @@ export const ModernChecklistSearch = ({
           <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">Verified</div>
         </div>
         
-        <div className="bg-gradient-to-br from-card/60 to-card/30 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
+        <div className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
           <div className="flex items-center justify-center mb-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-500/25 to-yellow-500/10 flex items-center justify-center group-hover:shadow-md transition-all">
+            <div className="w-12 h-12 rounded-xl bg-muted/30 flex items-center justify-center group-hover:shadow-md transition-all">
               <div className="w-3 h-3 rounded-full bg-yellow-500 shadow-lg shadow-yellow-500/50 animate-pulse"></div>
             </div>
           </div>
@@ -82,9 +82,9 @@ export const ModernChecklistSearch = ({
           <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">Pending</div>
         </div>
         
-        <div className="bg-gradient-to-br from-card/60 to-card/30 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
+        <div className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
           <div className="flex items-center justify-center mb-3">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500/25 to-red-500/10 flex items-center justify-center group-hover:shadow-md transition-all">
+            <div className="w-12 h-12 rounded-xl bg-muted/30 flex items-center justify-center group-hover:shadow-md transition-all">
               <div className="w-3 h-3 rounded-full bg-red-500 shadow-lg shadow-red-500/50"></div>
             </div>
           </div>
