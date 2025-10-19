@@ -52,44 +52,54 @@ export const ModernChecklistSearch = ({
     <div className="space-y-7 animate-fade-in">
       {/* Quick Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
-          <div className="flex items-center justify-center mb-3">
-            <div className="bg-muted/30 p-3 rounded-xl group-hover:shadow-md transition-all">
-              <Package className="h-6 w-6 text-foreground" />
+        {/* Total Items */}
+        <div className="group bg-card border border-border rounded-xl p-5 hover:border-accent/50 transition-all duration-300 hover:shadow-accent-glow">
+          <div className="flex items-center justify-between mb-3">
+            <div className="bg-accent/10 p-2.5 rounded-lg">
+              <Package className="h-5 w-5 text-accent" />
             </div>
           </div>
-          <div className="text-3xl font-black text-foreground group-hover:text-accent transition-colors">{statsOverview.total}</div>
-          <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">Total Items</div>
+          <div className="text-2xl font-bold text-foreground mb-1">{statsOverview.total}</div>
+          <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Total Items</div>
+        </div>
+
+        {/* Verified */}
+        <div className="group bg-card border border-border rounded-xl p-5 hover:border-success/50 transition-all duration-300 hover:shadow-lg hover:shadow-success/10">
+          <div className="flex items-center justify-between mb-3">
+            <div className="bg-success/10 p-2.5 rounded-lg">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <div className="w-2 h-2 rounded-full bg-success"></div>
+              </div>
+            </div>
+          </div>
+          <div className="text-2xl font-bold text-success mb-1">{statsOverview.verified}</div>
+          <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Verified</div>
         </div>
         
-        <div className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
-          <div className="flex items-center justify-center mb-3">
-            <div className="w-12 h-12 rounded-xl bg-muted/30 flex items-center justify-center group-hover:shadow-md transition-all">
-              <div className="w-3 h-3 rounded-full bg-green-500 shadow-lg shadow-green-500/50"></div>
+        {/* Pending */}
+        <div className="group bg-card border border-border rounded-xl p-5 hover:border-warning/50 transition-all duration-300 hover:shadow-lg hover:shadow-warning/10">
+          <div className="flex items-center justify-between mb-3">
+            <div className="bg-warning/10 p-2.5 rounded-lg">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <div className="w-2 h-2 rounded-full bg-warning animate-pulse"></div>
+              </div>
             </div>
           </div>
-          <div className="text-3xl font-black text-green-500 group-hover:scale-110 transition-transform">{statsOverview.verified}</div>
-          <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">Verified</div>
+          <div className="text-2xl font-bold text-warning mb-1">{statsOverview.pending}</div>
+          <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Pending</div>
         </div>
         
-        <div className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
-          <div className="flex items-center justify-center mb-3">
-            <div className="w-12 h-12 rounded-xl bg-muted/30 flex items-center justify-center group-hover:shadow-md transition-all">
-              <div className="w-3 h-3 rounded-full bg-yellow-500 shadow-lg shadow-yellow-500/50 animate-pulse"></div>
+        {/* Discrepancies */}
+        <div className="group bg-card border border-border rounded-xl p-5 hover:border-destructive/50 transition-all duration-300 hover:shadow-lg hover:shadow-destructive/10">
+          <div className="flex items-center justify-between mb-3">
+            <div className="bg-destructive/10 p-2.5 rounded-lg">
+              <div className="w-5 h-5 flex items-center justify-center">
+                <div className="w-2 h-2 rounded-full bg-destructive"></div>
+              </div>
             </div>
           </div>
-          <div className="text-3xl font-black text-yellow-500 group-hover:scale-110 transition-transform">{statsOverview.pending}</div>
-          <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">Pending</div>
-        </div>
-        
-        <div className="bg-card/60 backdrop-blur-sm border border-border/40 rounded-xl p-5 text-center hover:shadow-lg hover:scale-105 transition-all duration-300 group">
-          <div className="flex items-center justify-center mb-3">
-            <div className="w-12 h-12 rounded-xl bg-muted/30 flex items-center justify-center group-hover:shadow-md transition-all">
-              <div className="w-3 h-3 rounded-full bg-red-500 shadow-lg shadow-red-500/50"></div>
-            </div>
-          </div>
-          <div className="text-3xl font-black text-red-500 group-hover:scale-110 transition-transform">{statsOverview.discrepancies}</div>
-          <div className="text-xs text-muted-foreground font-bold uppercase tracking-wider mt-1">Discrepancies</div>
+          <div className="text-2xl font-bold text-destructive mb-1">{statsOverview.discrepancies}</div>
+          <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Discrepancies</div>
         </div>
       </div>
 
