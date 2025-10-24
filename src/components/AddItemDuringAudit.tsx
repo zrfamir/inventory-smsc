@@ -8,6 +8,9 @@ import { useToast } from "@/hooks/use-toast";
 import { inventoryDataService } from "@/services/inventoryDataService";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { locationService } from "@/services/cache/locationService";
+import { categoryPrefixService } from "@/services/categoryPrefixService";
+import { userService } from "@/services/userService";
+import { Sparkles } from "lucide-react";
 
 interface AddItemDuringAuditProps {
   open: boolean;
@@ -38,11 +41,70 @@ export const AddItemDuringAudit = ({
   });
 
   const locations = locationService.getLocations();
+  const categories = inventoryDataService.getCategories();
   const selectedLocation = locations.find(loc => loc.name === formData.location);
   const subLocations = selectedLocation?.subLocations || [];
 
   const handleFieldChange = (field: string, value: string) => {
     setFormData({ ...formData, [field]: value });
+  };
+
+  const generateItemId = () => {
+    if (!formData.category) {
+      toast({
+        title: "Category Required",
+        description: "Please select a category before generating an Item ID",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const allItems = inventoryDataService.getAllItems();
+    const existingIds = allItems.map(item => item.itemId);
+    
+    const prefix = categoryPrefixService.getPrefixForCategory(formData.category);
+    const pattern = new RegExp(`^${prefix}(\\d+)$`, 'i');
+    const numericIds = existingIds
+      .filter(id => pattern.test(id))
+      .map(id => {
+        const match = id.match(pattern);
+        return match ? parseInt(match[1]) : 0;
+      })
+      .filter(num => num > 0)
+      .sort((a, b) => a - b);
+    
+    let nextId = 1;
+    for (const id of numericIds) {
+      if (id === nextId) {
+        nextId++;
+      } else if (id > nextId) {
+        break;
+      }
+    }
+    
+    const formattedId = `${prefix}${nextId.toString().padStart(3, '0')}`;
+    
+    if (existingIds.includes(formattedId)) {
+      while (existingIds.includes(`${prefix}${nextId.toString().padStart(3, '0')}`)) {
+        nextId++;
+      }
+      setFormData({ ...formData, itemId: `${prefix}${nextId.toString().padStart(3, '0')}` });
+      return;
+    }
+    
+    const currentUser = userService.getCurrentUser();
+    categoryPrefixService.logIDGeneration(
+      formattedId,
+      formData.category,
+      currentUser?.name
+    );
+    
+    setFormData({ ...formData, itemId: formattedId });
+    
+    toast({
+      title: "Item ID Generated",
+      description: `Generated ID: ${formattedId}`,
+    });
   };
 
   const resetForm = () => {
@@ -143,13 +205,25 @@ export const AddItemDuringAudit = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="itemId">Item ID *</Label>
-              <Input
-                id="itemId"
-                value={formData.itemId}
-                onChange={(e) => handleFieldChange('itemId', e.target.value)}
-                placeholder="e.g., RES-001"
-                className="bg-background border-border"
-              />
+              <div className="flex gap-2">
+                <Input
+                  id="itemId"
+                  value={formData.itemId}
+                  onChange={(e) => handleFieldChange('itemId', e.target.value)}
+                  placeholder="e.g., RES-001"
+                  className="bg-background border-border"
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={generateItemId}
+                  className="shrink-0 border-accent/50 hover:bg-accent/10 hover:border-accent"
+                  title="Generate Item ID"
+                >
+                  <Sparkles className="h-4 w-4 text-accent" />
+                </Button>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -179,13 +253,18 @@ export const AddItemDuringAudit = ({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="category">Category *</Label>
-              <Input
-                id="category"
-                value={formData.category}
-                onChange={(e) => handleFieldChange('category', e.target.value)}
-                placeholder="e.g., Resistors"
-                className="bg-background border-border"
-              />
+              <Select value={formData.category} onValueChange={(value) => handleFieldChange('category', value)}>
+                <SelectTrigger className="bg-background border-border">
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border-border z-50">
+                  {categories.map((category) => (
+                    <SelectItem key={category} value={category}>
+                      {category}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">
