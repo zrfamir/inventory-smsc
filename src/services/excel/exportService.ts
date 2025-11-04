@@ -237,94 +237,92 @@ export const exportService = {
     
     // Log the export operation
     const { userService } = await import("@/services/userService");
-    const { localInventoryAuditService } = await import("@/services/localStorage/localInventoryAuditService");
+    const { localChecklistService } = await import("@/services/localStorage/localChecklistService");
     const currentUser = userService.getCurrentUser();
     
     const workbook = XLSX.utils.book_new();
     
-    // Get all adjustments
-    let adjustments = await localInventoryAuditService.getAdjustmentHistory(undefined, 10000);
+    // Get sessions data
+    let sessions = await localChecklistService.getAllSessions();
     
     // Filter by session if specified
     if (sessionId && sessionId !== 'all') {
-      adjustments = adjustments.filter(adj => adj.session_id === sessionId);
+      sessions = sessions.filter(s => s.id === sessionId);
     }
     
-    // Get all audit logs
-    let logs = await localInventoryAuditService.getAllLogs();
+    // Sheet 1: Sessions
+    const sessionHeaders = [
+      'Session ID', 'Session Name', 'Status', 'Started At', 'Completed At',
+      'Total Items', 'Verified Items', 'Items with Discrepancies', 'Notes'
+    ];
     
-    // Filter by session if specified
-    if (sessionId && sessionId !== 'all') {
-      logs = logs.filter(log => log.session_id === sessionId);
+    const sessionSheetData = [
+      sessionHeaders,
+      ...sessions.map(session => [
+        session.id,
+        session.session_name,
+        session.status,
+        session.started_at ? new Date(session.started_at).toLocaleString() : '',
+        session.completed_at ? new Date(session.completed_at).toLocaleString() : '',
+        session.total_items || 0,
+        session.verified_items || 0,
+        session.items_with_discrepancies || 0,
+        session.notes || ''
+      ])
+    ];
+    
+    const sessionSheet = XLSX.utils.aoa_to_sheet(sessionSheetData);
+    XLSX.utils.book_append_sheet(workbook, sessionSheet, "Sessions");
+    
+    // Sheet 2: Checklist Items
+    const itemHeaders = [
+      'Item ID', 'Session ID', 'Inventory Item ID', 'Location ID', 'Location Name',
+      'System Quantity', 'Physical Count', 'Discrepancy Amount', 'Discrepancy Type',
+      'Is Verified', 'Verified At', 'Verified By', 'Confirmation Notes',
+      'Discrepancy Reason', 'Requires Recount'
+    ];
+    
+    let allItems: any[] = [];
+    for (const session of sessions) {
+      const items = await localChecklistService.getSessionItems(session.id);
+      allItems = allItems.concat(items.map(item => ({
+        ...item,
+        session_id: session.id
+      })));
     }
     
-    // Sheet 1: Inventory Adjustments
-    const adjustmentHeaders = [
-      'Date', 'Time', 'Item Name', 'Old Quantity', 'New Quantity', 
-      'Adjustment Type', 'Reason', 'Notes', 'Session ID', 
-      'Adjusted By', 'Requires Approval', 'Approval Status', 
-      'Approved By', 'Approved At'
+    const itemSheetData = [
+      itemHeaders,
+      ...allItems.map(item => [
+        item.id,
+        item.session_id,
+        item.inventory_item_id,
+        item.location_id || '',
+        item.location_name || '',
+        item.system_quantity || 0,
+        item.physical_count || 0,
+        item.discrepancy_amount || 0,
+        item.discrepancy_type || 'pending',
+        item.is_verified ? 'Yes' : 'No',
+        item.verified_at ? new Date(item.verified_at).toLocaleString() : '',
+        item.verified_by || '',
+        item.confirmation_notes || '',
+        item.discrepancy_reason || '',
+        item.requires_recount ? 'Yes' : 'No'
+      ])
     ];
     
-    const adjustmentSheetData = [
-      adjustmentHeaders,
-      ...adjustments.map(adj => {
-        const date = new Date(adj.created_at || '');
-        return [
-          date.toLocaleDateString(),
-          date.toLocaleTimeString(),
-          adj.item_name,
-          adj.old_quantity,
-          adj.new_quantity,
-          adj.adjustment_type,
-          adj.reason,
-          adj.notes || '',
-          adj.session_id || '',
-          adj.adjusted_by,
-          adj.requires_approval ? 'Yes' : 'No',
-          adj.approval_status,
-          adj.approved_by || '',
-          adj.approved_at ? new Date(adj.approved_at).toLocaleString() : ''
-        ];
-      })
-    ];
-    
-    const adjustmentSheet = XLSX.utils.aoa_to_sheet(adjustmentSheetData);
-    XLSX.utils.book_append_sheet(workbook, adjustmentSheet, "Inventory Adjustments");
-    
-    // Sheet 2: Audit Logs
-    const logHeaders = [
-      'Date', 'Time', 'Action', 'Old Quantity', 'New Quantity',
-      'Session ID', 'Notes'
-    ];
-    
-    const logSheetData = [
-      logHeaders,
-      ...logs.map(log => {
-        const date = new Date(log.created_at);
-        return [
-          date.toLocaleDateString(),
-          date.toLocaleTimeString(),
-          log.action,
-          log.old_quantity,
-          log.new_quantity,
-          log.session_id || '',
-          log.notes || ''
-        ];
-      })
-    ];
-    
-    const logSheet = XLSX.utils.aoa_to_sheet(logSheetData);
-    XLSX.utils.book_append_sheet(workbook, logSheet, "Audit Logs");
+    const itemSheet = XLSX.utils.aoa_to_sheet(itemSheetData);
+    XLSX.utils.book_append_sheet(workbook, itemSheet, "Checklist Items");
     
     // Log the export operation
     await inventoryLogService.addLogEntry({
       itemId: 'EXPORT',
       itemName: 'Audit Data Export',
       action: 'import',
-      quantity: adjustments.length + logs.length,
+      quantity: sessions.length + allItems.length,
       user: currentUser?.name || 'System',
-      reason: `Exported audit data${sessionId && sessionId !== 'all' ? ` for session ${sessionId}` : ''} (${adjustments.length} adjustments, ${logs.length} logs)`,
+      reason: `Exported audit data${sessionId && sessionId !== 'all' ? ` for session ${sessionId}` : ''} (${sessions.length} sessions, ${allItems.length} items)`,
       location: 'System'
     });
     
