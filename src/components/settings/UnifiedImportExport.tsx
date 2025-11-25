@@ -205,9 +205,10 @@ export const UnifiedImportExport = () => {
         });
       }
     } catch (error) {
+      console.error("Failed to export audit data:", error);
       toast({
         title: "Export Failed",
-        description: "Error generating Excel file.",
+        description: error instanceof Error ? error.message : "Failed to export audit data. Please ensure you have audit sessions with data.",
         variant: "destructive"
       });
     } finally {

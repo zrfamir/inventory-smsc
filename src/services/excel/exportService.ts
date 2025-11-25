@@ -244,10 +244,17 @@ export const exportService = {
     
     // Get sessions data
     let sessions = await localChecklistService.getAllSessions();
+    console.log(`Found ${sessions.length} audit sessions`);
     
     // Filter by session if specified
     if (sessionId && sessionId !== 'all') {
       sessions = sessions.filter(s => s.id === sessionId);
+      console.log(`Filtered to ${sessions.length} sessions for session ID: ${sessionId}`);
+    }
+    
+    if (sessions.length === 0) {
+      console.warn("No audit sessions found to export");
+      throw new Error("No audit sessions found. Please create an audit session first.");
     }
     
     // Sheet 1: Sessions
@@ -276,7 +283,8 @@ export const exportService = {
     
     // Sheet 2: Checklist Items
     const itemHeaders = [
-      'Item ID', 'Session ID', 'Inventory Item ID', 'Location ID', 'Location Name',
+      'Item ID', 'Session ID', 'Inventory Item ID', 'Item Name', 'Part Number',
+      'Category', 'Brand', 'Location', 'Sub-Location',
       'System Quantity', 'Physical Count', 'Discrepancy Amount', 'Discrepancy Type',
       'Is Verified', 'Verified At', 'Verified By', 'Confirmation Notes',
       'Discrepancy Reason', 'Requires Recount'
@@ -285,11 +293,11 @@ export const exportService = {
     let allItems: any[] = [];
     for (const session of sessions) {
       const items = await localChecklistService.getSessionItems(session.id);
-      allItems = allItems.concat(items.map(item => ({
-        ...item,
-        session_id: session.id
-      })));
+      console.log(`Session ${session.id}: Found ${items.length} checklist items`);
+      allItems = allItems.concat(items);
     }
+    
+    console.log(`Total ${allItems.length} checklist items to export`);
     
     const itemSheetData = [
       itemHeaders,
@@ -297,8 +305,12 @@ export const exportService = {
         item.id,
         item.session_id,
         item.inventory_item_id,
-        item.location_id || '',
-        item.location_name || '',
+        item.inventory_items?.name || 'N/A',
+        item.inventory_items?.part_number || '',
+        item.inventory_items?.category || '',
+        item.inventory_items?.brand || '',
+        item.location_name || item.location_id || '',
+        item.inventory_items?.sub_location || '',
         item.system_quantity || 0,
         item.physical_count || 0,
         item.discrepancy_amount || 0,
