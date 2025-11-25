@@ -363,42 +363,39 @@ export const UnifiedImportExport = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 max-w-4xl animate-fade-in">
       {/* Desktop Indicator */}
       {isDesktop() && (
-        <div className="bg-primary/10 border border-primary/20 rounded-lg p-3">
-          <div className="flex items-center gap-2">
-            <Monitor className="h-4 w-4 text-primary" />
-            <Badge variant="secondary" className="bg-primary/20 text-primary border-primary/30">
-              Desktop Mode
-            </Badge>
-            <span className="text-sm text-foreground">Enhanced file management available</span>
-          </div>
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/20">
+          <Monitor className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium">Desktop Mode</span>
+          <span className="text-xs text-muted-foreground">• Enhanced file dialogs</span>
         </div>
       )}
 
-      {/* Inventory Data Section */}
-      <Card className="bg-card border-border">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
-            <FileSpreadsheet className="h-5 w-5 text-accent" />
-            Inventory Data
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Import and export inventory data with multi-sheet Excel files
-          </CardDescription>
+      {/* Inventory Section */}
+      <Card className="overflow-hidden hover-scale">
+        <CardHeader className="pb-3">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-accent/10">
+              <FileSpreadsheet className="h-5 w-5 text-accent" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">Inventory Data</CardTitle>
+              <CardDescription className="text-sm mt-0.5">
+                Import from Excel/CSV or export your inventory
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Import */}
-          <div className="space-y-3">
-            <h4 className="font-medium text-foreground flex items-center gap-2">
-              <Upload className="h-4 w-4" />
-              Import Inventory
-            </h4>
-            <p className="text-sm text-muted-foreground">
-              Upload Excel (.xlsx, .xls) or CSV files. Smart import automatically detects and updates existing records.
-            </p>
-            <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-accent/50 transition-colors">
+        <CardContent className="space-y-4 pt-2">
+          {/* Import Section */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Upload className="h-3.5 w-3.5 text-muted-foreground" />
+              Import
+            </div>
+            <div className="border-2 border-dashed rounded-lg p-6 text-center hover:border-accent/50 hover:bg-accent/5 transition-all cursor-pointer group">
               <input
                 type="file"
                 accept=".xlsx,.xls,.csv"
@@ -406,121 +403,133 @@ export const UnifiedImportExport = () => {
                 className="hidden"
                 id="excelImport"
               />
-              <label htmlFor="excelImport" className="cursor-pointer">
-                <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-sm font-medium text-foreground">Click to select file</p>
-                <p className="text-xs text-muted-foreground mt-1">Supports .xlsx, .xls, .csv</p>
+              <label htmlFor="excelImport" className="cursor-pointer block">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="p-2.5 rounded-full bg-muted group-hover:bg-accent/10 transition-colors">
+                    <Upload className="h-5 w-5 text-muted-foreground group-hover:text-accent transition-colors" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-sm">Choose file to import</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Excel or CSV files</p>
+                  </div>
+                </div>
               </label>
             </div>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <span className="text-accent">✓</span> Auto-detects and updates existing items
+            </p>
           </div>
-          
-          <Separator className="bg-border" />
-          
-          {/* Export */}
-          <div className="space-y-3">
-            <h4 className="font-medium text-foreground flex items-center gap-2">
-              <Download className="h-4 w-4" />
-              Export Options
-            </h4>
-            <div className="grid gap-3 md:grid-cols-3">
+
+          <Separator />
+
+          {/* Export Section */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Download className="h-3.5 w-3.5 text-muted-foreground" />
+              Export
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
               <Button 
                 onClick={handleCompleteExport}
-                className="flex flex-col items-center gap-2 h-auto py-4 bg-accent text-accent-foreground hover:bg-accent/90"
+                className="h-auto py-3 flex-col gap-1.5 text-sm"
+                size="sm"
               >
-                <FileSpreadsheet className="h-6 w-6" />
-                <div className="text-center">
-                  <div className="font-medium">Complete Export</div>
-                  <div className="text-xs opacity-80">All data + logs</div>
-                </div>
+                <FileSpreadsheet className="h-4 w-4" />
+                <div className="font-medium">Everything</div>
+                <div className="text-xs opacity-70">Full backup</div>
               </Button>
               
               <Button 
                 onClick={handleInventoryOnlyExport}
                 variant="outline"
-                className="flex flex-col items-center gap-2 h-auto py-4"
+                className="h-auto py-3 flex-col gap-1.5 text-sm"
+                size="sm"
               >
-                <FileDown className="h-6 w-6" />
-                <div className="text-center">
-                  <div className="font-medium">Inventory Only</div>
-                  <div className="text-xs opacity-80">Items only</div>
-                </div>
+                <FileDown className="h-4 w-4" />
+                <div className="font-medium">Items Only</div>
+                <div className="text-xs opacity-70">Just inventory</div>
               </Button>
               
               <Button 
                 onClick={handleLogsExport}
                 variant="outline"
-                className="flex flex-col items-center gap-2 h-auto py-4"
+                className="h-auto py-3 flex-col gap-1.5 text-sm"
+                size="sm"
               >
-                <Activity className="h-6 w-6" />
-                <div className="text-center">
-                  <div className="font-medium">Activity Logs</div>
-                  <div className="text-xs opacity-80">Logs only</div>
-                </div>
+                <Activity className="h-4 w-4" />
+                <div className="font-medium">Logs</div>
+                <div className="text-xs opacity-70">Activity history</div>
               </Button>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* Audit Data Section */}
-      <Card className="bg-card border-border">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
-            <ClipboardCheck className="h-5 w-5 text-accent" />
-            Audit Data
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Export and import audit session data for backup and restore
-          </CardDescription>
+      {/* Audit Section */}
+      <Card className="overflow-hidden hover-scale">
+        <CardHeader className="pb-3">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-accent/10">
+              <ClipboardCheck className="h-5 w-5 text-accent" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">Audit Sessions</CardTitle>
+              <CardDescription className="text-sm mt-0.5">
+                Backup or restore audit data
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Session Selector */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Select Session</label>
-            <Select value={selectedSession} onValueChange={setSelectedSession}>
-              <SelectTrigger className="bg-background border-border text-foreground">
-                <SelectValue placeholder="Select a session" />
-              </SelectTrigger>
-              <SelectContent className="bg-popover border-border">
-                <SelectItem value="all" className="text-foreground">
-                  All Sessions
-                </SelectItem>
-                {sessions.map(session => (
-                  <SelectItem key={session.id} value={session.id} className="text-foreground">
-                    {session.name} ({new Date(session.created_at).toLocaleDateString()})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {sessions.length === 0 && (
+        <CardContent className="space-y-3 pt-2">
+          {sessions.length > 0 ? (
+            <>
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground">Session</label>
+                <Select value={selectedSession} onValueChange={setSelectedSession}>
+                  <SelectTrigger className="h-9">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Sessions</SelectItem>
+                    {sessions.map(session => (
+                      <SelectItem key={session.id} value={session.id}>
+                        {session.name} • {new Date(session.created_at).toLocaleDateString()}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Button
+                  onClick={handleExportAuditData}
+                  disabled={isLoading}
+                  size="sm"
+                >
+                  <Download className="h-3.5 w-3.5 mr-1.5" />
+                  {isLoading ? "Exporting..." : "Export"}
+                </Button>
+                
+                <Button
+                  onClick={handleImportAuditClick}
+                  disabled={isImporting}
+                  variant="outline"
+                  size="sm"
+                >
+                  <Upload className="h-3.5 w-3.5 mr-1.5" />
+                  {isImporting ? "Importing..." : "Import"}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="text-center py-6 px-4 rounded-lg bg-muted/30">
+              <ClipboardCheck className="h-7 w-7 mx-auto mb-2 text-muted-foreground opacity-50" />
               <p className="text-xs text-muted-foreground">
-                No audit sessions found. Create a checklist session first.
+                No audit sessions. Create one in Checklist.
               </p>
-            )}
-          </div>
-
-          {/* Export/Import Buttons */}
-          <div className="grid grid-cols-2 gap-3">
-            <Button
-              onClick={handleExportAuditData}
-              disabled={isLoading || sessions.length === 0}
-              className="bg-accent text-accent-foreground hover:bg-accent/90"
-            >
-              <Download className="mr-2 h-4 w-4" />
-              {isLoading ? "Exporting..." : "Export"}
-            </Button>
-            
-            <Button
-              onClick={handleImportAuditClick}
-              disabled={isImporting}
-              variant="outline"
-              className="border-accent text-accent hover:bg-accent/10"
-            >
-              <Upload className="mr-2 h-4 w-4" />
-              {isImporting ? "Importing..." : "Import"}
-            </Button>
-          </div>
-
+            </div>
+          )}
+          
           <input
             ref={auditFileInputRef}
             type="file"
@@ -528,43 +537,35 @@ export const UnifiedImportExport = () => {
             onChange={handleImportAuditData}
             className="hidden"
           />
-
-          <div className="p-3 bg-muted/50 rounded-lg border border-border">
-            <p className="text-xs text-muted-foreground">
-              • Export creates backup of sessions and checklist items<br />
-              • Import restores audit data from previous exports<br />
-              • Use to recover data or transfer between devices
-            </p>
-          </div>
         </CardContent>
       </Card>
 
-      {/* Image Management Section */}
-      <Card className="bg-card border-border">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
-            <ImageIcon className="h-5 w-5 text-accent" />
-            Image Management
-          </CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Export all item images as ZIP or import images from ZIP file
-          </CardDescription>
+      {/* Images Section */}
+      <Card className="overflow-hidden hover-scale">
+        <CardHeader className="pb-3">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-accent/10">
+              <ImageIcon className="h-5 w-5 text-accent" />
+            </div>
+            <div>
+              <CardTitle className="text-lg">Product Images</CardTitle>
+              <CardDescription className="text-sm mt-0.5">
+                Bulk export or import images (ZIP)
+              </CardDescription>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2">
-            <Button 
+        <CardContent className="space-y-3 pt-2">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button
               onClick={handleImageExport}
-              variant="outline"
-              className="flex flex-col items-center gap-2 h-auto py-4"
+              size="sm"
             >
-              <Archive className="h-6 w-6" />
-              <div className="text-center">
-                <div className="font-medium">Export Images</div>
-                <div className="text-xs opacity-80">Download as ZIP</div>
-              </div>
+              <Archive className="h-3.5 w-3.5 mr-1.5" />
+              Export All
             </Button>
             
-            <div className="border-2 border-dashed border-border rounded-lg p-4 text-center hover:border-accent/50 transition-colors">
+            <div>
               <input
                 type="file"
                 accept=".zip"
@@ -572,15 +573,25 @@ export const UnifiedImportExport = () => {
                 className="hidden"
                 id="imageImport"
               />
-              <label htmlFor="imageImport" className="cursor-pointer">
-                <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
-                <div className="text-center">
-                  <div className="font-medium text-sm">Import Images</div>
-                  <div className="text-xs text-muted-foreground">Select ZIP file</div>
-                </div>
+              <label htmlFor="imageImport" className="block">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  asChild
+                >
+                  <span>
+                    <Upload className="h-3.5 w-3.5 mr-1.5" />
+                    Import ZIP
+                  </span>
+                </Button>
               </label>
             </div>
           </div>
+          
+          <p className="text-xs text-muted-foreground">
+            Images are linked by item ID
+          </p>
         </CardContent>
       </Card>
     </div>
