@@ -147,6 +147,16 @@ ipcMain.handle('show-save-dialog', async (event, options) => {
   return result;
 });
 
+// Handle folder selection dialog for auto-save
+ipcMain.handle('show-folder-dialog', async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openDirectory', 'createDirectory'],
+    title: 'Select Auto-Save Folder'
+  });
+  
+  return result;
+});
+
 // App event handlers
 app.whenReady().then(() => {
   createWindow();
