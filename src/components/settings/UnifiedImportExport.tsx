@@ -111,12 +111,14 @@ export const UnifiedImportExport = () => {
           });
         }
       } else {
-        const success = await excelService.exportAllDataToExcel(currentData);
-        if (success) {
+        const result = await excelService.exportAllDataWithPicker(currentData);
+        if (result && result.success) {
           toast({
             title: "Export Complete",
-            description: "Multi-sheet Excel file downloaded successfully.",
+            description: `Saved to: ${result.filePath}`,
           });
+        } else if (result && (result as any).cancelled) {
+          // User cancelled, no toast needed
         }
       }
     } catch (error) {
@@ -142,12 +144,14 @@ export const UnifiedImportExport = () => {
           });
         }
       } else {
-        const success = await excelService.exportToExcel(currentData);
-        if (success) {
+        const result = await excelService.exportToExcelWithPicker(currentData);
+        if (result && result.success) {
           toast({
             title: "Export Complete",
-            description: "Inventory data exported successfully.",
+            description: `Saved to: ${result.filePath}`,
           });
+        } else if (result && (result as any).cancelled) {
+          // User cancelled
         }
       }
     } catch (error) {
@@ -172,12 +176,14 @@ export const UnifiedImportExport = () => {
           });
         }
       } else {
-        const success = await excelService.exportLogsToExcel();
-        if (success) {
+        const result = await excelService.exportLogsToExcelWithPicker();
+        if (result && result.success) {
           toast({
             title: "Export Complete",
-            description: "Activity logs exported successfully.",
+            description: `Saved to: ${result.filePath}`,
           });
+        } else if (result && (result as any).cancelled) {
+          // User cancelled
         }
       }
     } catch (error) {
@@ -194,15 +200,17 @@ export const UnifiedImportExport = () => {
   const handleExportAuditData = async () => {
     try {
       setIsLoading(true);
-      const success = await excelService.exportAuditDataToExcel(
+      const result = await excelService.exportAuditDataWithPicker(
         selectedSession === "all" ? undefined : selectedSession
       );
       
-      if (success) {
+      if (result && result.success) {
         toast({
           title: "Audit Export Complete",
-          description: `Audit data${selectedSession === "all" ? "" : ` for ${selectedSession}`} exported successfully.`,
+          description: `Saved to: ${result.filePath}`,
         });
+      } else if (result && (result as any).cancelled) {
+        // User cancelled
       }
     } catch (error) {
       console.error("Failed to export audit data:", error);

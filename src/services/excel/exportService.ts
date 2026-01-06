@@ -118,11 +118,43 @@ export const exportService = {
     const locationsSheet = XLSX.utils.aoa_to_sheet(locationsSheetData);
     XLSX.utils.book_append_sheet(workbook, locationsSheet, "Locations");
     
-    // Write and download the file
+    // Return workbook for custom save handling
+    return workbook;
+  },
+
+  saveWorkbook: async (workbook: XLSX.WorkBook, defaultFileName: string) => {
+    // Check for File System Access API support
+    if ('showSaveFilePicker' in window) {
+      try {
+        const handle = await (window as any).showSaveFilePicker({
+          suggestedName: defaultFileName,
+          types: [{
+            description: 'Excel Files',
+            accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+          }]
+        });
+        const writable = await handle.createWritable();
+        const buffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+        await writable.write(buffer);
+        await writable.close();
+        return { success: true, filePath: handle.name };
+      } catch (err: any) {
+        if (err.name === 'AbortError') {
+          return { success: false, cancelled: true };
+        }
+        throw err;
+      }
+    } else {
+      // Fallback to standard download
+      XLSX.writeFile(workbook, defaultFileName);
+      return { success: true, filePath: defaultFileName };
+    }
+  },
+
+  exportAllDataWithPicker: async (inventoryData: any[]) => {
+    const workbook = await exportService.exportAllDataToExcel(inventoryData);
     const fileName = `inventory_complete_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
-    
-    return true;
+    return exportService.saveWorkbook(workbook, fileName);
   },
 
   exportToExcel: async (data: any[]) => {
@@ -174,10 +206,13 @@ export const exportService = {
     const sheet = XLSX.utils.aoa_to_sheet(sheetData);
     XLSX.utils.book_append_sheet(workbook, sheet, "Inventory");
     
+    return workbook;
+  },
+
+  exportToExcelWithPicker: async (data: any[]) => {
+    const workbook = await exportService.exportToExcel(data);
     const fileName = `inventory_export_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
-    
-    return true;
+    return exportService.saveWorkbook(workbook, fileName);
   },
 
   exportLogsToExcel: async () => {
@@ -226,10 +261,13 @@ export const exportService = {
     const sheet = XLSX.utils.aoa_to_sheet(sheetData);
     XLSX.utils.book_append_sheet(workbook, sheet, "Activity Logs");
     
+    return workbook;
+  },
+
+  exportLogsToExcelWithPicker: async () => {
+    const workbook = await exportService.exportLogsToExcel();
     const fileName = `activity_logs_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
-    
-    return true;
+    return exportService.saveWorkbook(workbook, fileName);
   },
 
   exportAuditDataToExcel: async (sessionId?: string) => {
@@ -338,9 +376,12 @@ export const exportService = {
       location: 'System'
     });
     
+    return workbook;
+  },
+
+  exportAuditDataWithPicker: async (sessionId?: string) => {
+    const workbook = await exportService.exportAuditDataToExcel(sessionId);
     const fileName = `audit_data${sessionId && sessionId !== 'all' ? `_${sessionId}` : ''}_${new Date().toISOString().split('T')[0]}.xlsx`;
-    XLSX.writeFile(workbook, fileName);
-    
-    return true;
+    return exportService.saveWorkbook(workbook, fileName);
   }
 };
