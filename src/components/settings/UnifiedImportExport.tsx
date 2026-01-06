@@ -16,6 +16,7 @@ import { imageExportService } from "@/services/imageExportService";
 import { intelligentImportService } from "@/services/excel/intelligentImportService";
 import { inventoryLogService } from "@/services/inventoryLogService";
 import { localChecklistService } from "@/services/localStorage/localChecklistService";
+import { AutoSaveSettings } from "./AutoSaveSettings";
 import * as XLSX from 'xlsx';
 
 export const UnifiedImportExport = () => {
@@ -602,6 +603,9 @@ export const UnifiedImportExport = () => {
           </p>
         </CardContent>
       </Card>
+
+      {/* Auto-Save Section */}
+      <AutoSaveSettings />
     </div>
   );
 };

@@ -400,9 +400,17 @@ class InventoryDataService {
     };
   }
 
-  private notify() {
+  private async notify() {
     console.log('inventoryDataService: Notifying subscribers with', this.items.length, 'items');
     this.subscribers.forEach(callback => callback([...this.items]));
+    
+    // Mark data changed for auto-save
+    try {
+      const { autoSaveService } = await import('@/services/desktop/autoSaveService');
+      autoSaveService.markDataChanged();
+    } catch (error) {
+      // Auto-save service not available, ignore
+    }
   }
 
   // Quantity management methods
