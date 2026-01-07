@@ -219,6 +219,10 @@ export const AutoSaveSettings = () => {
                   <span className="w-2 h-2 rounded-full bg-red-500"></span>
                   Backups/
                 </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
+                  Images/
+                </div>
               </div>
             </div>
           )}

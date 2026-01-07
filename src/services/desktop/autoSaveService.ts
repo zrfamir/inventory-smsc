@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import JSZip from 'jszip';
 
 interface AutoSaveSettings {
   enabled: boolean;
@@ -23,7 +24,8 @@ const DATA_FOLDERS = {
   sop: 'SOP',
   logs: 'ActivityLogs',
   settings: 'Settings',
-  backups: 'Backups'
+  backups: 'Backups',
+  images: 'Images'
 } as const;
 
 class AutoSaveService {
@@ -112,7 +114,8 @@ class AutoSaveService {
         path.join(this.settings.folderPath, DATA_FOLDERS.sop),
         path.join(this.settings.folderPath, DATA_FOLDERS.logs),
         path.join(this.settings.folderPath, DATA_FOLDERS.settings),
-        path.join(this.settings.folderPath, DATA_FOLDERS.backups)
+        path.join(this.settings.folderPath, DATA_FOLDERS.backups),
+        path.join(this.settings.folderPath, DATA_FOLDERS.images)
       ];
 
       for (const folder of folders) {
@@ -215,6 +218,7 @@ class AutoSaveService {
         this.saveAuditData(path, fs, dateOnly),
         this.saveSOPData(path, fs, dateOnly),
         this.saveSettingsData(path, fs, dateOnly),
+        this.saveImagesData(path, fs, dateOnly),
         this.createBackup(path, fs, timestamp)
       ]);
 
@@ -367,7 +371,71 @@ class AutoSaveService {
     const sessionsSheet = XLSX.utils.aoa_to_sheet(sessionsSheetData);
     XLSX.utils.book_append_sheet(workbook, sessionsSheet, "Audit Sessions");
 
-    // Sheet 2: Inventory Adjustments
+    // Sheet 2: Checklist Items for all sessions
+    const { inventoryDataService } = await import('@/services/inventoryDataService');
+    await inventoryDataService.ensureInitialized();
+    const inventoryItems = inventoryDataService.getAllItems();
+    
+    const allChecklistItems: any[] = [];
+    for (const session of sessions) {
+      const items = await localChecklistService.getSessionItems(session.id);
+      items.forEach(item => {
+        // Find the corresponding inventory item
+        const invItem = inventoryItems.find(inv => inv.id === item.inventory_item_id);
+        
+        allChecklistItems.push({
+          sessionId: session.id,
+          sessionName: session.session_name,
+          itemName: invItem?.name || 'Unknown',
+          partNumber: invItem?.partNumber || '',
+          category: invItem?.category || '',
+          location: item.location_name || '',
+          subLocation: invItem?.subLocation || '',
+          systemQty: item.system_quantity,
+          physicalCount: item.physical_count ?? '',
+          discrepancy: item.discrepancy_amount,
+          discrepancyType: item.discrepancy_type,
+          isVerified: item.is_verified ? 'Yes' : 'No',
+          verifiedBy: item.verified_by || '',
+          verifiedAt: item.verified_at || '',
+          notes: item.confirmation_notes || '',
+          reason: item.discrepancy_reason || ''
+        });
+      });
+    }
+
+    const checklistHeaders = [
+      'Session ID', 'Session Name', 'Item Name', 'Part Number', 'Category', 
+      'Location', 'Sub Location', 'System Qty', 'Physical Count', 'Discrepancy', 
+      'Type', 'Verified', 'Verified By', 'Verified At', 'Notes', 'Reason'
+    ];
+    
+    const checklistSheetData = [
+      checklistHeaders,
+      ...allChecklistItems.map(item => [
+        item.sessionId,
+        item.sessionName,
+        item.itemName,
+        item.partNumber,
+        item.category,
+        item.location,
+        item.subLocation,
+        item.systemQty,
+        item.physicalCount,
+        item.discrepancy,
+        item.discrepancyType,
+        item.isVerified,
+        item.verifiedBy,
+        item.verifiedAt,
+        item.notes,
+        item.reason
+      ])
+    ];
+    
+    const checklistSheet = XLSX.utils.aoa_to_sheet(checklistSheetData);
+    XLSX.utils.book_append_sheet(workbook, checklistSheet, "Checklist Items");
+
+    // Sheet 3: Inventory Adjustments
     const adjustments = await localInventoryAuditService.getAdjustmentHistory();
     const adjustmentsHeaders = ['ID', 'Item Name', 'Old Qty', 'New Qty', 'Type', 'Reason', 'Adjusted By', 'Status', 'Created At'];
     
@@ -388,6 +456,24 @@ class AutoSaveService {
     
     const adjustmentsSheet = XLSX.utils.aoa_to_sheet(adjustmentsSheetData);
     XLSX.utils.book_append_sheet(workbook, adjustmentsSheet, "Adjustments");
+
+    // Sheet 4: Discrepancy Reasons
+    const reasons = await localChecklistService.getDiscrepancyReasons();
+    const reasonsHeaders = ['ID', 'Reason', 'Category', 'Usage Count', 'Last Used At'];
+    
+    const reasonsSheetData = [
+      reasonsHeaders,
+      ...reasons.map(reason => [
+        reason.id,
+        reason.reason,
+        reason.category,
+        reason.usage_count,
+        reason.last_used_at || ''
+      ])
+    ];
+    
+    const reasonsSheet = XLSX.utils.aoa_to_sheet(reasonsSheetData);
+    XLSX.utils.book_append_sheet(workbook, reasonsSheet, "Discrepancy Reasons");
 
     const filePath = path.join(
       this.settings.folderPath, 
@@ -490,6 +576,95 @@ class AutoSaveService {
     );
     
     fs.writeFileSync(filePath, JSON.stringify(settingsData, null, 2));
+  }
+
+  private async saveImagesData(pathModule: any, fs: any, dateOnly: string): Promise<void> {
+    const { inventoryDataService } = await import('@/services/inventoryDataService');
+    
+    await inventoryDataService.ensureInitialized();
+    const items = inventoryDataService.getAllItems();
+    const itemsWithImages = items.filter(item => item.images && item.images.length > 0);
+    
+    if (itemsWithImages.length === 0) {
+      console.log('No images to save');
+      return;
+    }
+
+    const zip = new JSZip();
+    const imageMapping: any[] = [];
+    let imageCount = 0;
+
+    for (const item of itemsWithImages) {
+      if (item.images && item.images.length > 0) {
+        for (let i = 0; i < item.images.length; i++) {
+          const imageData = item.images[i];
+          
+          try {
+            // Handle both data URLs and regular URLs
+            let imageBuffer: Buffer;
+            let fileExtension = 'jpg';
+            
+            if (imageData.startsWith('data:')) {
+              // It's a data URL - extract base64 data and convert to JPG
+              const matches = imageData.match(/^data:image\/(\w+);base64,(.+)$/);
+              if (matches) {
+                const base64Data = matches[2];
+                imageBuffer = Buffer.from(base64Data, 'base64');
+                // Force save as JPG regardless of original format
+              }
+            } else {
+              // It's a URL - try to fetch it
+              try {
+                const response = await fetch(imageData);
+                if (!response.ok) continue;
+                const arrayBuffer = await response.arrayBuffer();
+                imageBuffer = Buffer.from(arrayBuffer);
+              } catch (fetchError) {
+                console.warn(`Failed to fetch image for item ${item.itemId}:`, fetchError);
+                continue;
+              }
+            }
+            
+            if (imageBuffer!) {
+              const filename = `${item.itemId}_${i + 1}.jpg`;
+              zip.file(filename, imageBuffer);
+              
+              imageMapping.push({
+                filename,
+                itemId: item.itemId,
+                itemName: item.name,
+                imageIndex: i
+              });
+              
+              imageCount++;
+            }
+          } catch (error) {
+            console.warn(`Failed to process image for item ${item.itemId}:`, error);
+          }
+        }
+      }
+    }
+    
+    if (imageCount === 0) {
+      console.log('No valid images found to save');
+      return;
+    }
+
+    // Add mapping file to zip
+    const mappingJson = JSON.stringify(imageMapping, null, 2);
+    zip.file('image_mapping.json', mappingJson);
+    
+    // Generate zip file
+    const zipContent = await zip.generateAsync({ type: 'nodebuffer' });
+    
+    const filePath = pathModule.join(
+      this.settings.folderPath, 
+      DATA_FOLDERS.images, 
+      `images_${dateOnly}.zip`
+    );
+    
+    fs.writeFileSync(filePath, zipContent);
+    console.log(`Saved ${imageCount} images to ${filePath}`);
   }
 
   private async createBackup(path: any, fs: any, timestamp: string): Promise<void> {
