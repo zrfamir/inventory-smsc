@@ -22,27 +22,51 @@ interface SOPItem {
   updatedAt: string;
 }
 
-const SOP = () => {
-  const [sops, setSops] = useState<SOPItem[]>([
-    {
-      id: "1",
-      title: "Daily Inventory Check",
-      description: "Standard procedure for daily inventory verification",
-      content: "1. Check all items in critical locations\n2. Verify quantities match system records\n3. Report discrepancies\n4. Update inventory logs",
-      category: "Daily Tasks",
-      createdAt: "2024-01-15",
-      updatedAt: "2024-01-15"
-    },
-    {
-      id: "2",
-      title: "Emergency Equipment Protocol",
-      description: "Procedures for handling emergency equipment",
-      content: "1. Immediate notification to safety officer\n2. Secure the area\n3. Document the incident\n4. Follow up with maintenance",
-      category: "Safety",
-      createdAt: "2024-01-10",
-      updatedAt: "2024-01-12"
+const SOP_STORAGE_KEY = 'sop_data';
+
+const getDefaultSOPs = (): SOPItem[] => [
+  {
+    id: "1",
+    title: "Daily Inventory Check",
+    description: "Standard procedure for daily inventory verification",
+    content: "1. Check all items in critical locations\n2. Verify quantities match system records\n3. Report discrepancies\n4. Update inventory logs",
+    category: "Daily Tasks",
+    createdAt: "2024-01-15",
+    updatedAt: "2024-01-15"
+  },
+  {
+    id: "2",
+    title: "Emergency Equipment Protocol",
+    description: "Procedures for handling emergency equipment",
+    content: "1. Immediate notification to safety officer\n2. Secure the area\n3. Document the incident\n4. Follow up with maintenance",
+    category: "Safety",
+    createdAt: "2024-01-10",
+    updatedAt: "2024-01-12"
+  }
+];
+
+const loadSOPsFromStorage = (): SOPItem[] => {
+  try {
+    const stored = localStorage.getItem(SOP_STORAGE_KEY);
+    if (stored) {
+      return JSON.parse(stored);
     }
-  ]);
+  } catch (error) {
+    console.error('Error loading SOPs from storage:', error);
+  }
+  return getDefaultSOPs();
+};
+
+const saveSOPsToStorage = (sops: SOPItem[]): void => {
+  try {
+    localStorage.setItem(SOP_STORAGE_KEY, JSON.stringify(sops));
+  } catch (error) {
+    console.error('Error saving SOPs to storage:', error);
+  }
+};
+
+const SOP = () => {
+  const [sops, setSops] = useState<SOPItem[]>(loadSOPsFromStorage);
   
   const [editMode, setEditMode] = useState(false);
   const [selectedSop, setSelectedSop] = useState<SOPItem | null>(null);
@@ -55,6 +79,11 @@ const SOP = () => {
   });
   
   const { toast } = useToast();
+
+  // Persist SOPs to localStorage whenever they change
+  useEffect(() => {
+    saveSOPsToStorage(sops);
+  }, [sops]);
 
 
   const handleAddSop = () => {

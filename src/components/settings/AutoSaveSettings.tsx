@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { 
   FolderOpen, Save, Clock, CheckCircle2, 
-  AlertCircle, HardDrive, RefreshCw
+  AlertCircle, HardDrive, RefreshCw, Folder
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { autoSaveService } from "@/services/desktop/autoSaveService";
@@ -186,6 +186,42 @@ export const AutoSaveSettings = () => {
               {isSelectingFolder ? "Selecting..." : "Browse"}
             </Button>
           </div>
+          
+          {/* Folder Structure Info */}
+          {settings.folderPath && (
+            <div className="mt-3 p-3 rounded-lg bg-muted/40 border">
+              <div className="flex items-center gap-2 mb-2">
+                <Folder className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium">Data Organization</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1 text-xs text-muted-foreground">
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                  Inventory/
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                  ActivityLogs/
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
+                  Audit/
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                  SOP/
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-orange-500"></span>
+                  Settings/
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-red-500"></span>
+                  Backups/
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Enable Toggle */}
