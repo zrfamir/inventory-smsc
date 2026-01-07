@@ -15,6 +15,17 @@ const DEFAULT_SETTINGS: AutoSaveSettings = {
   lastSaveTime: null
 };
 
+// Folder structure for organized data storage
+const DATA_FOLDERS = {
+  root: 'InventoryManagerData',
+  inventory: 'Inventory',
+  audit: 'Audit',
+  sop: 'SOP',
+  logs: 'ActivityLogs',
+  settings: 'Settings',
+  backups: 'Backups'
+} as const;
+
 class AutoSaveService {
   private settings: AutoSaveSettings = DEFAULT_SETTINGS;
   private saveTimer: NodeJS.Timeout | null = null;
@@ -67,12 +78,52 @@ class AutoSaveService {
         return null;
       }
 
-      const folderPath = result.filePaths[0];
-      this.settings.folderPath = folderPath;
+      const selectedPath = result.filePaths[0];
+      const path = (window as any).require('path');
+      
+      // Create the main data folder inside selected folder
+      const dataFolderPath = path.join(selectedPath, DATA_FOLDERS.root);
+      
+      this.settings.folderPath = dataFolderPath;
       this.saveSettings();
-      return folderPath;
+      
+      // Initialize folder structure
+      await this.initializeFolderStructure();
+      
+      return dataFolderPath;
     } catch (error) {
       console.error('Error selecting folder:', error);
+      throw error;
+    }
+  }
+
+  private async initializeFolderStructure(): Promise<void> {
+    if (!this.isElectron() || !this.settings.folderPath) return;
+
+    try {
+      const fs = (window as any).require('fs');
+      const path = (window as any).require('path');
+
+      // Create main folder and subfolders
+      const folders = [
+        this.settings.folderPath,
+        path.join(this.settings.folderPath, DATA_FOLDERS.inventory),
+        path.join(this.settings.folderPath, DATA_FOLDERS.audit),
+        path.join(this.settings.folderPath, DATA_FOLDERS.sop),
+        path.join(this.settings.folderPath, DATA_FOLDERS.logs),
+        path.join(this.settings.folderPath, DATA_FOLDERS.settings),
+        path.join(this.settings.folderPath, DATA_FOLDERS.backups)
+      ];
+
+      for (const folder of folders) {
+        if (!fs.existsSync(folder)) {
+          fs.mkdirSync(folder, { recursive: true });
+        }
+      }
+
+      console.log('Folder structure initialized:', this.settings.folderPath);
+    } catch (error) {
+      console.error('Error initializing folder structure:', error);
       throw error;
     }
   }
@@ -151,113 +202,379 @@ class AutoSaveService {
       const path = (window as any).require('path');
       const fs = (window as any).require('fs');
       
-      // Import data service
-      const { inventoryDataService } = await import('@/services/inventoryDataService');
-      const { localBrandService } = await import('@/services/localStorage/localBrandService');
-      const { localCategoryService } = await import('@/services/localStorage/localCategoryService');
-      const { locationService } = await import('@/services/cache/locationService');
-      const { inventoryLogService } = await import('@/services/inventoryLogService');
+      // Ensure folder structure exists
+      await this.initializeFolderStructure();
 
-      await inventoryDataService.ensureInitialized();
-      const inventoryData = inventoryDataService.getAllItems();
-
-      // Create workbook with all data
-      const workbook = XLSX.utils.book_new();
-
-      // Sheet 1: Inventory
-      const inventoryHeaders = [
-        'Item ID', 'Item Name', 'Part Number', 'Category', 'Description',
-        'Brand', 'Location', 'Sub Location', 'Quantity', 'Low Stock Threshold',
-        'Price (RM)', 'Price (USD)'
-      ];
-      
-      const inventorySheetData = [
-        inventoryHeaders,
-        ...inventoryData.map(item => [
-          item.itemId || '',
-          item.name || '',
-          item.partNumber || '',
-          item.category || '',
-          item.description || '',
-          item.brand || '',
-          item.location || '',
-          item.subLocation || '',
-          item.quantity || 0,
-          item.lowStockThreshold || 10,
-          item.priceRM || 0,
-          item.priceUSD || 0
-        ])
-      ];
-      
-      const inventorySheet = XLSX.utils.aoa_to_sheet(inventorySheetData);
-      XLSX.utils.book_append_sheet(workbook, inventorySheet, "Inventory");
-
-      // Sheet 2: Activity Logs
-      const logs = inventoryLogService.getAllLogs();
-      const logsHeaders = ['Date', 'Time', 'Action', 'Item Name', 'Quantity', 'User', 'Location', 'Sub Location', 'Reason'];
-      
-      const logsSheetData = [
-        logsHeaders,
-        ...logs.map(log => {
-          const date = new Date(log.timestamp);
-          return [
-            date.toLocaleDateString(),
-            date.toLocaleTimeString(),
-            log.action,
-            log.itemName,
-            log.quantity || '',
-            log.user,
-            log.location,
-            log.subLocation || '',
-            log.reason
-          ];
-        })
-      ];
-      
-      const logsSheet = XLSX.utils.aoa_to_sheet(logsSheetData);
-      XLSX.utils.book_append_sheet(workbook, logsSheet, "Activity Logs");
-
-      // Sheet 3: Brands
-      const brands = await localBrandService.getAllBrands();
-      const brandsSheetData = [['Brand Name'], ...brands.map(brand => [brand])];
-      const brandsSheet = XLSX.utils.aoa_to_sheet(brandsSheetData);
-      XLSX.utils.book_append_sheet(workbook, brandsSheet, "Brands");
-
-      // Sheet 4: Categories
-      const categories = await localCategoryService.getAllCategories();
-      const categoriesSheetData = [['Category Name'], ...categories.map(category => [category])];
-      const categoriesSheet = XLSX.utils.aoa_to_sheet(categoriesSheetData);
-      XLSX.utils.book_append_sheet(workbook, categoriesSheet, "Categories");
-
-      // Sheet 5: Locations
-      const locations = locationService.getLocations();
-      const locationsSheetData = [
-        ['Location Name', 'Sub Locations'],
-        ...locations.map(location => [location.name, location.subLocations.join(', ')])
-      ];
-      const locationsSheet = XLSX.utils.aoa_to_sheet(locationsSheetData);
-      XLSX.utils.book_append_sheet(workbook, locationsSheet, "Locations");
-
-      // Generate filename with timestamp
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      const fileName = `inventory_autosave_${timestamp}.xlsx`;
-      const filePath = path.join(this.settings.folderPath, fileName);
+      const dateOnly = new Date().toISOString().split('T')[0];
 
-      // Write file
-      const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
-      fs.writeFileSync(filePath, buffer);
+      // Save all data types in parallel
+      await Promise.all([
+        this.saveInventoryData(path, fs, dateOnly),
+        this.saveActivityLogs(path, fs, dateOnly),
+        this.saveAuditData(path, fs, dateOnly),
+        this.saveSOPData(path, fs, dateOnly),
+        this.saveSettingsData(path, fs, dateOnly),
+        this.createBackup(path, fs, timestamp)
+      ]);
 
       // Update last save time
       this.settings.lastSaveTime = new Date().toISOString();
       this.pendingSave = false;
       this.saveSettings();
 
-      console.log('Auto-save completed:', filePath);
-      return { success: true, filePath };
+      console.log('Auto-save completed:', this.settings.folderPath);
+      return { success: true, filePath: this.settings.folderPath };
     } catch (error) {
       console.error('Auto-save error:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
     }
+  }
+
+  private async saveInventoryData(path: any, fs: any, dateOnly: string): Promise<void> {
+    const { inventoryDataService } = await import('@/services/inventoryDataService');
+    const { localBrandService } = await import('@/services/localStorage/localBrandService');
+    const { localCategoryService } = await import('@/services/localStorage/localCategoryService');
+    const { locationService } = await import('@/services/cache/locationService');
+
+    await inventoryDataService.ensureInitialized();
+    const inventoryData = inventoryDataService.getAllItems();
+
+    const workbook = XLSX.utils.book_new();
+
+    // Sheet 1: Inventory Items
+    const inventoryHeaders = [
+      'Item ID', 'Item Name', 'Part Number', 'Category', 'Description',
+      'Brand', 'Location', 'Sub Location', 'Quantity', 'Low Stock Threshold',
+      'Price (RM)', 'Price (USD)'
+    ];
+    
+    const inventorySheetData = [
+      inventoryHeaders,
+      ...inventoryData.map(item => [
+        item.itemId || '',
+        item.name || '',
+        item.partNumber || '',
+        item.category || '',
+        item.description || '',
+        item.brand || '',
+        item.location || '',
+        item.subLocation || '',
+        item.quantity || 0,
+        item.lowStockThreshold || 10,
+        item.priceRM || 0,
+        item.priceUSD || 0
+      ])
+    ];
+    
+    const inventorySheet = XLSX.utils.aoa_to_sheet(inventorySheetData);
+    XLSX.utils.book_append_sheet(workbook, inventorySheet, "Inventory");
+
+    // Sheet 2: Brands
+    const brands = await localBrandService.getAllBrands();
+    const brandsSheetData = [['Brand Name'], ...brands.map(brand => [brand])];
+    const brandsSheet = XLSX.utils.aoa_to_sheet(brandsSheetData);
+    XLSX.utils.book_append_sheet(workbook, brandsSheet, "Brands");
+
+    // Sheet 3: Categories
+    const categories = await localCategoryService.getAllCategories();
+    const categoriesSheetData = [['Category Name'], ...categories.map(category => [category])];
+    const categoriesSheet = XLSX.utils.aoa_to_sheet(categoriesSheetData);
+    XLSX.utils.book_append_sheet(workbook, categoriesSheet, "Categories");
+
+    // Sheet 4: Locations
+    const locations = locationService.getLocations();
+    const locationsSheetData = [
+      ['Location Name', 'Sub Locations'],
+      ...locations.map(location => [location.name, location.subLocations.join(', ')])
+    ];
+    const locationsSheet = XLSX.utils.aoa_to_sheet(locationsSheetData);
+    XLSX.utils.book_append_sheet(workbook, locationsSheet, "Locations");
+
+    const filePath = path.join(
+      this.settings.folderPath, 
+      DATA_FOLDERS.inventory, 
+      `inventory_${dateOnly}.xlsx`
+    );
+    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    fs.writeFileSync(filePath, buffer);
+  }
+
+  private async saveActivityLogs(path: any, fs: any, dateOnly: string): Promise<void> {
+    const { inventoryLogService } = await import('@/services/inventoryLogService');
+
+    const logs = inventoryLogService.getAllLogs();
+    const workbook = XLSX.utils.book_new();
+
+    const logsHeaders = ['Date', 'Time', 'Action', 'Item Name', 'Quantity', 'User', 'Location', 'Sub Location', 'Reason'];
+    
+    const logsSheetData = [
+      logsHeaders,
+      ...logs.map(log => {
+        const date = new Date(log.timestamp);
+        return [
+          date.toLocaleDateString(),
+          date.toLocaleTimeString(),
+          log.action,
+          log.itemName,
+          log.quantity || '',
+          log.user,
+          log.location,
+          log.subLocation || '',
+          log.reason
+        ];
+      })
+    ];
+    
+    const logsSheet = XLSX.utils.aoa_to_sheet(logsSheetData);
+    XLSX.utils.book_append_sheet(workbook, logsSheet, "Activity Logs");
+
+    const filePath = path.join(
+      this.settings.folderPath, 
+      DATA_FOLDERS.logs, 
+      `activity_logs_${dateOnly}.xlsx`
+    );
+    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    fs.writeFileSync(filePath, buffer);
+  }
+
+  private async saveAuditData(path: any, fs: any, dateOnly: string): Promise<void> {
+    const { localChecklistService } = await import('@/services/localStorage/localChecklistService');
+    const { localInventoryAuditService } = await import('@/services/localStorage/localInventoryAuditService');
+
+    const workbook = XLSX.utils.book_new();
+
+    // Sheet 1: Audit Sessions
+    const sessions = await localChecklistService.getAllSessions();
+    const sessionsHeaders = ['Session ID', 'Session Name', 'Status', 'Started At', 'Completed At', 'Created By', 'Total Items', 'Verified Items', 'Discrepancies', 'Notes'];
+    
+    const sessionsSheetData = [
+      sessionsHeaders,
+      ...sessions.map(session => [
+        session.id,
+        session.session_name,
+        session.status,
+        session.started_at || '',
+        session.completed_at || '',
+        session.created_by || '',
+        session.total_items || 0,
+        session.verified_items || 0,
+        session.items_with_discrepancies || 0,
+        session.notes || ''
+      ])
+    ];
+    
+    const sessionsSheet = XLSX.utils.aoa_to_sheet(sessionsSheetData);
+    XLSX.utils.book_append_sheet(workbook, sessionsSheet, "Audit Sessions");
+
+    // Sheet 2: Inventory Adjustments
+    const adjustments = await localInventoryAuditService.getAdjustmentHistory();
+    const adjustmentsHeaders = ['ID', 'Item Name', 'Old Qty', 'New Qty', 'Type', 'Reason', 'Adjusted By', 'Status', 'Created At'];
+    
+    const adjustmentsSheetData = [
+      adjustmentsHeaders,
+      ...adjustments.map(adj => [
+        adj.id || '',
+        adj.item_name,
+        adj.old_quantity,
+        adj.new_quantity,
+        adj.adjustment_type,
+        adj.reason,
+        adj.adjusted_by,
+        adj.approval_status,
+        adj.created_at || ''
+      ])
+    ];
+    
+    const adjustmentsSheet = XLSX.utils.aoa_to_sheet(adjustmentsSheetData);
+    XLSX.utils.book_append_sheet(workbook, adjustmentsSheet, "Adjustments");
+
+    const filePath = path.join(
+      this.settings.folderPath, 
+      DATA_FOLDERS.audit, 
+      `audit_data_${dateOnly}.xlsx`
+    );
+    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    fs.writeFileSync(filePath, buffer);
+  }
+
+  private async saveSOPData(path: any, fs: any, dateOnly: string): Promise<void> {
+    // Get SOP data from localStorage
+    const sopStorageKey = 'sop_data';
+    let sops: any[] = [];
+    
+    try {
+      const stored = localStorage.getItem(sopStorageKey);
+      if (stored) {
+        sops = JSON.parse(stored);
+      }
+    } catch (error) {
+      console.error('Error loading SOP data:', error);
+    }
+
+    // If no stored SOPs, try to get default ones
+    if (sops.length === 0) {
+      sops = [
+        {
+          id: "1",
+          title: "Daily Inventory Check",
+          description: "Standard procedure for daily inventory verification",
+          content: "1. Check all items in critical locations\n2. Verify quantities match system records\n3. Report discrepancies\n4. Update inventory logs",
+          category: "Daily Tasks",
+          createdAt: "2024-01-15",
+          updatedAt: "2024-01-15"
+        }
+      ];
+    }
+
+    const workbook = XLSX.utils.book_new();
+
+    const sopHeaders = ['ID', 'Title', 'Description', 'Content', 'Category', 'Created At', 'Updated At'];
+    
+    const sopSheetData = [
+      sopHeaders,
+      ...sops.map(sop => [
+        sop.id,
+        sop.title,
+        sop.description,
+        sop.content,
+        sop.category,
+        sop.createdAt,
+        sop.updatedAt
+      ])
+    ];
+    
+    const sopSheet = XLSX.utils.aoa_to_sheet(sopSheetData);
+    XLSX.utils.book_append_sheet(workbook, sopSheet, "SOPs");
+
+    const filePath = path.join(
+      this.settings.folderPath, 
+      DATA_FOLDERS.sop, 
+      `sop_data_${dateOnly}.xlsx`
+    );
+    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    fs.writeFileSync(filePath, buffer);
+  }
+
+  private async saveSettingsData(path: any, fs: any, dateOnly: string): Promise<void> {
+    // Collect all app settings from localStorage
+    const settingsToSave = [
+      'currency_settings',
+      'category_prefixes',
+      'user_preferences',
+      'app_settings',
+      'inventory_autosave_settings'
+    ];
+
+    const settingsData: Record<string, any> = {};
+    
+    for (const key of settingsToSave) {
+      try {
+        const value = localStorage.getItem(key);
+        if (value) {
+          settingsData[key] = JSON.parse(value);
+        }
+      } catch (error) {
+        // Store raw value if not JSON
+        const value = localStorage.getItem(key);
+        if (value) {
+          settingsData[key] = value;
+        }
+      }
+    }
+
+    const filePath = path.join(
+      this.settings.folderPath, 
+      DATA_FOLDERS.settings, 
+      `settings_${dateOnly}.json`
+    );
+    
+    fs.writeFileSync(filePath, JSON.stringify(settingsData, null, 2));
+  }
+
+  private async createBackup(path: any, fs: any, timestamp: string): Promise<void> {
+    const { inventoryDataService } = await import('@/services/inventoryDataService');
+    const { localBrandService } = await import('@/services/localStorage/localBrandService');
+    const { localCategoryService } = await import('@/services/localStorage/localCategoryService');
+    const { locationService } = await import('@/services/cache/locationService');
+    const { inventoryLogService } = await import('@/services/inventoryLogService');
+
+    await inventoryDataService.ensureInitialized();
+
+    // Create comprehensive backup workbook
+    const workbook = XLSX.utils.book_new();
+
+    // Inventory
+    const inventoryData = inventoryDataService.getAllItems();
+    const inventoryHeaders = [
+      'Item ID', 'Item Name', 'Part Number', 'Category', 'Description',
+      'Brand', 'Location', 'Sub Location', 'Quantity', 'Low Stock Threshold',
+      'Price (RM)', 'Price (USD)'
+    ];
+    
+    const inventorySheetData = [
+      inventoryHeaders,
+      ...inventoryData.map(item => [
+        item.itemId || '',
+        item.name || '',
+        item.partNumber || '',
+        item.category || '',
+        item.description || '',
+        item.brand || '',
+        item.location || '',
+        item.subLocation || '',
+        item.quantity || 0,
+        item.lowStockThreshold || 10,
+        item.priceRM || 0,
+        item.priceUSD || 0
+      ])
+    ];
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(inventorySheetData), "Inventory");
+
+    // Logs
+    const logs = inventoryLogService.getAllLogs();
+    const logsHeaders = ['Date', 'Time', 'Action', 'Item Name', 'Quantity', 'User', 'Location', 'Sub Location', 'Reason'];
+    const logsSheetData = [
+      logsHeaders,
+      ...logs.map(log => {
+        const date = new Date(log.timestamp);
+        return [
+          date.toLocaleDateString(),
+          date.toLocaleTimeString(),
+          log.action,
+          log.itemName,
+          log.quantity || '',
+          log.user,
+          log.location,
+          log.subLocation || '',
+          log.reason
+        ];
+      })
+    ];
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(logsSheetData), "Activity Logs");
+
+    // Brands
+    const brands = await localBrandService.getAllBrands();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Brand Name'], ...brands.map(b => [b])]), "Brands");
+
+    // Categories
+    const categories = await localCategoryService.getAllCategories();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Category Name'], ...categories.map(c => [c])]), "Categories");
+
+    // Locations
+    const locations = locationService.getLocations();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([
+      ['Location Name', 'Sub Locations'],
+      ...locations.map(l => [l.name, l.subLocations.join(', ')])
+    ]), "Locations");
+
+    const filePath = path.join(
+      this.settings.folderPath, 
+      DATA_FOLDERS.backups, 
+      `full_backup_${timestamp}.xlsx`
+    );
+    const buffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+    fs.writeFileSync(filePath, buffer);
   }
 
   // Force an immediate save
@@ -281,8 +598,15 @@ class AutoSaveService {
   // Initialize auto-save on startup if enabled
   initialize(): void {
     if (this.settings.enabled && this.settings.folderPath) {
-      this.startAutoSave();
+      this.initializeFolderStructure().then(() => {
+        this.startAutoSave();
+      });
     }
+  }
+
+  // Get the folder structure info
+  getFolderStructure(): typeof DATA_FOLDERS {
+    return DATA_FOLDERS;
   }
 }
 
