@@ -7,24 +7,39 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { 
   FolderOpen, Save, Clock, CheckCircle2, 
-  AlertCircle, HardDrive, RefreshCw, Folder
+  AlertCircle, HardDrive, RefreshCw, Folder, Smartphone
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { autoSaveService } from "@/services/desktop/autoSaveService";
+import { mobileAutoSaveService } from "@/services/mobile/mobileAutoSaveService";
 
 export const AutoSaveSettings = () => {
   const { toast } = useToast();
   const [settings, setSettings] = useState(autoSaveService.getSettings());
+  const [mobileSettings, setMobileSettings] = useState(mobileAutoSaveService.getSettings());
   const [isSaving, setIsSaving] = useState(false);
   const [isSelectingFolder, setIsSelectingFolder] = useState(false);
+  const [isInitializingMobile, setIsInitializingMobile] = useState(false);
 
   const isDesktop = autoSaveService.isElectron();
+  const isMobile = mobileAutoSaveService.isCapacitor();
 
   useEffect(() => {
-    const unsubscribe = autoSaveService.subscribe(setSettings);
-    autoSaveService.initialize();
-    return unsubscribe;
-  }, []);
+    const unsubscribeDesktop = autoSaveService.subscribe(setSettings);
+    const unsubscribeMobile = mobileAutoSaveService.subscribe(setMobileSettings);
+    
+    if (isDesktop) {
+      autoSaveService.initialize();
+    }
+    if (isMobile) {
+      mobileAutoSaveService.initialize();
+    }
+    
+    return () => {
+      unsubscribeDesktop();
+      unsubscribeMobile();
+    };
+  }, [isDesktop, isMobile]);
 
   const handleSelectFolder = async () => {
     if (!isDesktop) {
@@ -57,40 +72,79 @@ export const AutoSaveSettings = () => {
     }
   };
 
-  const handleToggleEnabled = (enabled: boolean) => {
-    if (enabled && !settings.folderPath) {
+  const handleInitializeMobile = async () => {
+    try {
+      setIsInitializingMobile(true);
+      await mobileAutoSaveService.initializeFolderStructure();
       toast({
-        title: "Select Folder First",
-        description: "Please select a save folder before enabling auto-save.",
+        title: "Storage Initialized",
+        description: "Auto-save folder structure created in Documents.",
+      });
+    } catch (error) {
+      toast({
+        title: "Initialization Failed",
+        description: "Could not initialize storage. Please try again.",
         variant: "destructive"
       });
-      return;
+    } finally {
+      setIsInitializingMobile(false);
     }
-    autoSaveService.setEnabled(enabled);
+  };
+
+  const handleToggleEnabled = (enabled: boolean) => {
+    if (isDesktop) {
+      if (enabled && !settings.folderPath) {
+        toast({
+          title: "Select Folder First",
+          description: "Please select a save folder before enabling auto-save.",
+          variant: "destructive"
+        });
+        return;
+      }
+      autoSaveService.setEnabled(enabled);
+    } else if (isMobile) {
+      mobileAutoSaveService.setEnabled(enabled);
+    }
   };
 
   const handleIntervalChange = (value: string) => {
     const minutes = parseInt(value, 10);
     if (!isNaN(minutes) && minutes >= 1) {
-      autoSaveService.setInterval(minutes);
+      if (isDesktop) {
+        autoSaveService.setInterval(minutes);
+      } else if (isMobile) {
+        mobileAutoSaveService.setInterval(minutes);
+      }
     }
   };
 
   const handleSaveNow = async () => {
-    if (!settings.folderPath) {
-      toast({
-        title: "No Folder Selected",
-        description: "Please select a save folder first.",
-        variant: "destructive"
-      });
-      return;
-    }
-
     try {
       setIsSaving(true);
-      const result = await autoSaveService.saveNow();
       
-      if (result.success) {
+      let result;
+      if (isDesktop) {
+        if (!settings.folderPath) {
+          toast({
+            title: "No Folder Selected",
+            description: "Please select a save folder first.",
+            variant: "destructive"
+          });
+          return;
+        }
+        result = await autoSaveService.saveNow();
+      } else if (isMobile) {
+        result = await mobileAutoSaveService.saveNow();
+      } else {
+        toast({
+          title: "Not Available",
+          description: "Auto-save requires desktop or mobile app.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      if (result?.success) {
         toast({
           title: "Saved Successfully",
           description: `Data saved to: ${result.filePath}`,
@@ -98,7 +152,7 @@ export const AutoSaveSettings = () => {
       } else {
         toast({
           title: "Save Failed",
-          description: result.error || "Could not save data.",
+          description: result?.error || "Could not save data.",
           variant: "destructive"
         });
       }
@@ -119,7 +173,8 @@ export const AutoSaveSettings = () => {
     return date.toLocaleString();
   };
 
-  if (!isDesktop) {
+  // Web browser - not supported
+  if (!isDesktop && !isMobile) {
     return (
       <Card className="overflow-hidden opacity-60">
         <CardHeader className="pb-3">
@@ -130,39 +185,53 @@ export const AutoSaveSettings = () => {
             <div>
               <CardTitle className="text-lg">Auto-Save</CardTitle>
               <CardDescription className="text-sm mt-0.5">
-                Available in desktop app only
+                Available in desktop & mobile app only
               </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent>
           <p className="text-sm text-muted-foreground">
-            Auto-save functionality requires the desktop version of the application.
+            Auto-save functionality requires the desktop or mobile version of the application.
           </p>
         </CardContent>
       </Card>
     );
   }
 
+  // Get current settings based on platform
+  const currentSettings = isMobile ? mobileSettings : settings;
+  const currentEnabled = currentSettings.enabled;
+  const currentInterval = currentSettings.intervalMinutes;
+  const currentLastSave = currentSettings.lastSaveTime;
+  const currentPath = isMobile ? `Documents/${mobileSettings.folderPath}` : settings.folderPath;
+
   return (
     <Card className="overflow-hidden hover-scale">
       <CardHeader className="pb-3">
         <div className="flex items-start gap-3">
           <div className="p-2 rounded-lg bg-primary/10">
-            <HardDrive className="h-5 w-5 text-primary" />
+            {isMobile ? (
+              <Smartphone className="h-5 w-5 text-primary" />
+            ) : (
+              <HardDrive className="h-5 w-5 text-primary" />
+            )}
           </div>
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <CardTitle className="text-lg">Auto-Save</CardTitle>
-              {settings.enabled && (
+              {currentEnabled && (
                 <Badge variant="secondary" className="text-xs">
                   <CheckCircle2 className="h-3 w-3 mr-1" />
                   Active
                 </Badge>
               )}
+              <Badge variant="outline" className="text-xs">
+                {isMobile ? 'Mobile' : 'Desktop'}
+              </Badge>
             </div>
             <CardDescription className="text-sm mt-0.5">
-              Automatically backup your data to a selected folder
+              Automatically backup your data to {isMobile ? 'device storage' : 'a selected folder'}
             </CardDescription>
           </div>
         </div>
@@ -173,22 +242,36 @@ export const AutoSaveSettings = () => {
           <Label className="text-sm font-medium">Save Location</Label>
           <div className="flex gap-2">
             <div className="flex-1 px-3 py-2 rounded-md border bg-muted/50 text-sm truncate">
-              {settings.folderPath || "No folder selected"}
+              {currentPath || "No folder configured"}
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleSelectFolder}
-              disabled={isSelectingFolder}
-              className="shrink-0"
-            >
-              <FolderOpen className="h-4 w-4 mr-1.5" />
-              {isSelectingFolder ? "Selecting..." : "Browse"}
-            </Button>
+            {isDesktop && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleSelectFolder}
+                disabled={isSelectingFolder}
+                className="shrink-0"
+              >
+                <FolderOpen className="h-4 w-4 mr-1.5" />
+                {isSelectingFolder ? "Selecting..." : "Browse"}
+              </Button>
+            )}
+            {isMobile && !mobileSettings.folderPath && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleInitializeMobile}
+                disabled={isInitializingMobile}
+                className="shrink-0"
+              >
+                <Folder className="h-4 w-4 mr-1.5" />
+                {isInitializingMobile ? "Setting up..." : "Initialize"}
+              </Button>
+            )}
           </div>
           
           {/* Folder Structure Info */}
-          {settings.folderPath && (
+          {currentPath && (
             <div className="mt-3 p-3 rounded-lg bg-muted/40 border">
               <div className="flex items-center gap-2 mb-2">
                 <Folder className="h-4 w-4 text-primary" />
@@ -233,15 +316,15 @@ export const AutoSaveSettings = () => {
           <div className="flex items-center gap-2">
             <Switch
               id="autosave-enabled"
-              checked={settings.enabled}
+              checked={currentEnabled}
               onCheckedChange={handleToggleEnabled}
-              disabled={!settings.folderPath}
+              disabled={isDesktop && !settings.folderPath}
             />
             <Label htmlFor="autosave-enabled" className="text-sm font-medium cursor-pointer">
               Enable Auto-Save
             </Label>
           </div>
-          {!settings.folderPath && (
+          {isDesktop && !settings.folderPath && (
             <span className="text-xs text-muted-foreground flex items-center gap-1">
               <AlertCircle className="h-3 w-3" />
               Select folder first
@@ -260,7 +343,7 @@ export const AutoSaveSettings = () => {
               type="number"
               min={1}
               max={60}
-              value={settings.intervalMinutes}
+              value={currentInterval}
               onChange={(e) => handleIntervalChange(e.target.value)}
               className="w-20 h-9"
             />
@@ -272,16 +355,16 @@ export const AutoSaveSettings = () => {
         <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30 text-sm">
           <span className="text-muted-foreground">Last saved:</span>
           <span className="font-medium">
-            {formatLastSaveTime(settings.lastSaveTime)}
+            {formatLastSaveTime(currentLastSave)}
           </span>
         </div>
 
         {/* Save Now Button */}
         <Button
           onClick={handleSaveNow}
-          disabled={isSaving || !settings.folderPath}
+          disabled={isSaving || (isDesktop && !settings.folderPath)}
           className="w-full"
-          variant={settings.folderPath ? "default" : "outline"}
+          variant={(isDesktop && settings.folderPath) || isMobile ? "default" : "outline"}
         >
           {isSaving ? (
             <>
