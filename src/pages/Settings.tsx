@@ -1,9 +1,10 @@
-import { Settings2, User, Hash, Database, FileSpreadsheet } from "lucide-react";
+import { Settings2, User, Hash, Database, FileSpreadsheet, Cloud } from "lucide-react";
 import { PageLayout } from "@/components/ui/page-layout";
 import { UnifiedImportExport } from "@/components/settings/UnifiedImportExport";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { UserProfileCard } from "@/components/UserProfileCard";
 import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
+import { GoogleDriveBackup } from "@/components/settings/GoogleDriveBackup";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useState } from "react";
 
@@ -24,7 +25,7 @@ const Settings = () => {
       titleIcon={<Settings2 className="h-8 w-8 text-muted-foreground" />}
     >
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 mb-6">
+        <TabsList className="grid w-full grid-cols-5 mb-6">
           <TabsTrigger value="profile" className="flex items-center gap-2">
             <User className="h-4 w-4" />
             <span className="hidden sm:inline">Profile</span>
@@ -36,6 +37,10 @@ const Settings = () => {
           <TabsTrigger value="data" className="flex items-center gap-2">
             <Database className="h-4 w-4" />
             <span className="hidden sm:inline">Data</span>
+          </TabsTrigger>
+          <TabsTrigger value="backup" className="flex items-center gap-2">
+            <Cloud className="h-4 w-4" />
+            <span className="hidden sm:inline">Backup</span>
           </TabsTrigger>
           <TabsTrigger value="excel" className="flex items-center gap-2">
             <FileSpreadsheet className="h-4 w-4" />
@@ -53,6 +58,10 @@ const Settings = () => {
 
         <TabsContent value="data" className="space-y-4">
           <DataManagement />
+        </TabsContent>
+
+        <TabsContent value="backup" className="space-y-4">
+          <GoogleDriveBackup />
         </TabsContent>
 
         <TabsContent value="excel" className="space-y-4">
