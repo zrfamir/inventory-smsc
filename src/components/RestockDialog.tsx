@@ -38,11 +38,13 @@ export const RestockDialog = ({
   const handleRestock = async () => {
     if (!item) return;
 
-    const addedQuantity = parseInt(restockQuantity);
-    if (isNaN(addedQuantity) || addedQuantity <= 0) {
+    const addedQuantity = parseInt(restockQuantity) || 0;
+    
+    // Only validate quantity if user entered something
+    if (restockQuantity && (isNaN(addedQuantity) || addedQuantity < 0)) {
       toast({
         title: "Invalid Quantity",
-        description: "Please enter a valid quantity greater than 0.",
+        description: "Please enter a valid quantity.",
         variant: "destructive",
       });
       return;
@@ -61,25 +63,32 @@ export const RestockDialog = ({
     setIsLoading(true);
     try {
       // Update the item with new quantity and threshold settings
-      const updatedItem = {
+      const updatedItem: InventoryItem = {
         ...item,
         quantity: item.quantity + addedQuantity,
-        lowStockThreshold: stockAlertEnabled ? threshold : undefined,
+        lowStockThreshold: stockAlertEnabled ? threshold : (item.lowStockThreshold || 5),
         stockAlertEnabled: stockAlertEnabled
       };
       
       await inventoryDataService.updateItem(updatedItem);
       
-      toast({
-        title: "Restocked Successfully",
-        description: `Added ${addedQuantity} units to ${item.name}. New quantity: ${updatedItem.quantity}`,
-      });
+      if (addedQuantity > 0) {
+        toast({
+          title: "Restocked Successfully",
+          description: `Added ${addedQuantity} units to ${item.name}. New quantity: ${updatedItem.quantity}`,
+        });
+      } else {
+        toast({
+          title: "Settings Updated",
+          description: `Stock alert settings for ${item.name} have been updated.`,
+        });
+      }
       setRestockQuantity("");
       onOpenChange(false);
     } catch (error) {
       console.error("Error restocking item:", error);
       toast({
-        title: "Restock Failed",
+        title: "Update Failed",
         description: "Failed to update inventory. Please try again.",
         variant: "destructive",
       });
@@ -226,9 +235,9 @@ export const RestockDialog = ({
               <Button
                 onClick={handleRestock}
                 className="flex-1"
-                disabled={isLoading || !restockQuantity || parseInt(restockQuantity) <= 0}
+                disabled={isLoading}
               >
-                {isLoading ? "Restocking..." : "Confirm Restock"}
+                {isLoading ? "Saving..." : (restockQuantity && parseInt(restockQuantity) > 0 ? "Confirm Restock" : "Save Settings")}
               </Button>
             </div>
           </div>
