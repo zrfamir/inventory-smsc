@@ -7,11 +7,26 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { 
   FolderOpen, Save, Clock, CheckCircle2, 
-  AlertCircle, HardDrive, RefreshCw, Folder, Smartphone
+  AlertCircle, HardDrive, RefreshCw, Folder, Smartphone,
+  MapPin
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { autoSaveService } from "@/services/desktop/autoSaveService";
 import { mobileAutoSaveService } from "@/services/mobile/mobileAutoSaveService";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+// Predefined mobile save locations
+const MOBILE_SAVE_LOCATIONS = [
+  { id: 'documents', label: 'Documents', path: 'Documents' },
+  { id: 'downloads', label: 'Downloads', path: 'Downloads' },
+  { id: 'external', label: 'External Storage', path: 'ExternalStorage' },
+] as const;
 
 export const AutoSaveSettings = () => {
   const { toast } = useToast();
@@ -20,6 +35,7 @@ export const AutoSaveSettings = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [isSelectingFolder, setIsSelectingFolder] = useState(false);
   const [isInitializingMobile, setIsInitializingMobile] = useState(false);
+  const [selectedMobileLocation, setSelectedMobileLocation] = useState<string>('documents');
 
   const isDesktop = autoSaveService.isElectron();
   const isMobile = mobileAutoSaveService.isCapacitor();
@@ -33,6 +49,11 @@ export const AutoSaveSettings = () => {
     }
     if (isMobile) {
       mobileAutoSaveService.initialize();
+      // Load saved location preference
+      const savedLocation = localStorage.getItem('mobile_autosave_location');
+      if (savedLocation) {
+        setSelectedMobileLocation(savedLocation);
+      }
     }
     
     return () => {
@@ -72,13 +93,38 @@ export const AutoSaveSettings = () => {
     }
   };
 
+  const handleMobileLocationChange = async (locationId: string) => {
+    setSelectedMobileLocation(locationId);
+    localStorage.setItem('mobile_autosave_location', locationId);
+    
+    try {
+      setIsInitializingMobile(true);
+      const location = MOBILE_SAVE_LOCATIONS.find(l => l.id === locationId);
+      if (location) {
+        await mobileAutoSaveService.setCustomSaveLocation(location.path);
+        toast({
+          title: "Location Updated",
+          description: `Auto-save location set to ${location.label}`,
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Update Failed",
+        description: "Could not update save location. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsInitializingMobile(false);
+    }
+  };
+
   const handleInitializeMobile = async () => {
     try {
       setIsInitializingMobile(true);
       await mobileAutoSaveService.initializeFolderStructure();
       toast({
         title: "Storage Initialized",
-        description: "Auto-save folder structure created in Documents.",
+        description: "Auto-save folder structure created.",
       });
     } catch (error) {
       toast({
@@ -204,7 +250,7 @@ export const AutoSaveSettings = () => {
   const currentEnabled = currentSettings.enabled;
   const currentInterval = currentSettings.intervalMinutes;
   const currentLastSave = currentSettings.lastSaveTime;
-  const currentPath = isMobile ? `Documents/${mobileSettings.folderPath}` : settings.folderPath;
+  const currentPath = isMobile ? `${selectedMobileLocation === 'documents' ? 'Documents' : selectedMobileLocation === 'downloads' ? 'Downloads' : 'External'}/${mobileSettings.folderPath}` : settings.folderPath;
 
   return (
     <Card className="overflow-hidden hover-scale">
@@ -239,12 +285,51 @@ export const AutoSaveSettings = () => {
       <CardContent className="space-y-4 pt-2">
         {/* Save Location */}
         <div className="space-y-2">
-          <Label className="text-sm font-medium">Save Location</Label>
-          <div className="flex gap-2">
-            <div className="flex-1 px-3 py-2 rounded-md border bg-muted/50 text-sm truncate">
-              {currentPath || "No folder configured"}
+          <Label className="text-sm font-medium flex items-center gap-1.5">
+            <MapPin className="h-3.5 w-3.5" />
+            Save Location
+          </Label>
+          
+          {isMobile ? (
+            <div className="space-y-2">
+              <Select value={selectedMobileLocation} onValueChange={handleMobileLocationChange}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select save location" />
+                </SelectTrigger>
+                <SelectContent>
+                  {MOBILE_SAVE_LOCATIONS.map((location) => (
+                    <SelectItem key={location.id} value={location.id}>
+                      <div className="flex items-center gap-2">
+                        <Folder className="h-4 w-4" />
+                        {location.label}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <div className="flex-1 px-3 py-2 rounded-md border bg-muted/50 text-sm truncate">
+                {currentPath}/InventoryManagerData
+              </div>
+              
+              {!mobileSettings.folderPath && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleInitializeMobile}
+                  disabled={isInitializingMobile}
+                  className="w-full"
+                >
+                  <Folder className="h-4 w-4 mr-1.5" />
+                  {isInitializingMobile ? "Setting up..." : "Initialize Folders"}
+                </Button>
+              )}
             </div>
-            {isDesktop && (
+          ) : (
+            <div className="flex gap-2">
+              <div className="flex-1 px-3 py-2 rounded-md border bg-muted/50 text-sm truncate">
+                {currentPath || "No folder configured"}
+              </div>
               <Button
                 variant="outline"
                 size="sm"
@@ -255,61 +340,49 @@ export const AutoSaveSettings = () => {
                 <FolderOpen className="h-4 w-4 mr-1.5" />
                 {isSelectingFolder ? "Selecting..." : "Browse"}
               </Button>
-            )}
-            {isMobile && !mobileSettings.folderPath && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleInitializeMobile}
-                disabled={isInitializingMobile}
-                className="shrink-0"
-              >
-                <Folder className="h-4 w-4 mr-1.5" />
-                {isInitializingMobile ? "Setting up..." : "Initialize"}
-              </Button>
-            )}
-          </div>
-          
-          {/* Folder Structure Info */}
-          {currentPath && (
-            <div className="mt-3 p-3 rounded-lg bg-muted/40 border">
-              <div className="flex items-center gap-2 mb-2">
-                <Folder className="h-4 w-4 text-primary" />
-                <span className="text-sm font-medium">Data Organization</span>
-              </div>
-              <div className="grid grid-cols-2 gap-1 text-xs text-muted-foreground">
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                  Inventory/
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                  ActivityLogs/
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-                  Audit/
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-purple-500"></span>
-                  SOP/
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-orange-500"></span>
-                  Settings/
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-red-500"></span>
-                  Backups/
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
-                  Images/
-                </div>
-              </div>
             </div>
           )}
         </div>
+          
+        {/* Folder Structure Info */}
+        {currentPath && (
+          <div className="p-3 rounded-lg bg-muted/40 border">
+            <div className="flex items-center gap-2 mb-2">
+              <Folder className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Data Organization</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1 text-xs text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                Inventory/
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                ActivityLogs/
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
+                Audit/
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                SOP/
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-orange-500"></span>
+                Settings/
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-red-500"></span>
+                Backups/
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-cyan-500"></span>
+                Images/
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Enable Toggle */}
         <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30">

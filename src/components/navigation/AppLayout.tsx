@@ -4,6 +4,7 @@ import { PanelLeftClose, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { userService } from "@/services/userService";
 import { toast } from "sonner";
+import { ZoomControls } from "@/components/ui/ZoomControls";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -35,15 +36,18 @@ export function AppLayout({ children, totalItems = 0 }: AppLayoutProps) {
                 </div>
               </div>
               
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogout}
-                className="h-7 w-7 p-0 hover:bg-muted/50"
-                title="Log out"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </Button>
+              <div className="flex items-center gap-1">
+                <ZoomControls />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="h-7 w-7 p-0 hover:bg-muted/50"
+                  title="Log out"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </Button>
+              </div>
             </div>
           </header>
           <main className="flex-1 overflow-auto bg-muted/20">
