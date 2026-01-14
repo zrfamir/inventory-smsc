@@ -7,6 +7,7 @@ interface AutoSaveSettings {
   folderPath: string;
   intervalMinutes: number;
   lastSaveTime: string | null;
+  saveDirectory: string;
 }
 
 const STORAGE_KEY = 'inventory_autosave_settings_mobile';
@@ -14,7 +15,8 @@ const DEFAULT_SETTINGS: AutoSaveSettings = {
   enabled: false,
   folderPath: 'InventoryManagerData',
   intervalMinutes: 5,
-  lastSaveTime: null
+  lastSaveTime: null,
+  saveDirectory: 'Documents'
 };
 
 const DATA_FOLDERS = {
@@ -27,6 +29,13 @@ const DATA_FOLDERS = {
   backups: 'Backups',
   images: 'Images'
 } as const;
+
+// Map friendly names to Capacitor Directory enums
+const DIRECTORY_MAP: Record<string, Directory> = {
+  'Documents': Directory.Documents,
+  'Downloads': Directory.Cache, // Fallback since Downloads isn't available
+  'ExternalStorage': Directory.External,
+};
 
 class MobileAutoSaveService {
   private settings: AutoSaveSettings = DEFAULT_SETTINGS;
@@ -70,6 +79,7 @@ class MobileAutoSaveService {
     if (!this.isCapacitor()) return;
 
     try {
+      const directory = this.getCurrentDirectory();
       const folders = [
         DATA_FOLDERS.root,
         `${DATA_FOLDERS.root}/${DATA_FOLDERS.inventory}`,
@@ -85,7 +95,7 @@ class MobileAutoSaveService {
         try {
           await Filesystem.mkdir({
             path: folder,
-            directory: Directory.Documents,
+            directory: directory,
             recursive: true
           });
         } catch (e) {
@@ -100,6 +110,16 @@ class MobileAutoSaveService {
       console.error('Error initializing mobile folder structure:', error);
       throw error;
     }
+  }
+
+  private getCurrentDirectory(): Directory {
+    return DIRECTORY_MAP[this.settings.saveDirectory] || Directory.Documents;
+  }
+
+  async setCustomSaveLocation(directoryName: string): Promise<void> {
+    this.settings.saveDirectory = directoryName;
+    this.saveSettings();
+    await this.initializeFolderStructure();
   }
 
   setEnabled(enabled: boolean): void {
@@ -168,16 +188,17 @@ class MobileAutoSaveService {
 
       const dateOnly = new Date().toISOString().split('T')[0];
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const directory = this.getCurrentDirectory();
 
       // Save all data types
       await Promise.all([
-        this.saveInventoryData(dateOnly),
-        this.saveActivityLogs(dateOnly),
-        this.saveAuditData(dateOnly),
-        this.saveSOPData(dateOnly),
-        this.saveSettingsData(dateOnly),
-        this.saveImagesData(dateOnly),
-        this.createBackup(timestamp)
+        this.saveInventoryData(dateOnly, directory),
+        this.saveActivityLogs(dateOnly, directory),
+        this.saveAuditData(dateOnly, directory),
+        this.saveSOPData(dateOnly, directory),
+        this.saveSettingsData(dateOnly, directory),
+        this.saveImagesData(dateOnly, directory),
+        this.createBackup(timestamp, directory)
       ]);
 
       this.settings.lastSaveTime = new Date().toISOString();
@@ -185,7 +206,7 @@ class MobileAutoSaveService {
       this.saveSettings();
 
       console.log('Mobile auto-save completed');
-      return { success: true, filePath: `Documents/${DATA_FOLDERS.root}` };
+      return { success: true, filePath: `${this.settings.saveDirectory}/${DATA_FOLDERS.root}` };
     } catch (error) {
       console.error('Mobile auto-save error:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
@@ -201,7 +222,7 @@ class MobileAutoSaveService {
     return btoa(binary);
   }
 
-  private async saveInventoryData(dateOnly: string): Promise<void> {
+  private async saveInventoryData(dateOnly: string, directory: Directory): Promise<void> {
     const { inventoryDataService } = await import('@/services/inventoryDataService');
     const { localBrandService } = await import('@/services/localStorage/localBrandService');
     const { localCategoryService } = await import('@/services/localStorage/localCategoryService');
@@ -260,11 +281,11 @@ class MobileAutoSaveService {
     await Filesystem.writeFile({
       path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.inventory}/inventory_${dateOnly}.xlsx`,
       data: base64,
-      directory: Directory.Documents
+      directory: directory
     });
   }
 
-  private async saveActivityLogs(dateOnly: string): Promise<void> {
+  private async saveActivityLogs(dateOnly: string, directory: Directory): Promise<void> {
     const { inventoryLogService } = await import('@/services/inventoryLogService');
 
     const logs = inventoryLogService.getAllLogs();
@@ -298,11 +319,11 @@ class MobileAutoSaveService {
     await Filesystem.writeFile({
       path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.logs}/activity_logs_${dateOnly}.xlsx`,
       data: base64,
-      directory: Directory.Documents
+      directory: directory
     });
   }
 
-  private async saveAuditData(dateOnly: string): Promise<void> {
+  private async saveAuditData(dateOnly: string, directory: Directory): Promise<void> {
     const { localChecklistService } = await import('@/services/localStorage/localChecklistService');
     const { localInventoryAuditService } = await import('@/services/localStorage/localInventoryAuditService');
     const { inventoryDataService } = await import('@/services/inventoryDataService');
@@ -392,11 +413,11 @@ class MobileAutoSaveService {
     await Filesystem.writeFile({
       path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.audit}/audit_data_${dateOnly}.xlsx`,
       data: base64,
-      directory: Directory.Documents
+      directory: directory
     });
   }
 
-  private async saveSOPData(dateOnly: string): Promise<void> {
+  private async saveSOPData(dateOnly: string, directory: Directory): Promise<void> {
     const sopStorageKey = 'sop_data';
     let sops: any[] = [];
 
@@ -433,11 +454,11 @@ class MobileAutoSaveService {
     await Filesystem.writeFile({
       path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.sop}/sop_data_${dateOnly}.xlsx`,
       data: base64,
-      directory: Directory.Documents
+      directory: directory
     });
   }
 
-  private async saveSettingsData(dateOnly: string): Promise<void> {
+  private async saveSettingsData(dateOnly: string, directory: Directory): Promise<void> {
     const settingsToSave = [
       'currency_settings',
       'category_prefixes',
@@ -465,12 +486,12 @@ class MobileAutoSaveService {
     await Filesystem.writeFile({
       path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.settings}/settings_${dateOnly}.json`,
       data: JSON.stringify(settingsData, null, 2),
-      directory: Directory.Documents,
+      directory: directory,
       encoding: Encoding.UTF8
     });
   }
 
-  private async saveImagesData(dateOnly: string): Promise<void> {
+  private async saveImagesData(dateOnly: string, directory: Directory): Promise<void> {
     const { inventoryDataService } = await import('@/services/inventoryDataService');
 
     await inventoryDataService.ensureInitialized();
@@ -543,13 +564,13 @@ class MobileAutoSaveService {
     await Filesystem.writeFile({
       path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.images}/images_${dateOnly}.zip`,
       data: zipContent,
-      directory: Directory.Documents
+      directory: directory
     });
 
     console.log(`Saved ${imageCount} images`);
   }
 
-  private async createBackup(timestamp: string): Promise<void> {
+  private async createBackup(timestamp: string, directory: Directory): Promise<void> {
     const { inventoryDataService } = await import('@/services/inventoryDataService');
     const { localBrandService } = await import('@/services/localStorage/localBrandService');
     const { localCategoryService } = await import('@/services/localStorage/localCategoryService');
@@ -602,7 +623,7 @@ class MobileAutoSaveService {
     await Filesystem.writeFile({
       path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.backups}/full_backup_${timestamp}.xlsx`,
       data: base64,
-      directory: Directory.Documents
+      directory: directory
     });
   }
 

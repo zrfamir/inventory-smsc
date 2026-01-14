@@ -173,18 +173,21 @@ const Editor = () => {
             
             <ErrorBoundary>
               <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-                <TabsList className="grid w-full max-w-lg grid-cols-3">
+                <TabsList className="grid w-full max-w-lg mx-auto grid-cols-3">
                   <TabsTrigger value="inventory" className="flex items-center gap-2">
                     <Plus className="h-4 w-4" />
-                    Add Items
+                    <span className="hidden sm:inline">Add Items</span>
+                    <span className="sm:hidden">Add</span>
                   </TabsTrigger>
                   <TabsTrigger value="edit-items" className="flex items-center gap-2">
                     <Edit className="h-4 w-4" />
-                    Edit/Delete
+                    <span className="hidden sm:inline">Edit/Delete</span>
+                    <span className="sm:hidden">Edit</span>
                   </TabsTrigger>
                   <TabsTrigger value="manage" className="flex items-center gap-2">
                     <Settings className="h-4 w-4" />
-                    Manage
+                    <span className="hidden sm:inline">Manage</span>
+                    <span className="sm:hidden">Setup</span>
                   </TabsTrigger>
                 </TabsList>
                 
@@ -200,7 +203,7 @@ const Editor = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-3xl">
+                    <div className="space-y-3xl max-w-4xl mx-auto">
                       {editorMode === 'selector' && (
                         <EditorModeSelector
                           onSelectCreateNew={handleCreateNewMode}
@@ -235,11 +238,15 @@ const Editor = () => {
                 </TabsContent>
                 
                 <TabsContent value="edit-items" className="mt-6">
-                  <ItemManagement />
+                  <div className="max-w-4xl mx-auto">
+                    <ItemManagement />
+                  </div>
                 </TabsContent>
                 
                 <TabsContent value="manage" className="mt-6">
-                  <LocationsCategories />
+                  <div className="max-w-4xl mx-auto">
+                    <LocationsCategories />
+                  </div>
                 </TabsContent>
               </Tabs>
             </ErrorBoundary>
