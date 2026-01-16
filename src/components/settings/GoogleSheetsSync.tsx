@@ -147,7 +147,7 @@ export const GoogleSheetsSync = () => {
     if (result.success) {
       toast({
         title: "Sync Complete",
-        description: `Synced ${result.itemCount} items to Google Sheets.`,
+        description: result.summary ? `Synced: ${result.summary}` : "All data synced to Google Sheets.",
       });
     } else {
       toast({
