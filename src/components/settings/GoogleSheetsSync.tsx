@@ -6,16 +6,16 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { 
-  FileSpreadsheet, RefreshCw, CheckCircle2, AlertCircle, 
-  Key, LogOut, ExternalLink, Upload, Download, Link2, Plus
+  FileSpreadsheet, RefreshCw, CheckCircle2, 
+  LogOut, ExternalLink, Upload, Download, Link2, Plus
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { googleSheetsService } from "@/services/googleSheetsService";
+import { GoogleOAuthButton } from "./GoogleOAuthButton";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -30,45 +30,24 @@ export const GoogleSheetsSync = () => {
   const { toast } = useToast();
   const [settings, setSettings] = useState(googleSheetsService.getSettings());
   const [isSyncing, setIsSyncing] = useState(false);
-  const [showTokenDialog, setShowTokenDialog] = useState(false);
   const [showLinkDialog, setShowLinkDialog] = useState(false);
-  const [accessToken, setAccessToken] = useState("");
   const [spreadsheetId, setSpreadsheetId] = useState("");
   const [newSheetName, setNewSheetName] = useState("Inventory Tracker");
+  const [isAuthenticated, setIsAuthenticated] = useState(googleSheetsService.isAuthenticated());
 
   useEffect(() => {
     const unsubscribe = googleSheetsService.subscribe(setSettings);
     return () => unsubscribe();
   }, []);
 
-  const isAuthenticated = googleSheetsService.isAuthenticated();
   const isLinked = googleSheetsService.isLinked();
 
-  const handleConnectGoogle = () => {
-    setShowTokenDialog(true);
-  };
-
-  const handleSaveToken = () => {
-    if (!accessToken.trim()) {
-      toast({
-        title: "Token Required",
-        description: "Please enter your Google Sheets access token.",
-        variant: "destructive"
-      });
-      return;
+  const handleAuthChange = (authenticated: boolean) => {
+    setIsAuthenticated(authenticated);
+    if (authenticated && !isLinked) {
+      // Auto-open link dialog when authenticated
+      setShowLinkDialog(true);
     }
-
-    googleSheetsService.setAccessToken(accessToken.trim());
-    setAccessToken("");
-    setShowTokenDialog(false);
-    
-    toast({
-      title: "Connected",
-      description: "Successfully authenticated. Now link or create a spreadsheet.",
-    });
-    
-    // Open link dialog
-    setShowLinkDialog(true);
   };
 
   const handleDisconnect = async () => {
@@ -237,27 +216,10 @@ export const GoogleSheetsSync = () => {
                       Sync your inventory data with a Google Spreadsheet
                     </p>
                   </div>
-                  <Button onClick={handleConnectGoogle} className="w-full">
-                    <Key className="h-4 w-4 mr-2" />
-                    Connect with Access Token
-                  </Button>
                 </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                <div className="flex gap-2">
-                  <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                  <div className="text-xs text-amber-700">
-                    <p className="font-medium">How to get an access token:</p>
-                    <ol className="list-decimal list-inside mt-1 space-y-1 text-amber-600">
-                      <li>Go to Google OAuth 2.0 Playground</li>
-                      <li>Select "Google Sheets API v4" scope</li>
-                      <li>Authorize and exchange for tokens</li>
-                      <li>Copy the access token here</li>
-                    </ol>
-                  </div>
-                </div>
-              </div>
+              <GoogleOAuthButton onAuthChange={handleAuthChange} />
             </div>
           ) : !isLinked ? (
             // Authenticated but not linked
@@ -372,42 +334,6 @@ export const GoogleSheetsSync = () => {
           )}
         </CardContent>
       </Card>
-
-      {/* Token Input Dialog */}
-      <Dialog open={showTokenDialog} onOpenChange={setShowTokenDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Connect Google Sheets</DialogTitle>
-            <DialogDescription>
-              Enter your Google Sheets API access token to enable syncing.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="sheets-token">Access Token</Label>
-              <Input
-                id="sheets-token"
-                type="password"
-                placeholder="Paste your access token here"
-                value={accessToken}
-                onChange={(e) => setAccessToken(e.target.value)}
-              />
-            </div>
-            <div className="p-3 rounded-lg bg-muted text-xs text-muted-foreground">
-              <p className="font-medium mb-1">Get your token:</p>
-              <p>Visit <a href="https://developers.google.com/oauthplayground/" target="_blank" rel="noopener noreferrer" className="text-primary underline">OAuth 2.0 Playground</a>, select "Google Sheets API v4" → ".../auth/spreadsheets", authorize, and copy the access token.</p>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowTokenDialog(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSaveToken}>
-              Connect
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* Link Spreadsheet Dialog */}
       <Dialog open={showLinkDialog} onOpenChange={setShowLinkDialog}>

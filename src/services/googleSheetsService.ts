@@ -2,10 +2,10 @@ import { inventoryDataService, type InventoryItem } from "@/services/inventoryDa
 import { inventoryLogService, type InventoryLogEntry } from "@/services/inventoryLogService";
 import { categoryPrefixService } from "@/services/categoryPrefixService";
 import { localChecklistService } from "@/services/localStorage/localChecklistService";
+import { googleOAuthService } from "@/services/googleOAuthService";
 
 interface GoogleSheetsSettings {
   enabled: boolean;
-  accessToken: string | null;
   spreadsheetId: string | null;
   spreadsheetName: string | null;
   autoSync: boolean;
@@ -18,13 +18,12 @@ interface SheetConfig {
   getData: () => Promise<any[][]>;
 }
 
-const STORAGE_KEY = 'google_sheets_settings';
+const STORAGE_KEY = 'google_sheets_settings_v2';
 const SHEETS_API_BASE = 'https://sheets.googleapis.com/v4/spreadsheets';
 
 class GoogleSheetsService {
   private settings: GoogleSheetsSettings = {
     enabled: false,
-    accessToken: null,
     spreadsheetId: null,
     spreadsheetName: null,
     autoSync: false,
@@ -185,23 +184,20 @@ class GoogleSheetsService {
   }
 
   isAuthenticated(): boolean {
-    return !!this.settings.accessToken && this.settings.enabled;
+    return googleOAuthService.isAuthenticated();
+  }
+
+  private getAccessToken(): string | null {
+    return googleOAuthService.getAccessToken();
   }
 
   isLinked(): boolean {
     return !!this.settings.spreadsheetId;
   }
 
-  setAccessToken(token: string): void {
-    this.settings.accessToken = token;
-    this.settings.enabled = true;
-    this.saveSettings();
-  }
-
   async disconnect(): Promise<void> {
     this.settings = {
       enabled: false,
-      accessToken: null,
       spreadsheetId: null,
       spreadsheetName: null,
       autoSync: false,
@@ -241,8 +237,9 @@ class GoogleSheetsService {
   }
 
   async createNewSpreadsheet(name: string): Promise<{ success: boolean; error?: string }> {
-    if (!this.settings.accessToken) {
-      return { success: false, error: 'Not authenticated' };
+    const accessToken = this.getAccessToken();
+    if (!accessToken) {
+      return { success: false, error: 'Not authenticated. Please sign in with Google first.' };
     }
 
     try {
@@ -258,7 +255,7 @@ class GoogleSheetsService {
       const response = await fetch(SHEETS_API_BASE, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.settings.accessToken}`,
+          'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -288,13 +285,14 @@ class GoogleSheetsService {
   }
 
   async linkExistingSpreadsheet(spreadsheetId: string): Promise<{ success: boolean; error?: string; name?: string }> {
-    if (!this.settings.accessToken) {
-      return { success: false, error: 'Not authenticated' };
+    const accessToken = this.getAccessToken();
+    if (!accessToken) {
+      return { success: false, error: 'Not authenticated. Please sign in with Google first.' };
     }
 
     try {
       const response = await fetch(`${SHEETS_API_BASE}/${spreadsheetId}?fields=properties.title,sheets.properties`, {
-        headers: { 'Authorization': `Bearer ${this.settings.accessToken}` },
+        headers: { 'Authorization': `Bearer ${accessToken}` },
       });
 
       if (!response.ok) {
@@ -323,13 +321,14 @@ class GoogleSheetsService {
   }
 
   private async createSheet(sheetName: string): Promise<void> {
-    if (!this.settings.accessToken || !this.settings.spreadsheetId) return;
+    const accessToken = this.getAccessToken();
+    if (!accessToken || !this.settings.spreadsheetId) return;
 
     try {
       await fetch(`${SHEETS_API_BASE}/${this.settings.spreadsheetId}:batchUpdate`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.settings.accessToken}`,
+          'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -362,7 +361,8 @@ class GoogleSheetsService {
   }
 
   private async formatAllHeaders(): Promise<void> {
-    if (!this.settings.accessToken || !this.settings.spreadsheetId) return;
+    const accessToken = this.getAccessToken();
+    if (!accessToken || !this.settings.spreadsheetId) return;
 
     try {
       const requests = this.sheetConfigs.map((_, index) => ({
@@ -381,7 +381,7 @@ class GoogleSheetsService {
       await fetch(`${SHEETS_API_BASE}/${this.settings.spreadsheetId}:batchUpdate`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${this.settings.accessToken}`,
+          'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ requests }),
@@ -392,7 +392,8 @@ class GoogleSheetsService {
   }
 
   private async updateRange(range: string, values: any[][]): Promise<boolean> {
-    if (!this.settings.accessToken || !this.settings.spreadsheetId) return false;
+    const accessToken = this.getAccessToken();
+    if (!accessToken || !this.settings.spreadsheetId) return false;
 
     try {
       const response = await fetch(
@@ -400,7 +401,7 @@ class GoogleSheetsService {
         {
           method: 'PUT',
           headers: {
-            'Authorization': `Bearer ${this.settings.accessToken}`,
+            'Authorization': `Bearer ${accessToken}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ values }),
@@ -414,12 +415,13 @@ class GoogleSheetsService {
   }
 
   private async clearSheet(sheetName: string): Promise<void> {
-    if (!this.settings.accessToken || !this.settings.spreadsheetId) return;
+    const accessToken = this.getAccessToken();
+    if (!accessToken || !this.settings.spreadsheetId) return;
 
     try {
       const response = await fetch(
         `${SHEETS_API_BASE}/${this.settings.spreadsheetId}/values/'${sheetName}'!A:Z`,
-        { headers: { 'Authorization': `Bearer ${this.settings.accessToken}` } }
+        { headers: { 'Authorization': `Bearer ${accessToken}` } }
       );
 
       if (response.ok) {
@@ -431,7 +433,7 @@ class GoogleSheetsService {
             `${SHEETS_API_BASE}/${this.settings.spreadsheetId}/values/'${sheetName}'!A2:Z${rowCount}:clear`,
             {
               method: 'POST',
-              headers: { 'Authorization': `Bearer ${this.settings.accessToken}` },
+              headers: { 'Authorization': `Bearer ${accessToken}` },
             }
           );
         }
@@ -442,8 +444,9 @@ class GoogleSheetsService {
   }
 
   async syncToSheet(): Promise<{ success: boolean; error?: string; summary?: string }> {
-    if (!this.settings.accessToken || !this.settings.spreadsheetId) {
-      return { success: false, error: 'Not connected to Google Sheets' };
+    const accessToken = this.getAccessToken();
+    if (!accessToken || !this.settings.spreadsheetId) {
+      return { success: false, error: 'Not connected to Google Sheets. Please sign in and link a spreadsheet.' };
     }
 
     if (this.syncInProgress) {
@@ -491,15 +494,16 @@ class GoogleSheetsService {
   }
 
   async syncFromSheet(): Promise<{ success: boolean; error?: string; itemCount?: number }> {
-    if (!this.settings.accessToken || !this.settings.spreadsheetId) {
-      return { success: false, error: 'Not connected to Google Sheets' };
+    const accessToken = this.getAccessToken();
+    if (!accessToken || !this.settings.spreadsheetId) {
+      return { success: false, error: 'Not connected to Google Sheets. Please sign in and link a spreadsheet.' };
     }
 
     try {
       // Only sync inventory items from sheet (other data is read-only)
       const response = await fetch(
         `${SHEETS_API_BASE}/${this.settings.spreadsheetId}/values/'Inventory'!A2:N`,
-        { headers: { 'Authorization': `Bearer ${this.settings.accessToken}` } }
+        { headers: { 'Authorization': `Bearer ${accessToken}` } }
       );
 
       if (!response.ok) {
