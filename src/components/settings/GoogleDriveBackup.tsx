@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { 
   Cloud, Upload, Download, Clock, CheckCircle2, 
-  AlertCircle, RefreshCw, LogOut, Key, FolderSync
+  AlertCircle, RefreshCw, LogOut, FolderSync
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { googleDriveService } from "@/services/googleDriveService";
+import { GoogleOAuthButton } from "./GoogleOAuthButton";
 import {
   Dialog,
   DialogContent,
@@ -32,11 +33,10 @@ export const GoogleDriveBackup = () => {
   const [settings, setSettings] = useState(googleDriveService.getSettings());
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
-  const [showTokenDialog, setShowTokenDialog] = useState(false);
   const [showRestoreDialog, setShowRestoreDialog] = useState(false);
-  const [accessToken, setAccessToken] = useState("");
   const [backups, setBackups] = useState<Array<{ id: string; name: string; createdTime: string }>>([]);
   const [selectedBackup, setSelectedBackup] = useState<string>("");
+  const [isAuthenticated, setIsAuthenticated] = useState(googleDriveService.isAuthenticated());
 
   useEffect(() => {
     const unsubscribe = googleDriveService.subscribe(setSettings);
@@ -44,38 +44,18 @@ export const GoogleDriveBackup = () => {
     return () => unsubscribe();
   }, []);
 
-  const isAuthenticated = googleDriveService.isAuthenticated();
-
-  const handleConnectGoogle = () => {
-    setShowTokenDialog(true);
-  };
-
-  const handleSaveToken = () => {
-    if (!accessToken.trim()) {
-      toast({
-        title: "Token Required",
-        description: "Please enter your Google Drive access token.",
-        variant: "destructive"
-      });
-      return;
+  const handleAuthChange = (authenticated: boolean) => {
+    setIsAuthenticated(authenticated);
+    if (authenticated) {
+      googleDriveService.setEnabled(true);
     }
-
-    googleDriveService.setAccessToken(accessToken.trim());
-    googleDriveService.setEnabled(true);
-    setAccessToken("");
-    setShowTokenDialog(false);
-    
-    toast({
-      title: "Connected",
-      description: "Successfully connected to Google Drive.",
-    });
   };
 
   const handleDisconnect = async () => {
-    await googleDriveService.logout();
+    await googleDriveService.disconnect();
     toast({
       title: "Disconnected",
-      description: "Google Drive connection removed.",
+      description: "Google Drive backup disabled.",
     });
   };
 
@@ -210,27 +190,10 @@ export const GoogleDriveBackup = () => {
                       Backup your inventory data to Google Drive for safe keeping
                     </p>
                   </div>
-                  <Button onClick={handleConnectGoogle} className="w-full">
-                    <Key className="h-4 w-4 mr-2" />
-                    Connect with Access Token
-                  </Button>
                 </div>
               </div>
               
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                <div className="flex gap-2">
-                  <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                  <div className="text-xs text-amber-700">
-                    <p className="font-medium">How to get an access token:</p>
-                    <ol className="list-decimal list-inside mt-1 space-y-1 text-amber-600">
-                      <li>Go to Google OAuth 2.0 Playground</li>
-                      <li>Select Drive API v3 scope</li>
-                      <li>Authorize and exchange for tokens</li>
-                      <li>Copy the access token here</li>
-                    </ol>
-                  </div>
-                </div>
-              </div>
+              <GoogleOAuthButton onAuthChange={handleAuthChange} />
             </div>
           ) : (
             // Connected state
@@ -329,42 +292,6 @@ export const GoogleDriveBackup = () => {
           )}
         </CardContent>
       </Card>
-
-      {/* Token Input Dialog */}
-      <Dialog open={showTokenDialog} onOpenChange={setShowTokenDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Connect Google Drive</DialogTitle>
-            <DialogDescription>
-              Enter your Google Drive access token to enable cloud backup.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="access-token">Access Token</Label>
-              <Input
-                id="access-token"
-                type="password"
-                placeholder="Paste your access token here"
-                value={accessToken}
-                onChange={(e) => setAccessToken(e.target.value)}
-              />
-            </div>
-            <div className="p-3 rounded-lg bg-muted text-xs text-muted-foreground">
-              <p className="font-medium mb-1">Get your token:</p>
-              <p>Visit <a href="https://developers.google.com/oauthplayground/" target="_blank" rel="noopener noreferrer" className="text-primary underline">OAuth 2.0 Playground</a>, select "Drive API v3" → ".../auth/drive.file", authorize, and copy the access token.</p>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowTokenDialog(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleSaveToken}>
-              Connect
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* Restore Dialog */}
       <Dialog open={showRestoreDialog} onOpenChange={setShowRestoreDialog}>

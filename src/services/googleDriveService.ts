@@ -3,15 +3,13 @@ import { localBrandService } from './localStorage/localBrandService';
 import { localCategoryService } from './localStorage/localCategoryService';
 import { localLogService } from './localStorage/localLogService';
 import { locationService } from './cache/locationService';
+import { googleOAuthService } from './googleOAuthService';
 
 interface GoogleDriveSettings {
   enabled: boolean;
   autoBackup: boolean;
   intervalMinutes: number;
   lastBackupTime: string | null;
-  accessToken: string | null;
-  refreshToken: string | null;
-  tokenExpiry: string | null;
   folderId: string | null;
   folderName: string | null;
 }
@@ -23,9 +21,7 @@ interface BackupResult {
   error?: string;
 }
 
-const SETTINGS_KEY = 'google_drive_backup_settings';
-const GOOGLE_CLIENT_ID = ''; // User will need to set this up
-const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/drive.file';
+const SETTINGS_KEY = 'google_drive_backup_settings_v2';
 
 class GoogleDriveService {
   private settings: GoogleDriveSettings;
@@ -50,9 +46,6 @@ class GoogleDriveService {
       autoBackup: false,
       intervalMinutes: 60,
       lastBackupTime: null,
-      accessToken: null,
-      refreshToken: null,
-      tokenExpiry: null,
       folderId: null,
       folderName: null,
     };
@@ -68,39 +61,14 @@ class GoogleDriveService {
   }
 
   isAuthenticated(): boolean {
-    if (!this.settings.accessToken) return false;
-    if (!this.settings.tokenExpiry) return false;
-    return new Date(this.settings.tokenExpiry) > new Date();
+    return googleOAuthService.isAuthenticated();
   }
 
-  // OAuth flow - opens popup for Google sign-in
-  async authenticate(): Promise<boolean> {
-    try {
-      // Check if we have stored tokens
-      if (this.isAuthenticated()) {
-        return true;
-      }
-
-      // For web-based auth, we'll use a simplified approach
-      // The user will need to paste their OAuth token
-      return false;
-    } catch (error) {
-      console.error('Google Drive authentication error:', error);
-      return false;
-    }
+  private getAccessToken(): string | null {
+    return googleOAuthService.getAccessToken();
   }
 
-  // Set access token manually (for user input)
-  setAccessToken(token: string, expiresIn: number = 3600): void {
-    this.settings.accessToken = token;
-    this.settings.tokenExpiry = new Date(Date.now() + expiresIn * 1000).toISOString();
-    this.saveSettings();
-  }
-
-  async logout(): Promise<void> {
-    this.settings.accessToken = null;
-    this.settings.refreshToken = null;
-    this.settings.tokenExpiry = null;
+  async disconnect(): Promise<void> {
     this.settings.folderId = null;
     this.settings.folderName = null;
     this.settings.enabled = false;
@@ -167,7 +135,8 @@ class GoogleDriveService {
       return this.settings.folderId;
     }
 
-    if (!this.settings.accessToken) {
+    const accessToken = this.getAccessToken();
+    if (!accessToken) {
       return null;
     }
 
@@ -177,7 +146,7 @@ class GoogleDriveService {
         `https://www.googleapis.com/drive/v3/files?q=name='InventoryManagerBackups' and mimeType='application/vnd.google-apps.folder' and trashed=false`,
         {
           headers: {
-            'Authorization': `Bearer ${this.settings.accessToken}`,
+            'Authorization': `Bearer ${accessToken}`,
           },
         }
       );
@@ -201,7 +170,7 @@ class GoogleDriveService {
         {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${this.settings.accessToken}`,
+            'Authorization': `Bearer ${accessToken}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
@@ -227,12 +196,9 @@ class GoogleDriveService {
   }
 
   async performBackup(): Promise<BackupResult> {
-    if (!this.settings.accessToken) {
-      return { success: false, error: 'Not authenticated with Google Drive' };
-    }
-
-    if (!this.isAuthenticated()) {
-      return { success: false, error: 'Access token expired. Please re-authenticate.' };
+    const accessToken = this.getAccessToken();
+    if (!accessToken) {
+      return { success: false, error: 'Not authenticated with Google. Please sign in first.' };
     }
 
     try {
@@ -277,7 +243,7 @@ class GoogleDriveService {
         {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${this.settings.accessToken}`,
+            'Authorization': `Bearer ${accessToken}`,
           },
           body: form,
         }
@@ -308,7 +274,8 @@ class GoogleDriveService {
   }
 
   async listBackups(): Promise<Array<{ id: string; name: string; createdTime: string }>> {
-    if (!this.settings.accessToken || !this.settings.folderId) {
+    const accessToken = this.getAccessToken();
+    if (!accessToken || !this.settings.folderId) {
       return [];
     }
 
@@ -317,7 +284,7 @@ class GoogleDriveService {
         `https://www.googleapis.com/drive/v3/files?q='${this.settings.folderId}' in parents and trashed=false&orderBy=createdTime desc&fields=files(id,name,createdTime)`,
         {
           headers: {
-            'Authorization': `Bearer ${this.settings.accessToken}`,
+            'Authorization': `Bearer ${accessToken}`,
           },
         }
       );
@@ -335,7 +302,8 @@ class GoogleDriveService {
   }
 
   async restoreFromBackup(fileId: string): Promise<{ success: boolean; error?: string }> {
-    if (!this.settings.accessToken) {
+    const accessToken = this.getAccessToken();
+    if (!accessToken) {
       return { success: false, error: 'Not authenticated' };
     }
 
@@ -344,7 +312,7 @@ class GoogleDriveService {
         `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
         {
           headers: {
-            'Authorization': `Bearer ${this.settings.accessToken}`,
+            'Authorization': `Bearer ${accessToken}`,
           },
         }
       );
