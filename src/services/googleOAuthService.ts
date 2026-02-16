@@ -1,5 +1,5 @@
-// Google OAuth Service using Google Identity Services
-// This provides one-click authentication for Google Drive and Sheets
+// Google OAuth Service using manual popup flow
+// Works in iframe/preview environments where GIS fails
 
 interface GoogleOAuthSettings {
   accessToken: string | null;
@@ -15,41 +15,34 @@ interface OAuthResult {
 }
 
 const SETTINGS_KEY = 'google_oauth_settings';
-const GOOGLE_CLIENT_ID = ''; // Will be set by user or from env
 
-// Scopes needed for both Drive and Sheets
 const SCOPES = [
   'https://www.googleapis.com/auth/drive.file',
-  'https://www.googleapis.com/auth/spreadsheets'
+  'https://www.googleapis.com/auth/spreadsheets',
+  'https://www.googleapis.com/auth/userinfo.email',
+  'https://www.googleapis.com/auth/userinfo.profile',
 ].join(' ');
 
 class GoogleOAuthService {
   private settings: GoogleOAuthSettings;
   private subscribers: Array<(settings: GoogleOAuthSettings) => void> = [];
   private clientId: string = '';
-  private tokenClient: google.accounts.oauth2.TokenClient | null = null;
-  private isGsiLoaded: boolean = false;
 
   constructor() {
     this.settings = this.loadSettings();
     this.loadClientId();
+    // Listen for OAuth callback messages from popup
+    window.addEventListener('message', this.handleOAuthMessage.bind(this));
   }
 
   private loadSettings(): GoogleOAuthSettings {
     try {
       const stored = localStorage.getItem(SETTINGS_KEY);
-      if (stored) {
-        return JSON.parse(stored);
-      }
+      if (stored) return JSON.parse(stored);
     } catch (error) {
       console.error('Error loading OAuth settings:', error);
     }
-    return {
-      accessToken: null,
-      tokenExpiry: null,
-      userEmail: null,
-      userName: null,
-    };
+    return { accessToken: null, tokenExpiry: null, userEmail: null, userName: null };
   }
 
   private saveSettings(): void {
@@ -58,158 +51,120 @@ class GoogleOAuthService {
   }
 
   private loadClientId(): void {
-    // Try to load from localStorage first (user-configured)
     const storedClientId = localStorage.getItem('google_oauth_client_id');
-    if (storedClientId) {
-      this.clientId = storedClientId;
-    }
+    if (storedClientId) this.clientId = storedClientId;
   }
 
-  getSettings(): GoogleOAuthSettings {
-    return { ...this.settings };
-  }
-
-  getClientId(): string {
-    return this.clientId;
-  }
+  getSettings(): GoogleOAuthSettings { return { ...this.settings }; }
+  getClientId(): string { return this.clientId; }
 
   setClientId(clientId: string): void {
     this.clientId = clientId;
     localStorage.setItem('google_oauth_client_id', clientId);
-    this.tokenClient = null; // Reset token client to reinitialize with new ID
   }
 
-  hasClientId(): boolean {
-    return !!this.clientId;
-  }
+  hasClientId(): boolean { return !!this.clientId; }
 
   isAuthenticated(): boolean {
-    if (!this.settings.accessToken) return false;
-    if (!this.settings.tokenExpiry) return false;
+    if (!this.settings.accessToken || !this.settings.tokenExpiry) return false;
     return new Date(this.settings.tokenExpiry) > new Date();
   }
 
   getAccessToken(): string | null {
-    if (!this.isAuthenticated()) return null;
-    return this.settings.accessToken;
+    return this.isAuthenticated() ? this.settings.accessToken : null;
   }
 
   getUserInfo(): { email: string | null; name: string | null } {
-    return {
-      email: this.settings.userEmail,
-      name: this.settings.userName,
-    };
+    return { email: this.settings.userEmail, name: this.settings.userName };
   }
 
-  // Load Google Identity Services script
-  async loadGsiScript(): Promise<boolean> {
-    if (this.isGsiLoaded) return true;
-    
-    return new Promise((resolve) => {
-      // Check if already loaded
-      if (typeof google !== 'undefined' && google.accounts) {
-        this.isGsiLoaded = true;
-        resolve(true);
-        return;
-      }
+  // OAuth via popup window - works in iframes
+  private pendingResolve: ((result: OAuthResult) => void) | null = null;
 
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      script.onload = () => {
-        this.isGsiLoaded = true;
-        resolve(true);
-      };
-      script.onerror = () => {
-        console.error('Failed to load Google Identity Services');
-        resolve(false);
-      };
-      document.head.appendChild(script);
-    });
-  }
-
-  // Initialize token client
-  private initTokenClient(): google.accounts.oauth2.TokenClient | null {
-    if (!this.clientId) {
-      console.error('No Google Client ID configured');
-      return null;
-    }
-
-    if (typeof google === 'undefined' || !google.accounts) {
-      console.error('Google Identity Services not loaded');
-      return null;
-    }
-
-    return google.accounts.oauth2.initTokenClient({
-      client_id: this.clientId,
-      scope: SCOPES,
-      callback: () => {}, // Will be overridden in requestAccessToken
-    });
-  }
-
-  // Request access token via popup
   async requestAccessToken(): Promise<OAuthResult> {
-    // Load GSI script if needed
-    const loaded = await this.loadGsiScript();
-    if (!loaded) {
-      return { success: false, error: 'Failed to load Google authentication' };
-    }
-
     if (!this.clientId) {
       return { success: false, error: 'Please configure your Google Client ID first' };
     }
 
+    // Generate a random state for CSRF protection
+    const state = Math.random().toString(36).substring(2);
+    sessionStorage.setItem('oauth_state', state);
+
+    // Build the OAuth URL manually
+    const redirectUri = window.location.origin + '/oauth-callback.html';
+    const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    authUrl.searchParams.set('client_id', this.clientId);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('response_type', 'token');
+    authUrl.searchParams.set('scope', SCOPES);
+    authUrl.searchParams.set('state', state);
+    authUrl.searchParams.set('prompt', 'consent');
+
+    // Open popup
+    const popup = window.open(
+      authUrl.toString(),
+      'google-oauth',
+      'width=500,height=600,menubar=no,toolbar=no,location=no'
+    );
+
+    if (!popup) {
+      return { success: false, error: 'Popup blocked. Please allow popups for this site.' };
+    }
+
     return new Promise((resolve) => {
-      try {
-        const tokenClient = google.accounts.oauth2.initTokenClient({
-          client_id: this.clientId,
-          scope: SCOPES,
-          callback: (response) => {
-            if (response.error) {
-              resolve({ success: false, error: response.error_description || response.error });
-              return;
-            }
+      this.pendingResolve = resolve;
 
-            // Save the token
-            this.settings.accessToken = response.access_token;
-            // Token expires in expires_in seconds
-            const expiresIn = response.expires_in || 3600;
-            this.settings.tokenExpiry = new Date(Date.now() + expiresIn * 1000).toISOString();
-            this.saveSettings();
+      // Timeout after 2 minutes
+      const timeout = setTimeout(() => {
+        this.pendingResolve = null;
+        resolve({ success: false, error: 'Sign-in timed out. Please try again.' });
+      }, 120000);
 
-            // Fetch user info
-            this.fetchUserInfo();
-
-            resolve({ success: true, accessToken: response.access_token });
-          },
-          error_callback: (error) => {
-            resolve({ success: false, error: error.message || 'Authentication cancelled' });
-          },
-        });
-
-        // Trigger the popup
-        tokenClient.requestAccessToken({ prompt: 'consent' });
-      } catch (error) {
-        resolve({ 
-          success: false, 
-          error: error instanceof Error ? error.message : 'Authentication failed' 
-        });
-      }
+      // Store timeout to clear it on success
+      (this as any)._authTimeout = timeout;
     });
   }
 
-  // Fetch user info after authentication
+  private handleOAuthMessage(event: MessageEvent): void {
+    if (event.data?.type !== 'google-oauth-callback') return;
+
+    const { accessToken, expiresIn, error, state } = event.data;
+
+    // Verify state
+    const expectedState = sessionStorage.getItem('oauth_state');
+    if (state && expectedState && state !== expectedState) {
+      this.pendingResolve?.({ success: false, error: 'State mismatch - possible CSRF attack' });
+      this.pendingResolve = null;
+      return;
+    }
+    sessionStorage.removeItem('oauth_state');
+
+    if ((this as any)._authTimeout) {
+      clearTimeout((this as any)._authTimeout);
+    }
+
+    if (error) {
+      this.pendingResolve?.({ success: false, error });
+      this.pendingResolve = null;
+      return;
+    }
+
+    if (accessToken) {
+      this.settings.accessToken = accessToken;
+      this.settings.tokenExpiry = new Date(Date.now() + (expiresIn || 3600) * 1000).toISOString();
+      this.saveSettings();
+      this.fetchUserInfo();
+      this.pendingResolve?.({ success: true, accessToken });
+      this.pendingResolve = null;
+    }
+  }
+
   private async fetchUserInfo(): Promise<void> {
     if (!this.settings.accessToken) return;
-
     try {
       const response = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-        headers: {
-          'Authorization': `Bearer ${this.settings.accessToken}`,
-        },
+        headers: { 'Authorization': `Bearer ${this.settings.accessToken}` },
       });
-
       if (response.ok) {
         const data = await response.json();
         this.settings.userEmail = data.email || null;
@@ -221,7 +176,6 @@ class GoogleOAuthService {
     }
   }
 
-  // Set token manually (for backward compatibility)
   setAccessToken(token: string, expiresIn: number = 3600): void {
     this.settings.accessToken = token;
     this.settings.tokenExpiry = new Date(Date.now() + expiresIn * 1000).toISOString();
@@ -229,30 +183,20 @@ class GoogleOAuthService {
     this.fetchUserInfo();
   }
 
-  // Logout / disconnect
   async logout(): Promise<void> {
-    // Revoke the token if possible
-    if (this.settings.accessToken && typeof google !== 'undefined' && google.accounts) {
-      google.accounts.oauth2.revoke(this.settings.accessToken, () => {
-        console.log('Token revoked');
-      });
+    if (this.settings.accessToken) {
+      try {
+        await fetch(`https://accounts.google.com/o/oauth2/revoke?token=${this.settings.accessToken}`);
+      } catch { /* ignore */ }
     }
-
-    this.settings = {
-      accessToken: null,
-      tokenExpiry: null,
-      userEmail: null,
-      userName: null,
-    };
+    this.settings = { accessToken: null, tokenExpiry: null, userEmail: null, userName: null };
     this.saveSettings();
   }
 
   subscribe(callback: (settings: GoogleOAuthSettings) => void): () => void {
     this.subscribers.push(callback);
     callback(this.settings);
-    return () => {
-      this.subscribers = this.subscribers.filter(sub => sub !== callback);
-    };
+    return () => { this.subscribers = this.subscribers.filter(sub => sub !== callback); };
   }
 
   private notifySubscribers(): void {
@@ -261,33 +205,3 @@ class GoogleOAuthService {
 }
 
 export const googleOAuthService = new GoogleOAuthService();
-
-// TypeScript declarations for Google Identity Services
-declare global {
-  interface Window {
-    google?: typeof google;
-  }
-  
-  namespace google.accounts.oauth2 {
-    interface TokenClient {
-      requestAccessToken(options?: { prompt?: string }): void;
-    }
-    
-    interface TokenResponse {
-      access_token: string;
-      expires_in?: number;
-      error?: string;
-      error_description?: string;
-    }
-    
-    interface TokenClientConfig {
-      client_id: string;
-      scope: string;
-      callback: (response: TokenResponse) => void;
-      error_callback?: (error: { message?: string }) => void;
-    }
-    
-    function initTokenClient(config: TokenClientConfig): TokenClient;
-    function revoke(token: string, callback: () => void): void;
-  }
-}
