@@ -4,8 +4,7 @@ import { UnifiedImportExport } from "@/components/settings/UnifiedImportExport";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { UserProfileCard } from "@/components/UserProfileCard";
 import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
-import { GoogleDriveBackup } from "@/components/settings/GoogleDriveBackup";
-import { GoogleSheetsSync } from "@/components/settings/GoogleSheetsSync";
+import { CloudSyncSection } from "@/components/settings/CloudSyncSection";
 import { useState } from "react";
 import {
   Accordion,
@@ -48,10 +47,7 @@ const Settings = () => {
               </div>
             </AccordionTrigger>
             <AccordionContent className="pb-4">
-              <div className="grid gap-4 md:grid-cols-2">
-                <GoogleDriveBackup />
-                <GoogleSheetsSync />
-              </div>
+              <CloudSyncSection />
             </AccordionContent>
           </AccordionItem>
 
