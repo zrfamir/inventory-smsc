@@ -31,10 +31,13 @@ const DATA_FOLDERS = {
 } as const;
 
 // Map friendly names to Capacitor Directory enums
+// On Android, Directory.External maps to the app's external files dir (visible in file managers)
+// Directory.Documents and Directory.Cache are app-private and NOT visible to users
 const DIRECTORY_MAP: Record<string, Directory> = {
-  'Documents': Directory.Documents,
-  'Downloads': Directory.Cache, // Fallback since Downloads isn't available
+  'Documents': Directory.External,      // Use External so files are visible on Android
+  'Downloads': Directory.External,      // Use External for visibility
   'ExternalStorage': Directory.External,
+  'Custom': Directory.External,         // Custom paths also use External base
 };
 
 class MobileAutoSaveService {
@@ -80,15 +83,16 @@ class MobileAutoSaveService {
 
     try {
       const directory = this.getCurrentDirectory();
+      const basePath = this.settings.folderPath || DATA_FOLDERS.root;
       const folders = [
-        DATA_FOLDERS.root,
-        `${DATA_FOLDERS.root}/${DATA_FOLDERS.inventory}`,
-        `${DATA_FOLDERS.root}/${DATA_FOLDERS.audit}`,
-        `${DATA_FOLDERS.root}/${DATA_FOLDERS.sop}`,
-        `${DATA_FOLDERS.root}/${DATA_FOLDERS.logs}`,
-        `${DATA_FOLDERS.root}/${DATA_FOLDERS.settings}`,
-        `${DATA_FOLDERS.root}/${DATA_FOLDERS.backups}`,
-        `${DATA_FOLDERS.root}/${DATA_FOLDERS.images}`
+        basePath,
+        `${basePath}/${DATA_FOLDERS.inventory}`,
+        `${basePath}/${DATA_FOLDERS.audit}`,
+        `${basePath}/${DATA_FOLDERS.sop}`,
+        `${basePath}/${DATA_FOLDERS.logs}`,
+        `${basePath}/${DATA_FOLDERS.settings}`,
+        `${basePath}/${DATA_FOLDERS.backups}`,
+        `${basePath}/${DATA_FOLDERS.images}`
       ];
 
       for (const folder of folders) {
@@ -103,8 +107,9 @@ class MobileAutoSaveService {
         }
       }
 
-      this.settings.folderPath = DATA_FOLDERS.root;
-      this.saveSettings();
+      if (!this.settings.folderPath || this.settings.folderPath === DATA_FOLDERS.root) {
+        this.settings.folderPath = DATA_FOLDERS.root;
+      }
       console.log('Mobile folder structure initialized');
     } catch (error) {
       console.error('Error initializing mobile folder structure:', error);
@@ -112,12 +117,21 @@ class MobileAutoSaveService {
     }
   }
 
-  private getCurrentDirectory(): Directory {
-    return DIRECTORY_MAP[this.settings.saveDirectory] || Directory.Documents;
+  private getBasePath(): string {
+    return this.settings.folderPath || DATA_FOLDERS.root;
   }
 
-  async setCustomSaveLocation(directoryName: string): Promise<void> {
+  private getCurrentDirectory(): Directory {
+    return DIRECTORY_MAP[this.settings.saveDirectory] || Directory.External;
+  }
+
+  async setCustomSaveLocation(directoryName: string, customPath?: string): Promise<void> {
     this.settings.saveDirectory = directoryName;
+    if (customPath) {
+      this.settings.folderPath = customPath;
+    } else {
+      this.settings.folderPath = DATA_FOLDERS.root;
+    }
     this.saveSettings();
     await this.initializeFolderStructure();
   }
@@ -206,7 +220,7 @@ class MobileAutoSaveService {
       this.saveSettings();
 
       console.log('Mobile auto-save completed');
-      return { success: true, filePath: `${this.settings.saveDirectory}/${DATA_FOLDERS.root}` };
+      return { success: true, filePath: `${this.settings.saveDirectory}/${this.getBasePath()}` };
     } catch (error) {
       console.error('Mobile auto-save error:', error);
       return { success: false, error: error instanceof Error ? error.message : 'Unknown error' };
@@ -279,7 +293,7 @@ class MobileAutoSaveService {
     const base64 = this.arrayBufferToBase64(buffer);
 
     await Filesystem.writeFile({
-      path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.inventory}/inventory_${dateOnly}.xlsx`,
+      path: `${this.getBasePath()}/${DATA_FOLDERS.inventory}/inventory_${dateOnly}.xlsx`,
       data: base64,
       directory: directory
     });
@@ -317,7 +331,7 @@ class MobileAutoSaveService {
     const base64 = this.arrayBufferToBase64(buffer);
 
     await Filesystem.writeFile({
-      path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.logs}/activity_logs_${dateOnly}.xlsx`,
+      path: `${this.getBasePath()}/${DATA_FOLDERS.logs}/activity_logs_${dateOnly}.xlsx`,
       data: base64,
       directory: directory
     });
@@ -411,7 +425,7 @@ class MobileAutoSaveService {
     const base64 = this.arrayBufferToBase64(buffer);
 
     await Filesystem.writeFile({
-      path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.audit}/audit_data_${dateOnly}.xlsx`,
+      path: `${this.getBasePath()}/${DATA_FOLDERS.audit}/audit_data_${dateOnly}.xlsx`,
       data: base64,
       directory: directory
     });
@@ -452,7 +466,7 @@ class MobileAutoSaveService {
     const base64 = this.arrayBufferToBase64(buffer);
 
     await Filesystem.writeFile({
-      path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.sop}/sop_data_${dateOnly}.xlsx`,
+      path: `${this.getBasePath()}/${DATA_FOLDERS.sop}/sop_data_${dateOnly}.xlsx`,
       data: base64,
       directory: directory
     });
@@ -484,7 +498,7 @@ class MobileAutoSaveService {
     }
 
     await Filesystem.writeFile({
-      path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.settings}/settings_${dateOnly}.json`,
+      path: `${this.getBasePath()}/${DATA_FOLDERS.settings}/settings_${dateOnly}.json`,
       data: JSON.stringify(settingsData, null, 2),
       directory: directory,
       encoding: Encoding.UTF8
@@ -562,7 +576,7 @@ class MobileAutoSaveService {
     const zipContent = await zip.generateAsync({ type: 'base64' });
 
     await Filesystem.writeFile({
-      path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.images}/images_${dateOnly}.zip`,
+      path: `${this.getBasePath()}/${DATA_FOLDERS.images}/images_${dateOnly}.zip`,
       data: zipContent,
       directory: directory
     });
@@ -621,7 +635,7 @@ class MobileAutoSaveService {
     const base64 = this.arrayBufferToBase64(buffer);
 
     await Filesystem.writeFile({
-      path: `${DATA_FOLDERS.root}/${DATA_FOLDERS.backups}/full_backup_${timestamp}.xlsx`,
+      path: `${this.getBasePath()}/${DATA_FOLDERS.backups}/full_backup_${timestamp}.xlsx`,
       data: base64,
       directory: directory
     });
