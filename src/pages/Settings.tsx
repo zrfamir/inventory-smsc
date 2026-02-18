@@ -1,10 +1,11 @@
-import { Settings2, User, Cloud, Database, ChevronRight } from "lucide-react";
+import { Settings2, Database, HardDrive, FileSpreadsheet } from "lucide-react";
 import { PageLayout } from "@/components/ui/page-layout";
 import { UnifiedImportExport } from "@/components/settings/UnifiedImportExport";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { UserProfileCard } from "@/components/UserProfileCard";
 import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
 import { CloudSyncSection } from "@/components/settings/CloudSyncSection";
+import { GoogleSheetsSync } from "@/components/settings/GoogleSheetsSync";
 import { useState } from "react";
 import {
   Accordion,
@@ -24,25 +25,23 @@ const Settings = () => {
   return (
     <PageLayout 
       title="Settings"
-      descriptionTooltip="Manage your profile, data, and cloud sync preferences."
+      descriptionTooltip="Manage your profile, data, and backup preferences."
       titleIcon={<Settings2 className="h-6 w-6 text-muted-foreground" />}
     >
       <div className="max-w-3xl mx-auto space-y-4">
-        {/* Profile Section - Always visible */}
         <UserProfileCard onUserChange={handleUserChange} />
 
-        {/* Collapsible Sections */}
-        <Accordion type="multiple" defaultValue={["cloud"]} className="space-y-3">
-          {/* Cloud & Sync */}
-          <AccordionItem value="cloud" className="border rounded-lg bg-card px-4">
+        <Accordion type="multiple" defaultValue={["backup"]} className="space-y-3">
+          {/* Backup & Restore */}
+          <AccordionItem value="backup" className="border rounded-lg bg-card px-4">
             <AccordionTrigger className="hover:no-underline py-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-primary/10">
-                  <Cloud className="h-4 w-4 text-primary" />
+                  <HardDrive className="h-4 w-4 text-primary" />
                 </div>
                 <div className="text-left">
-                  <p className="font-medium text-sm">Cloud & Sync</p>
-                  <p className="text-xs text-muted-foreground">Google Drive backup & Sheets sync</p>
+                  <p className="font-medium text-sm">Backup & Restore</p>
+                  <p className="text-xs text-muted-foreground">Download backup file or save to Google Drive</p>
                 </div>
               </div>
             </AccordionTrigger>
@@ -79,12 +78,13 @@ const Settings = () => {
                 </div>
                 <div className="text-left">
                   <p className="font-medium text-sm">Advanced</p>
-                  <p className="text-xs text-muted-foreground">ID prefixes & system configuration</p>
+                  <p className="text-xs text-muted-foreground">ID prefixes, Google Sheets sync & system config</p>
                 </div>
               </div>
             </AccordionTrigger>
-            <AccordionContent className="pb-4">
+            <AccordionContent className="pb-4 space-y-4">
               <CategoryPrefixSettings />
+              <GoogleSheetsSync />
             </AccordionContent>
           </AccordionItem>
         </Accordion>
