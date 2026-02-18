@@ -26,6 +26,7 @@ const MOBILE_SAVE_LOCATIONS = [
   { id: 'documents', label: 'Documents', path: 'Documents' },
   { id: 'downloads', label: 'Downloads', path: 'Downloads' },
   { id: 'external', label: 'External Storage', path: 'ExternalStorage' },
+  { id: 'custom', label: 'Custom Folder', path: 'Custom' },
 ] as const;
 
 export const AutoSaveSettings = () => {
@@ -36,6 +37,7 @@ export const AutoSaveSettings = () => {
   const [isSelectingFolder, setIsSelectingFolder] = useState(false);
   const [isInitializingMobile, setIsInitializingMobile] = useState(false);
   const [selectedMobileLocation, setSelectedMobileLocation] = useState<string>('documents');
+  const [customFolderPath, setCustomFolderPath] = useState<string>('InventoryManagerData');
 
   const isDesktop = autoSaveService.isElectron();
   const isMobile = mobileAutoSaveService.isCapacitor();
@@ -53,6 +55,10 @@ export const AutoSaveSettings = () => {
       const savedLocation = localStorage.getItem('mobile_autosave_location');
       if (savedLocation) {
         setSelectedMobileLocation(savedLocation);
+      }
+      const savedCustomPath = localStorage.getItem('mobile_autosave_custom_path');
+      if (savedCustomPath) {
+        setCustomFolderPath(savedCustomPath);
       }
     }
     
@@ -97,6 +103,9 @@ export const AutoSaveSettings = () => {
     setSelectedMobileLocation(locationId);
     localStorage.setItem('mobile_autosave_location', locationId);
     
+    // Don't auto-apply custom — wait for user to set the path
+    if (locationId === 'custom') return;
+
     try {
       setIsInitializingMobile(true);
       const location = MOBILE_SAVE_LOCATIONS.find(l => l.id === locationId);
@@ -111,6 +120,30 @@ export const AutoSaveSettings = () => {
       toast({
         title: "Update Failed",
         description: "Could not update save location. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsInitializingMobile(false);
+    }
+  };
+
+  const handleApplyCustomPath = async () => {
+    if (!customFolderPath.trim()) {
+      toast({ title: "Enter a folder path", variant: "destructive" });
+      return;
+    }
+    try {
+      setIsInitializingMobile(true);
+      localStorage.setItem('mobile_autosave_custom_path', customFolderPath);
+      await mobileAutoSaveService.setCustomSaveLocation('Custom', customFolderPath.trim());
+      toast({
+        title: "Custom Location Set",
+        description: `Saving to: ${customFolderPath.trim()}`,
+      });
+    } catch (error) {
+      toast({
+        title: "Update Failed",
+        description: "Could not set custom location. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -250,7 +283,11 @@ export const AutoSaveSettings = () => {
   const currentEnabled = currentSettings.enabled;
   const currentInterval = currentSettings.intervalMinutes;
   const currentLastSave = currentSettings.lastSaveTime;
-  const currentPath = isMobile ? `${selectedMobileLocation === 'documents' ? 'Documents' : selectedMobileLocation === 'downloads' ? 'Downloads' : 'External'}/${mobileSettings.folderPath}` : settings.folderPath;
+  const currentPath = isMobile 
+    ? selectedMobileLocation === 'custom' 
+      ? customFolderPath 
+      : `${selectedMobileLocation === 'documents' ? 'Documents' : selectedMobileLocation === 'downloads' ? 'Downloads' : 'External Storage'}/${mobileSettings.folderPath || 'InventoryManagerData'}`
+    : settings.folderPath;
 
   return (
     <Card className="overflow-hidden hover-scale">
@@ -307,10 +344,36 @@ export const AutoSaveSettings = () => {
                   ))}
                 </SelectContent>
               </Select>
-              
-              <div className="flex-1 px-3 py-2 rounded-md border bg-muted/50 text-sm truncate">
-                {currentPath}/InventoryManagerData
-              </div>
+
+              {selectedMobileLocation === 'custom' ? (
+                <div className="space-y-2">
+                  <Label className="text-xs text-muted-foreground">
+                    Enter folder path (relative to external storage)
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={customFolderPath}
+                      onChange={(e) => setCustomFolderPath(e.target.value)}
+                      placeholder="e.g. MyApp/Data or Download/InventoryBackup"
+                      className="flex-1 h-9 text-sm"
+                    />
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={handleApplyCustomPath}
+                      disabled={isInitializingMobile}
+                      className="shrink-0"
+                    >
+                      <FolderOpen className="h-4 w-4 mr-1.5" />
+                      {isInitializingMobile ? "Setting..." : "Apply"}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex-1 px-3 py-2 rounded-md border bg-muted/50 text-sm truncate">
+                  {currentPath}
+                </div>
+              )}
               
               {!mobileSettings.folderPath && (
                 <Button
