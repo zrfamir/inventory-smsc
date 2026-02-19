@@ -1,9 +1,10 @@
-import { Settings2, Database } from "lucide-react";
+import { Settings2, Database, HardDrive } from "lucide-react";
 import { PageLayout } from "@/components/ui/page-layout";
 import { UnifiedImportExport } from "@/components/settings/UnifiedImportExport";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { UserProfileCard } from "@/components/UserProfileCard";
 import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
+import { GoogleDriveSection } from "@/components/settings/GoogleDriveSection";
 import { useState } from "react";
 import {
   Accordion,
@@ -29,7 +30,25 @@ const Settings = () => {
       <div className="max-w-3xl mx-auto space-y-4">
         <UserProfileCard onUserChange={handleUserChange} />
 
-        <Accordion type="multiple" defaultValue={["data"]} className="space-y-3">
+        <Accordion type="multiple" defaultValue={["backup", "data"]} className="space-y-3">
+          {/* Backup & Restore */}
+          <AccordionItem value="backup" className="border rounded-lg bg-card px-4">
+            <AccordionTrigger className="hover:no-underline py-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-primary/10">
+                  <HardDrive className="h-4 w-4 text-primary" />
+                </div>
+                <div className="text-left">
+                  <p className="font-medium text-sm">Backup &amp; Restore</p>
+                  <p className="text-xs text-muted-foreground">Save and load data from Google Drive</p>
+                </div>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="pb-4">
+              <GoogleDriveSection />
+            </AccordionContent>
+          </AccordionItem>
+
           {/* Data Management */}
           <AccordionItem value="data" className="border rounded-lg bg-card px-4">
             <AccordionTrigger className="hover:no-underline py-4">
