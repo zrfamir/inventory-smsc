@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import * as gd from "@/services/googleDriveService";
+import * as gd from "@/services/googleDrive";
 
 const LAST_BACKUP_KEY = 'google_drive_last_backup';
 
@@ -20,6 +20,7 @@ const PREVIEW_URL = 'https://id-preview--50d3402b-4760-4631-a827-c30e5436ca45.lo
 
 export function GoogleDriveSection() {
   const { toast } = useToast();
+  const platform = gd.getPlatform();
   const [clientId, setClientIdState] = useState(gd.getClientId());
   const [clientIdInput, setClientIdInput] = useState(gd.getClientId());
   const [signedIn, setSignedIn] = useState(gd.isSignedIn());
@@ -118,8 +119,95 @@ export function GoogleDriveSection() {
 
   const currentUrl = window.location.origin;
 
+  // Platform-specific setup instructions
+  const renderSetupGuide = () => {
+    if (platform === 'electron') {
+      return (
+        <ol className="text-sm text-muted-foreground space-y-2 mt-3 list-none">
+          <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">1.</span><span>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noreferrer" className="text-primary underline">console.cloud.google.com</a></span></li>
+          <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">2.</span><span>Create a project → enable <strong>Google Drive API</strong></span></li>
+          <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">3.</span><span>Go to <strong>APIs &amp; Services → Credentials → Create OAuth 2.0 Client ID</strong> (Desktop application)</span></li>
+          <li className="flex gap-2 flex-col">
+            <div className="flex gap-2">
+              <span className="font-semibold text-foreground shrink-0">4.</span>
+              <span>Add this as an <strong>Authorized Redirect URI</strong>:</span>
+            </div>
+            <div className="ml-5 space-y-1">
+              <div className="flex items-center gap-2 bg-muted rounded px-3 py-1.5 font-mono text-xs text-foreground">
+                <span className="flex-1 truncate">http://localhost</span>
+                <button onClick={() => handleCopyUrl('http://localhost')} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
+                  {copiedUrl ? <CheckCircle className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
+                </button>
+              </div>
+            </div>
+          </li>
+          <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">5.</span><span>Copy the <strong>Client ID</strong> and paste it below</span></li>
+        </ol>
+      );
+    }
+
+    if (platform === 'capacitor') {
+      return (
+        <ol className="text-sm text-muted-foreground space-y-2 mt-3 list-none">
+          <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">1.</span><span>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noreferrer" className="text-primary underline">console.cloud.google.com</a></span></li>
+          <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">2.</span><span>Create a project → enable <strong>Google Drive API</strong></span></li>
+          <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">3.</span><span>Go to <strong>APIs &amp; Services → Credentials → Create OAuth 2.0 Client ID</strong> (Web Application)</span></li>
+          <li className="flex gap-2 flex-col">
+            <div className="flex gap-2">
+              <span className="font-semibold text-foreground shrink-0">4.</span>
+              <span>Add this as an <strong>Authorized Redirect URI</strong>:</span>
+            </div>
+            <div className="ml-5 space-y-1">
+              <div className="flex items-center gap-2 bg-muted rounded px-3 py-1.5 font-mono text-xs text-foreground">
+                <span className="flex-1 truncate">com.inventorysmsc.app://oauth-callback</span>
+                <button onClick={() => handleCopyUrl('com.inventorysmsc.app://oauth-callback')} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
+                  {copiedUrl ? <CheckCircle className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
+                </button>
+              </div>
+            </div>
+          </li>
+          <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">5.</span><span>Copy the <strong>Client ID</strong> and paste it below</span></li>
+        </ol>
+      );
+    }
+
+    // Web (default)
+    return (
+      <ol className="text-sm text-muted-foreground space-y-2 mt-3 list-none">
+        <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">1.</span><span>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noreferrer" className="text-primary underline">console.cloud.google.com</a></span></li>
+        <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">2.</span><span>Create a project → enable <strong>Google Drive API</strong></span></li>
+        <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">3.</span><span>Go to <strong>APIs &amp; Services → Credentials → Create OAuth 2.0 Client ID</strong> (Web Application)</span></li>
+        <li className="flex gap-2 flex-col">
+          <div className="flex gap-2">
+            <span className="font-semibold text-foreground shrink-0">4.</span>
+            <span>Add these as <strong>Authorized JavaScript Origins</strong>:</span>
+          </div>
+          <div className="ml-5 space-y-1">
+            {[PREVIEW_URL, currentUrl !== PREVIEW_URL ? currentUrl : null].filter(Boolean).map((url) => (
+              <div key={url} className="flex items-center gap-2 bg-muted rounded px-3 py-1.5 font-mono text-xs text-foreground">
+                <span className="flex-1 truncate">{url}</span>
+                <button onClick={() => handleCopyUrl(url!)} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
+                  {copiedUrl ? <CheckCircle className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
+                </button>
+              </div>
+            ))}
+          </div>
+        </li>
+        <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">5.</span><span>Copy the <strong>Client ID</strong> and paste it below</span></li>
+      </ol>
+    );
+  };
+
+  const platformLabel = platform === 'electron' ? 'Desktop' : platform === 'capacitor' ? 'Mobile' : 'Web';
+
   return (
     <div className="space-y-4">
+      {/* Platform badge */}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <span className="rounded bg-muted px-2 py-0.5 font-medium">{platformLabel}</span>
+        <span>Google Drive Backup</span>
+      </div>
+
       {/* Setup Guide */}
       <div className="rounded-lg border border-border bg-muted/30 overflow-hidden">
         <button
@@ -135,28 +223,7 @@ export function GoogleDriveSection() {
 
         {guideOpen && (
           <div className="px-4 pb-4 space-y-3 border-t border-border">
-            <ol className="text-sm text-muted-foreground space-y-2 mt-3 list-none">
-              <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">1.</span><span>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noreferrer" className="text-primary underline">console.cloud.google.com</a></span></li>
-              <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">2.</span><span>Create a project → enable <strong>Google Drive API</strong></span></li>
-              <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">3.</span><span>Go to <strong>APIs &amp; Services → Credentials → Create OAuth 2.0 Client ID</strong> (Web Application)</span></li>
-              <li className="flex gap-2 flex-col">
-                <div className="flex gap-2">
-                  <span className="font-semibold text-foreground shrink-0">4.</span>
-                  <span>Add these as <strong>Authorized JavaScript Origins</strong>:</span>
-                </div>
-                <div className="ml-5 space-y-1">
-                  {[PREVIEW_URL, currentUrl !== PREVIEW_URL ? currentUrl : null].filter(Boolean).map((url) => (
-                    <div key={url} className="flex items-center gap-2 bg-muted rounded px-3 py-1.5 font-mono text-xs text-foreground">
-                      <span className="flex-1 truncate">{url}</span>
-                      <button onClick={() => handleCopyUrl(url!)} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
-                        {copiedUrl ? <CheckCircle className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </li>
-              <li className="flex gap-2"><span className="font-semibold text-foreground shrink-0">5.</span><span>Copy the <strong>Client ID</strong> and paste it below</span></li>
-            </ol>
+            {renderSetupGuide()}
           </div>
         )}
       </div>
@@ -199,7 +266,6 @@ export function GoogleDriveSection() {
         </Button>
       ) : (
         <div className="space-y-3">
-          {/* Connected status */}
           <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/40 rounded-lg px-3 py-2">
             <CheckCircle className="h-4 w-4 text-primary shrink-0" />
             <div className="flex-1 min-w-0">
@@ -210,7 +276,6 @@ export function GoogleDriveSection() {
             </div>
           </div>
 
-          {/* Action buttons */}
           <div className="flex gap-2">
             <Button
               onClick={handleSave}
