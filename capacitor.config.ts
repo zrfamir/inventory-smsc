@@ -13,6 +13,10 @@ const config: CapacitorConfig = {
       androidScaleType: 'CENTER_CROP',
       splashFullScreen: true,
       splashImmersive: true
+    },
+    App: {
+      url: 'com.inventorysmsc.app',
+      androidScheme: 'com.inventorysmsc.app'
     }
   }
 };
