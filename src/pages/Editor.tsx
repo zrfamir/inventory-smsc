@@ -174,7 +174,7 @@ const Editor = () => {
             
             <ErrorBoundary>
               <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-                <TabsList className="grid w-full max-w-lg mx-auto grid-cols-3">
+                <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-4">
                   <TabsTrigger value="inventory" className="flex items-center gap-2">
                     <Plus className="h-4 w-4" />
                     <span className="hidden sm:inline">Add Items</span>
@@ -189,6 +189,11 @@ const Editor = () => {
                     <Settings className="h-4 w-4" />
                     <span className="hidden sm:inline">Manage</span>
                     <span className="sm:hidden">Setup</span>
+                  </TabsTrigger>
+                  <TabsTrigger value="id-prefixes" className="flex items-center gap-2">
+                    <Hash className="h-4 w-4" />
+                    <span className="hidden sm:inline">ID Prefixes</span>
+                    <span className="sm:hidden">IDs</span>
                   </TabsTrigger>
                 </TabsList>
                 
