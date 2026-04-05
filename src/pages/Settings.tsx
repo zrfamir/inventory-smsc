@@ -1,9 +1,8 @@
-import { Settings2, Database, User, Wrench } from "lucide-react";
+import { Settings2, Database, User } from "lucide-react";
 import { PageLayout } from "@/components/ui/page-layout";
 import { UnifiedImportExport } from "@/components/settings/UnifiedImportExport";
 import { DataManagement } from "@/components/settings/DataManagement";
 import { UserProfileCard } from "@/components/UserProfileCard";
-import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
 import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -38,13 +37,6 @@ const Settings = () => {
               <Database className="h-4 w-4" />
               <span>Data</span>
             </TabsTrigger>
-            <TabsTrigger 
-              value="advanced" 
-              className="flex items-center gap-2 data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-lg px-4 py-2.5 text-sm"
-            >
-              <Wrench className="h-4 w-4" />
-              <span>Advanced</span>
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="mt-6 space-y-4 animate-fade-slide-in">
@@ -54,10 +46,6 @@ const Settings = () => {
           <TabsContent value="data" className="mt-6 space-y-4 animate-fade-slide-in">
             <DataManagement />
             <UnifiedImportExport />
-          </TabsContent>
-
-          <TabsContent value="advanced" className="mt-6 space-y-4 animate-fade-slide-in">
-            <CategoryPrefixSettings />
           </TabsContent>
         </Tabs>
       </div>
