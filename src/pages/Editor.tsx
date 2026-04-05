@@ -254,6 +254,12 @@ const Editor = () => {
                     <LocationsCategories />
                   </div>
                 </TabsContent>
+                
+                <TabsContent value="id-prefixes" className="mt-6">
+                  <div className="max-w-4xl mx-auto">
+                    <CategoryPrefixSettings />
+                  </div>
+                </TabsContent>
               </Tabs>
             </ErrorBoundary>
           </div>
