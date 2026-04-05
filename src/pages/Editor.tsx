@@ -8,6 +8,7 @@ import { AddToExistingEditor } from "@/components/editor/AddToExistingEditor";
 import { ModernItemEditor } from "@/components/editor/ModernItemEditor";
 import { ItemManagement } from "@/components/editor/ItemManagement";
 import { LocationsCategories } from "@/components/settings/LocationsCategories";
+import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useToast } from "@/hooks/use-toast";
 import { useAppInitialization } from "@/hooks/useAppInitialization";
