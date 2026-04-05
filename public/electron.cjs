@@ -147,64 +147,6 @@ ipcMain.handle('show-save-dialog', async (event, options) => {
   return result;
 });
 
-// Handle Google OAuth sign-in via BrowserWindow loopback
-ipcMain.handle('google-oauth-sign-in', async (event, { clientId, scope }) => {
-  return new Promise((resolve, reject) => {
-    const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-    authUrl.searchParams.set('client_id', clientId);
-    authUrl.searchParams.set('redirect_uri', 'http://localhost');
-    authUrl.searchParams.set('response_type', 'code');
-    authUrl.searchParams.set('scope', scope);
-    authUrl.searchParams.set('access_type', 'offline');
-    authUrl.searchParams.set('prompt', 'consent');
-
-    const authWin = new BrowserWindow({
-      width: 500,
-      height: 700,
-      parent: mainWindow,
-      modal: true,
-      show: true,
-      webPreferences: { nodeIntegration: false, contextIsolation: true },
-    });
-
-    authWin.loadURL(authUrl.toString());
-
-    authWin.webContents.on('will-redirect', (e, url) => {
-      if (url.startsWith('http://localhost')) {
-        e.preventDefault();
-        const parsed = new URL(url);
-        const code = parsed.searchParams.get('code');
-        const error = parsed.searchParams.get('error');
-        authWin.close();
-        if (error) {
-          reject(new Error(`OAuth error: ${error}`));
-        } else {
-          resolve(code || null);
-        }
-      }
-    });
-
-    authWin.webContents.on('will-navigate', (e, url) => {
-      if (url.startsWith('http://localhost')) {
-        e.preventDefault();
-        const parsed = new URL(url);
-        const code = parsed.searchParams.get('code');
-        const error = parsed.searchParams.get('error');
-        authWin.close();
-        if (error) {
-          reject(new Error(`OAuth error: ${error}`));
-        } else {
-          resolve(code || null);
-        }
-      }
-    });
-
-    authWin.on('closed', () => {
-      resolve(null);
-    });
-  });
-});
-
 // Handle folder selection dialog for auto-save
 ipcMain.handle('show-folder-dialog', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
