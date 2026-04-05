@@ -16,7 +16,7 @@ import { localMultiLocationInventoryService as multiLocationInventoryService } f
 import { type MultiLocationItem } from "@/types/multiLocationInventory";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/ui/page-header";
-import { Plus, Settings, Edit } from "lucide-react";
+import { Plus, Settings, Edit, Hash } from "lucide-react";
 
 type EditorMode = 'selector' | 'create-new' | 'add-existing' | 'edit-item';
 type EditorTab = 'inventory' | 'manage' | 'edit-items';
