@@ -19,7 +19,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Plus, Settings, Edit, Hash } from "lucide-react";
 
 type EditorMode = 'selector' | 'create-new' | 'add-existing' | 'edit-item';
-type EditorTab = 'inventory' | 'manage' | 'edit-items';
+type EditorTab = 'inventory' | 'manage' | 'edit-items' | 'id-prefixes';
 
 const Editor = () => {
   const [searchParams, setSearchParams] = useSearchParams();
