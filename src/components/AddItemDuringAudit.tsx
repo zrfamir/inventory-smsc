@@ -11,6 +11,7 @@ import { locationService } from "@/services/cache/locationService";
 import { categoryPrefixService } from "@/services/categoryPrefixService";
 import { userService } from "@/services/userService";
 import { Sparkles } from "lucide-react";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface AddItemDuringAuditProps {
   open: boolean;
