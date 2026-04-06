@@ -19,6 +19,7 @@ interface FormData {
   brand: string;
   description: string;
   stockAlertEnabled: boolean;
+  images?: string[];
 }
 
 interface BasicInfoSectionProps {
