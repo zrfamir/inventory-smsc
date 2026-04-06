@@ -46,6 +46,7 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
     category: "",
     description: "",
     stockAlertEnabled: true,
+    images: [],
   });
 
   // Location entries
