@@ -95,6 +95,7 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
         category: item.template.category,
         description: item.template.description || "",
         stockAlertEnabled: item.template.stockAlertEnabled ?? true,
+        images: item.template.images || [],
       });
 
       const entries: LocationEntry[] = item.locations.map(loc => ({
