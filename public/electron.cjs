@@ -141,19 +141,26 @@ ipcMain.handle('show-save-dialog', async (event, options) => {
       { name: 'Excel Files', extensions: ['xlsx'] },
       { name: 'All Files', extensions: ['*'] }
     ],
-    defaultPath: options.defaultPath || 'inventory_export.xlsx'
+    defaultPath: options.defaultPath || 'inventory_export.xlsx',
+    properties: ['showOverwriteConfirmation', 'createDirectory']
   });
   
   return result;
 });
 
 // Handle folder selection dialog for auto-save
-ipcMain.handle('show-folder-dialog', async () => {
-  const result = await dialog.showOpenDialog(mainWindow, {
+ipcMain.handle('show-folder-dialog', async (event, options) => {
+  const dialogOptions = {
     properties: ['openDirectory', 'createDirectory'],
-    title: 'Select Auto-Save Folder'
-  });
+    title: 'Select Save Location',
+  };
   
+  // Allow specifying a default path to open at
+  if (options && options.defaultPath) {
+    dialogOptions.defaultPath = options.defaultPath;
+  }
+  
+  const result = await dialog.showOpenDialog(mainWindow, dialogOptions);
   return result;
 });
 
