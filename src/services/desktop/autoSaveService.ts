@@ -74,27 +74,58 @@ class AutoSaveService {
 
     try {
       const { ipcRenderer } = (window as any).require('electron');
-      const result = await ipcRenderer.invoke('show-folder-dialog');
-      
+      const path = (window as any).require('path');
+
+      // Pass current folder path as default so dialog opens there
+      const dialogOptions: any = {};
+      if (this.settings.folderPath) {
+        dialogOptions.defaultPath = path.dirname(this.settings.folderPath);
+      }
+
+      const result = await ipcRenderer.invoke('show-folder-dialog', dialogOptions);
+
       if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
         return null;
       }
 
       const selectedPath = result.filePaths[0];
-      const path = (window as any).require('path');
-      
+
       // Create the main data folder inside selected folder
       const dataFolderPath = path.join(selectedPath, DATA_FOLDERS.root);
-      
+
       this.settings.folderPath = dataFolderPath;
       this.saveSettings();
-      
+
       // Initialize folder structure
       await this.initializeFolderStructure();
-      
+
       return dataFolderPath;
     } catch (error) {
       console.error('Error selecting folder:', error);
+      throw error;
+    }
+  }
+
+  async setFolderPathManually(folderPath: string): Promise<string | null> {
+    if (!this.isElectron() || !folderPath.trim()) return null;
+
+    try {
+      const path = (window as any).require('path');
+
+      // If the path doesn't already end with the data folder name, append it
+      const dataFolderPath = folderPath.endsWith(DATA_FOLDERS.root)
+        ? folderPath
+        : path.join(folderPath, DATA_FOLDERS.root);
+
+      this.settings.folderPath = dataFolderPath;
+      this.saveSettings();
+
+      // Initialize folder structure
+      await this.initializeFolderStructure();
+
+      return dataFolderPath;
+    } catch (error) {
+      console.error('Error setting manual folder path:', error);
       throw error;
     }
   }
