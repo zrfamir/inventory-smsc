@@ -9,6 +9,7 @@ import { useCheckInForm } from "@/hooks/useCheckInForm";
 import { CheckInItemFields } from "@/components/check-in/CheckInItemFields";
 import { CheckInCategoryLocationFields } from "@/components/check-in/CheckInCategoryLocationFields";
 import { CheckInTransactionFields } from "@/components/check-in/CheckInTransactionFields";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface AddItemDuringCheckInProps {
   onItemAdded: (itemId: number) => void;
