@@ -343,6 +343,13 @@ export const AddItemDuringAudit = ({
             />
           </div>
 
+          <ImageUpload
+            images={formData.images}
+            onImagesChange={(images) => setFormData({ ...formData, images })}
+            maxImages={5}
+            maxSizeKB={500}
+          />
+
           <DialogFooter>
             <Button 
               type="button" 

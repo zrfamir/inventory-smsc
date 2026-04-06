@@ -242,6 +242,14 @@ export const BasicInfoSection = ({
           </div>
         </div>
 
+        {/* Item Images */}
+        <ImageUpload
+          images={formData.images || []}
+          onImagesChange={(images) => updateFormData({ images })}
+          maxImages={5}
+          maxSizeKB={500}
+        />
+
         {/* Navigation */}
         <div className="flex justify-end pt-6 border-t border-border/30">
           <Button

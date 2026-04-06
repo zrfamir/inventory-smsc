@@ -387,7 +387,8 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
           location: primaryLocation.location,
           subLocation: primaryLocation.subLocation || undefined,
           description: formData.description,
-          stockAlertEnabled: formData.stockAlertEnabled, // Include stock alert setting
+          stockAlertEnabled: formData.stockAlertEnabled,
+          images: formData.images || [],
         });
 
         toast({
