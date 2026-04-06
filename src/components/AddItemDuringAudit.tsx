@@ -166,7 +166,7 @@ export const AddItemDuringAudit = ({
         subLocation: formData.subLocation || undefined,
         description: formData.description,
         brand: formData.brand,
-        images: []
+        images: formData.images
       });
 
       toast({
