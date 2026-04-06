@@ -24,6 +24,7 @@ interface FormData {
   category: string;
   description: string;
   stockAlertEnabled: boolean;
+  images?: string[];
 }
 
 interface UseMultiLocationEditorProps {
