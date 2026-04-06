@@ -10,6 +10,7 @@ import { ArrowRight, RefreshCw, AlertCircle, Plus, Bell, BellOff } from "lucide-
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AddBrandDialog } from "./AddBrandDialog";
 import { ModernCard } from "@/components/ui/modern-card";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface FormData {
   itemId: string;
