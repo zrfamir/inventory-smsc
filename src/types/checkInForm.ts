@@ -11,6 +11,7 @@ export interface CheckInFormData {
   description: string;
   user: string;
   reason: string;
+  images?: string[];
 }
 
 export const initialFormData: CheckInFormData = {
@@ -24,5 +25,6 @@ export const initialFormData: CheckInFormData = {
   subLocation: "",
   description: "",
   user: "",
-  reason: ""
+  reason: "",
+  images: []
 };

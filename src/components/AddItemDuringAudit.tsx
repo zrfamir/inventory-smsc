@@ -11,6 +11,7 @@ import { locationService } from "@/services/cache/locationService";
 import { categoryPrefixService } from "@/services/categoryPrefixService";
 import { userService } from "@/services/userService";
 import { Sparkles } from "lucide-react";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface AddItemDuringAuditProps {
   open: boolean;
@@ -37,7 +38,8 @@ export const AddItemDuringAudit = ({
     location: prefilledLocation,
     subLocation: prefilledSubLocation,
     description: "",
-    brand: ""
+    brand: "",
+    images: [] as string[]
   });
 
   const locations = locationService.getLocations();
@@ -117,7 +119,8 @@ export const AddItemDuringAudit = ({
       location: prefilledLocation,
       subLocation: prefilledSubLocation,
       description: "",
-      brand: ""
+      brand: "",
+      images: []
     });
   };
 
@@ -163,7 +166,7 @@ export const AddItemDuringAudit = ({
         subLocation: formData.subLocation || undefined,
         description: formData.description,
         brand: formData.brand,
-        images: []
+        images: formData.images
       });
 
       toast({
@@ -339,6 +342,13 @@ export const AddItemDuringAudit = ({
               rows={2}
             />
           </div>
+
+          <ImageUpload
+            images={formData.images}
+            onImagesChange={(images) => setFormData({ ...formData, images })}
+            maxImages={5}
+            maxSizeKB={500}
+          />
 
           <DialogFooter>
             <Button 

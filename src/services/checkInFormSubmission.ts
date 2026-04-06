@@ -50,10 +50,11 @@ export const submitCheckInForm = async (formData: CheckInFormData): Promise<Subm
     brand: formData.brand || undefined,
     category: formData.category,
     quantity: quantityNum,
-    lowStockThreshold: 5, // Default threshold for new items created during check-in
+    lowStockThreshold: 5,
     location: formData.location,
     subLocation: formData.subLocation || undefined,
     description: formData.description,
+    images: formData.images || [],
   };
   
   await inventoryDataService.addItem(newItem);

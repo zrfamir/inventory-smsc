@@ -10,6 +10,7 @@ import { ArrowRight, RefreshCw, AlertCircle, Plus, Bell, BellOff } from "lucide-
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AddBrandDialog } from "./AddBrandDialog";
 import { ModernCard } from "@/components/ui/modern-card";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 interface FormData {
   itemId: string;
@@ -19,6 +20,7 @@ interface FormData {
   brand: string;
   description: string;
   stockAlertEnabled: boolean;
+  images?: string[];
 }
 
 interface BasicInfoSectionProps {
@@ -239,6 +241,14 @@ export const BasicInfoSection = ({
             />
           </div>
         </div>
+
+        {/* Item Images */}
+        <ImageUpload
+          images={formData.images || []}
+          onImagesChange={(images) => updateFormData({ images })}
+          maxImages={5}
+          maxSizeKB={500}
+        />
 
         {/* Navigation */}
         <div className="flex justify-end pt-6 border-t border-border/30">

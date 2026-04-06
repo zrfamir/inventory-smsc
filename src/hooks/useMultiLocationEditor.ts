@@ -24,6 +24,7 @@ interface FormData {
   category: string;
   description: string;
   stockAlertEnabled: boolean;
+  images?: string[];
 }
 
 interface UseMultiLocationEditorProps {
@@ -45,6 +46,7 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
     category: "",
     description: "",
     stockAlertEnabled: true,
+    images: [],
   });
 
   // Location entries
@@ -93,6 +95,7 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
         category: item.template.category,
         description: item.template.description || "",
         stockAlertEnabled: item.template.stockAlertEnabled ?? true,
+        images: item.template.images || [],
       });
 
       const entries: LocationEntry[] = item.locations.map(loc => ({
@@ -115,6 +118,7 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
         category: "",
         description: "",
         stockAlertEnabled: true,
+        images: [],
       });
       setLocationEntries([]);
       console.log('🧹 useMultiLocationEditor: Cleared entries for add mode');
@@ -385,7 +389,8 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
           location: primaryLocation.location,
           subLocation: primaryLocation.subLocation || undefined,
           description: formData.description,
-          stockAlertEnabled: formData.stockAlertEnabled, // Include stock alert setting
+          stockAlertEnabled: formData.stockAlertEnabled,
+          images: formData.images || [],
         });
 
         toast({
