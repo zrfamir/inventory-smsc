@@ -94,6 +94,13 @@ export const AddItemDuringCheckIn = ({ onItemAdded }: AddItemDuringCheckInProps)
             />
           </div>
 
+          <ImageUpload
+            images={formData.images || []}
+            onImagesChange={(images) => setFormData(prev => ({ ...prev, images }))}
+            maxImages={5}
+            maxSizeKB={500}
+          />
+
           <CheckInTransactionFields
             formData={formData}
             onChange={handleFieldChange}
