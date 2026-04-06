@@ -119,7 +119,8 @@ export const AddItemDuringAudit = ({
       location: prefilledLocation,
       subLocation: prefilledSubLocation,
       description: "",
-      brand: ""
+      brand: "",
+      images: []
     });
   };
 
