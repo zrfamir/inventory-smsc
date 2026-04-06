@@ -38,6 +38,8 @@ export const AutoSaveSettings = () => {
   const [isInitializingMobile, setIsInitializingMobile] = useState(false);
   const [selectedMobileLocation, setSelectedMobileLocation] = useState<string>('documents');
   const [customFolderPath, setCustomFolderPath] = useState<string>('InventoryManagerData');
+  const [manualDesktopPath, setManualDesktopPath] = useState<string>('');
+  const [showManualPathInput, setShowManualPathInput] = useState(false);
 
   const isDesktop = autoSaveService.isElectron();
   const isMobile = mobileAutoSaveService.isCapacitor();
