@@ -391,20 +391,85 @@ export const AutoSaveSettings = () => {
               )}
             </div>
           ) : (
-            <div className="flex gap-2">
-              <div className="flex-1 px-3 py-2 rounded-md border bg-muted/50 text-sm truncate">
-                {currentPath || "No folder configured"}
+            <div className="space-y-2">
+              <div className="flex gap-2">
+                <div className="flex-1 px-3 py-2 rounded-md border bg-muted/50 text-sm truncate">
+                  {currentPath || "No folder configured"}
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSelectFolder}
+                  disabled={isSelectingFolder}
+                  className="shrink-0"
+                >
+                  <FolderOpen className="h-4 w-4 mr-1.5" />
+                  {isSelectingFolder ? "Selecting..." : "Browse"}
+                </Button>
               </div>
+              
+              {/* Manual path entry toggle */}
               <Button
-                variant="outline"
+                type="button"
+                variant="ghost"
                 size="sm"
-                onClick={handleSelectFolder}
-                disabled={isSelectingFolder}
-                className="shrink-0"
+                onClick={() => setShowManualPathInput(!showManualPathInput)}
+                className="text-xs text-muted-foreground hover:text-foreground w-full justify-start px-1"
               >
-                <FolderOpen className="h-4 w-4 mr-1.5" />
-                {isSelectingFolder ? "Selecting..." : "Browse"}
+                <MapPin className="h-3 w-3 mr-1.5" />
+                {showManualPathInput ? "Hide manual path entry" : "Enter path manually"}
               </Button>
+              
+              {showManualPathInput && (
+                <div className="space-y-2 p-3 rounded-lg border bg-muted/30">
+                  <Label className="text-xs text-muted-foreground">
+                    Enter full folder path (e.g. D:\MyData\Inventory or C:\Users\Name\Documents\Backup)
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={manualDesktopPath}
+                      onChange={(e) => setManualDesktopPath(e.target.value)}
+                      placeholder="e.g. D:\MyData or /home/user/documents"
+                      className="flex-1 h-9 text-sm font-mono"
+                    />
+                    <Button
+                      variant="default"
+                      size="sm"
+                      onClick={async () => {
+                        if (!manualDesktopPath.trim()) {
+                          toast({ title: "Enter a folder path", variant: "destructive" });
+                          return;
+                        }
+                        try {
+                          setIsSelectingFolder(true);
+                          const result = await autoSaveService.setFolderPathManually(manualDesktopPath.trim());
+                          if (result) {
+                            toast({
+                              title: "Folder Set",
+                              description: `Save location: ${result}`,
+                            });
+                            setShowManualPathInput(false);
+                            setManualDesktopPath('');
+                          }
+                        } catch (error) {
+                          toast({
+                            title: "Invalid Path",
+                            description: "Could not set folder. Make sure the path exists.",
+                            variant: "destructive"
+                          });
+                        } finally {
+                          setIsSelectingFolder(false);
+                        }
+                      }}
+                      disabled={isSelectingFolder || !manualDesktopPath.trim()}
+                      className="shrink-0"
+                    >
+                      <Save className="h-4 w-4 mr-1.5" />
+                      Apply
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
