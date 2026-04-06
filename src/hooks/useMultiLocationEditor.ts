@@ -118,6 +118,7 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
         category: "",
         description: "",
         stockAlertEnabled: true,
+        images: [],
       });
       setLocationEntries([]);
       console.log('🧹 useMultiLocationEditor: Cleared entries for add mode');
