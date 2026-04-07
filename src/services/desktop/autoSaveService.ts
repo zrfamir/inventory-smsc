@@ -75,11 +75,16 @@ class AutoSaveService {
     try {
       const { ipcRenderer } = (window as any).require('electron');
       const path = (window as any).require('path');
+      const fs = (window as any).require('fs');
 
       // Pass current folder path as default so dialog opens there
       const dialogOptions: any = {};
       if (this.settings.folderPath) {
-        dialogOptions.defaultPath = path.dirname(this.settings.folderPath);
+        // Use the parent of the InventoryManagerData folder so dialog opens at the user's chosen location
+        const parentDir = path.dirname(this.settings.folderPath);
+        if (fs.existsSync(parentDir)) {
+          dialogOptions.defaultPath = parentDir;
+        }
       }
 
       const result = await ipcRenderer.invoke('show-folder-dialog', dialogOptions);
@@ -88,17 +93,31 @@ class AutoSaveService {
         return null;
       }
 
-      const selectedPath = result.filePaths[0];
+      const selectedPath = path.resolve(result.filePaths[0]);
 
       // Create the main data folder inside selected folder
       const dataFolderPath = path.join(selectedPath, DATA_FOLDERS.root);
 
+      // Verify write access by creating the folder
+      if (!fs.existsSync(dataFolderPath)) {
+        fs.mkdirSync(dataFolderPath, { recursive: true });
+      }
+
+      const oldPath = this.settings.folderPath;
       this.settings.folderPath = dataFolderPath;
       this.saveSettings();
 
       // Initialize folder structure
-      await this.initializeFolderStructure();
+      try {
+        await this.initializeFolderStructure();
+      } catch (initError) {
+        console.error('Failed to initialize folder structure, rolling back:', initError);
+        this.settings.folderPath = oldPath;
+        this.saveSettings();
+        throw initError;
+      }
 
+      console.log('Folder selected successfully:', dataFolderPath);
       return dataFolderPath;
     } catch (error) {
       console.error('Error selecting folder:', error);
@@ -111,18 +130,45 @@ class AutoSaveService {
 
     try {
       const path = (window as any).require('path');
+      const fs = (window as any).require('fs');
+
+      // Resolve and normalize the path to handle relative paths and mixed separators
+      const resolvedPath = path.resolve(folderPath.trim());
 
       // If the path doesn't already end with the data folder name, append it
-      const dataFolderPath = folderPath.endsWith(DATA_FOLDERS.root)
-        ? folderPath
-        : path.join(folderPath, DATA_FOLDERS.root);
+      const dataFolderPath = resolvedPath.endsWith(DATA_FOLDERS.root)
+        ? resolvedPath
+        : path.join(resolvedPath, DATA_FOLDERS.root);
 
+      // Verify we can create the directory structure BEFORE saving settings
+      const parentDir = path.dirname(dataFolderPath);
+      if (!fs.existsSync(parentDir)) {
+        // Try to create parent directories
+        fs.mkdirSync(parentDir, { recursive: true });
+      }
+
+      // Create the data folder itself to verify write access
+      if (!fs.existsSync(dataFolderPath)) {
+        fs.mkdirSync(dataFolderPath, { recursive: true });
+      }
+
+      // Only save settings after confirming the path is valid and writable
+      const oldPath = this.settings.folderPath;
       this.settings.folderPath = dataFolderPath;
       this.saveSettings();
 
-      // Initialize folder structure
-      await this.initializeFolderStructure();
+      // Initialize full folder structure
+      try {
+        await this.initializeFolderStructure();
+      } catch (initError) {
+        // Roll back if folder structure creation fails
+        console.error('Failed to initialize folder structure, rolling back:', initError);
+        this.settings.folderPath = oldPath;
+        this.saveSettings();
+        throw initError;
+      }
 
+      console.log('Manual folder path set successfully:', dataFolderPath);
       return dataFolderPath;
     } catch (error) {
       console.error('Error setting manual folder path:', error);

@@ -38,14 +38,20 @@ export const AutoSaveSettings = () => {
   const [isInitializingMobile, setIsInitializingMobile] = useState(false);
   const [selectedMobileLocation, setSelectedMobileLocation] = useState<string>('documents');
   const [customFolderPath, setCustomFolderPath] = useState<string>('InventoryManagerData');
-  const [manualDesktopPath, setManualDesktopPath] = useState<string>('');
+  const [manualDesktopPath, setManualDesktopPath] = useState<string>(settings.folderPath || '');
   const [showManualPathInput, setShowManualPathInput] = useState(false);
 
   const isDesktop = autoSaveService.isElectron();
   const isMobile = mobileAutoSaveService.isCapacitor();
 
   useEffect(() => {
-    const unsubscribeDesktop = autoSaveService.subscribe(setSettings);
+    const unsubscribeDesktop = autoSaveService.subscribe((newSettings) => {
+      setSettings(newSettings);
+      // Keep manual path input synced with current folder path
+      if (newSettings.folderPath && !showManualPathInput) {
+        setManualDesktopPath(newSettings.folderPath);
+      }
+    });
     const unsubscribeMobile = mobileAutoSaveService.subscribe(setMobileSettings);
     
     if (isDesktop) {
@@ -53,7 +59,6 @@ export const AutoSaveSettings = () => {
     }
     if (isMobile) {
       mobileAutoSaveService.initialize();
-      // Load saved location preference
       const savedLocation = localStorage.getItem('mobile_autosave_location');
       if (savedLocation) {
         setSelectedMobileLocation(savedLocation);
