@@ -45,7 +45,13 @@ export const AutoSaveSettings = () => {
   const isMobile = mobileAutoSaveService.isCapacitor();
 
   useEffect(() => {
-    const unsubscribeDesktop = autoSaveService.subscribe(setSettings);
+    const unsubscribeDesktop = autoSaveService.subscribe((newSettings) => {
+      setSettings(newSettings);
+      // Keep manual path input synced with current folder path
+      if (newSettings.folderPath && !showManualPathInput) {
+        setManualDesktopPath(newSettings.folderPath);
+      }
+    });
     const unsubscribeMobile = mobileAutoSaveService.subscribe(setMobileSettings);
     
     if (isDesktop) {
@@ -53,7 +59,6 @@ export const AutoSaveSettings = () => {
     }
     if (isMobile) {
       mobileAutoSaveService.initialize();
-      // Load saved location preference
       const savedLocation = localStorage.getItem('mobile_autosave_location');
       if (savedLocation) {
         setSelectedMobileLocation(savedLocation);
