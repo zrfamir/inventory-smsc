@@ -129,7 +129,7 @@ export const useUnifiedInventoryData = (options: UseUnifiedInventoryDataOptions 
     deleteItem,
     totalItems: data.length,
     // Computed values for common use cases
-    lowStockItems: data.filter(item => item.quantity <= (item.lowStockThreshold || 5)),
+    lowStockItems: data.filter(item => item.stockAlertEnabled === true && item.quantity <= (item.lowStockThreshold || 5)),
     totalValue: data.reduce((sum, item) => sum + (item.quantity || 0), 0)
   };
 };
