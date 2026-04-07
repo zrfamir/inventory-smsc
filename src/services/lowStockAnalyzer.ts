@@ -44,7 +44,7 @@ export class LowStockAnalyzer {
     const quantity = item.quantity || 0;
     const threshold = item.lowStockThreshold;
     const category = item.category?.toLowerCase() || '';
-    const stockAlertEnabled = item.stockAlertEnabled !== false; // Default to true if undefined
+    const stockAlertEnabled = item.stockAlertEnabled === true; // Default to false if undefined
 
     // If stock alerts are disabled for this item, never trigger alerts
     if (!stockAlertEnabled) {
