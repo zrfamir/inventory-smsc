@@ -23,7 +23,7 @@ export const RestockDialog = ({
 }: RestockDialogProps) => {
   const [restockQuantity, setRestockQuantity] = useState("");
   const [lowStockThreshold, setLowStockThreshold] = useState("");
-  const [stockAlertEnabled, setStockAlertEnabled] = useState(true);
+  const [stockAlertEnabled, setStockAlertEnabled] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -31,7 +31,7 @@ export const RestockDialog = ({
   useEffect(() => {
     if (item) {
       setLowStockThreshold(item.lowStockThreshold?.toString() || "5");
-      setStockAlertEnabled(item.stockAlertEnabled !== false);
+      setStockAlertEnabled(item.stockAlertEnabled === true);
     }
   }, [item]);
 
