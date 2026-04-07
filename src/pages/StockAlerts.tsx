@@ -26,10 +26,10 @@ const StockAlerts = () => {
     await updateItem(updatedItem);
   };
 
-  // Calculate alert statistics using per-item thresholds
+  // Calculate alert statistics - respect per-item stockAlertEnabled setting
   const safeInventoryData = inventoryData || [];
-  const lowStockItems = safeInventoryData.filter(item => item.quantity <= item.lowStockThreshold);
-  const outOfStockItems = safeInventoryData.filter(item => item.quantity === 0);
+  const lowStockItems = safeInventoryData.filter(item => item.stockAlertEnabled === true && item.quantity <= item.lowStockThreshold);
+  const outOfStockItems = safeInventoryData.filter(item => item.stockAlertEnabled === true && item.quantity === 0);
 
   return (
     <PageLayout 
