@@ -1,10 +1,37 @@
 
-import { inventoryLogService } from "@/services";
 import { type Location } from "@/types/inventory";
+
+const LOCATIONS_STORAGE_KEY = 'inventory_locations';
 
 class LocationService {
   private locations: Location[] = [];
   private subscribers: Array<(locations: Location[]) => void> = [];
+  private isLoaded: boolean = false;
+
+  constructor() {
+    this.loadFromStorage();
+  }
+
+  private loadFromStorage(): void {
+    try {
+      const stored = localStorage.getItem(LOCATIONS_STORAGE_KEY);
+      if (stored) {
+        this.locations = JSON.parse(stored);
+        this.isLoaded = true;
+      }
+    } catch (error) {
+      console.error('Error loading locations from localStorage:', error);
+      this.locations = [];
+    }
+  }
+
+  private saveToStorage(): void {
+    try {
+      localStorage.setItem(LOCATIONS_STORAGE_KEY, JSON.stringify(this.locations));
+    } catch (error) {
+      console.error('Error saving locations to localStorage:', error);
+    }
+  }
 
   subscribe(callback: (locations: Location[]) => void) {
     this.subscribers.push(callback);
@@ -14,6 +41,7 @@ class LocationService {
   }
 
   private notify() {
+    this.saveToStorage();
     this.subscribers.forEach(callback => callback([...this.locations]));
   }
 
@@ -33,10 +61,11 @@ class LocationService {
 
   addLocation(name: string): void {
     const id = name.toLowerCase().replace(/\s+/g, '-');
+    // Don't add if already exists
+    if (this.locations.find(loc => loc.id === id || loc.name === name)) {
+      return;
+    }
     this.locations.push({ id, name, subLocations: [] });
-    
-    // Note: Location operations don't need inventory logging since they don't affect actual inventory items
-    
     this.notify();
   }
 

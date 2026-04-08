@@ -97,6 +97,7 @@ export const useAddItemForm = () => {
         category: formData.category,
         quantity: parseInt(formData.quantity),
         lowStockThreshold: formData.lowStockThreshold,
+        stockAlertEnabled: false, // Default to disabled for new items
         location: formData.location,
         subLocation: formData.subLocation || undefined,
         description: formData.description,

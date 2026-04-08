@@ -154,8 +154,8 @@ export const useItemForm = ({ item, onSuccess }: UseItemFormProps = {}) => {
         brand: formData.brand || undefined,
         category: formData.category,
         quantity: parseInt(formData.quantity),
-        lowStockThreshold: formData.lowStockThreshold || 5, // Default to 5 if not set
-        location: locationName, // Use location name instead of ID
+        lowStockThreshold: formData.lowStockThreshold || 5,
+        location: locationName,
         subLocation: formData.subLocation || undefined,
         description: formData.description,
         images: formData.images
