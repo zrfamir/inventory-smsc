@@ -75,7 +75,21 @@ class MobileAutoSaveService {
   }
 
   isCapacitor(): boolean {
-    return !!(window as any).Capacitor;
+    const capacitor = (window as any).Capacitor;
+
+    if (!capacitor) {
+      return false;
+    }
+
+    if (typeof capacitor.isNativePlatform === 'function') {
+      return capacitor.isNativePlatform();
+    }
+
+    const platform = typeof capacitor.getPlatform === 'function'
+      ? capacitor.getPlatform()
+      : capacitor.platform;
+
+    return platform === 'android' || platform === 'ios';
   }
 
   async initializeFolderStructure(): Promise<void> {

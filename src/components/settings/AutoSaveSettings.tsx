@@ -42,7 +42,7 @@ export const AutoSaveSettings = () => {
   const [showManualPathInput, setShowManualPathInput] = useState(false);
 
   const isDesktop = autoSaveService.isElectron();
-  const isMobile = mobileAutoSaveService.isCapacitor();
+  const isMobile = !isDesktop && mobileAutoSaveService.isCapacitor();
 
   useEffect(() => {
     const unsubscribeDesktop = autoSaveService.subscribe((newSettings) => {
