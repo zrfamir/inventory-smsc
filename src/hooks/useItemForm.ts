@@ -147,7 +147,7 @@ export const useItemForm = ({ item, onSuccess }: UseItemFormProps = {}) => {
       const selectedLocationData = locations.find(loc => loc.id === formData.location);
       const locationName = selectedLocationData?.name || formData.location;
       
-      const itemData: Record<string, any> = {
+      const itemData = {
         itemId: formData.itemId,
         name: formData.name,
         partNumber: formData.partNumber,
