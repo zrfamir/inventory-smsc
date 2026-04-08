@@ -327,7 +327,7 @@ class AutoSaveService {
     const inventoryHeaders = [
       'Item ID', 'Item Name', 'Part Number', 'Category', 'Description',
       'Brand', 'Location', 'Sub Location', 'Quantity', 'Low Stock Threshold',
-      'Price (RM)', 'Price (USD)'
+      'Stock Alert Enabled', 'Price (RM)', 'Price (USD)'
     ];
     
     const inventorySheetData = [
@@ -342,7 +342,8 @@ class AutoSaveService {
         item.location || '',
         item.subLocation || '',
         item.quantity || 0,
-        item.lowStockThreshold || 10,
+        item.lowStockThreshold || 0,
+        item.stockAlertEnabled === true ? 'Yes' : 'No',
         item.priceRM || 0,
         item.priceUSD || 0
       ])
