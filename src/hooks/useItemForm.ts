@@ -21,12 +21,13 @@ export const useItemForm = ({ item, onSuccess }: UseItemFormProps = {}) => {
     partNumber: "",
     category: "",
     quantity: "",
-    lowStockThreshold: 5, // Default threshold
+    lowStockThreshold: 5,
     location: "",
     subLocation: "",
     description: "",
     brand: "",
-    images: [] as string[]
+    images: [] as string[],
+    stockAlertEnabled: false,
   });
 
   // Load dropdown data
@@ -71,7 +72,8 @@ export const useItemForm = ({ item, onSuccess }: UseItemFormProps = {}) => {
             subLocation: item.subLocation || "",
             description: item.description || "",
             brand: item.brand || "",
-            images: item.images || []
+            images: item.images || [],
+            stockAlertEnabled: item.stockAlertEnabled ?? false,
           };
         }
         return prev;
@@ -85,12 +87,13 @@ export const useItemForm = ({ item, onSuccess }: UseItemFormProps = {}) => {
         partNumber: "",
         category: "",
         quantity: "",
-        lowStockThreshold: 5, // Default threshold
+        lowStockThreshold: 5,
         location: "",
         subLocation: "",
         description: "",
         brand: "",
-        images: []
+        images: [],
+        stockAlertEnabled: false,
       });
     }
   }, [item?.id, locations.length]); // Only depend on item ID and locations length, not the full objects
@@ -155,6 +158,7 @@ export const useItemForm = ({ item, onSuccess }: UseItemFormProps = {}) => {
         category: formData.category,
         quantity: parseInt(formData.quantity),
         lowStockThreshold: formData.lowStockThreshold || 5,
+        stockAlertEnabled: formData.stockAlertEnabled,
         location: locationName,
         subLocation: formData.subLocation || undefined,
         description: formData.description,
