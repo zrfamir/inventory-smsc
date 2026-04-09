@@ -369,8 +369,20 @@ class InventoryDataService {
         throw new Error(`Item with ID ${id} not found`);
       }
       
-      // Delete the item
+      // Delete the item from legacy storage
       await localCompatibilityService.deleteItem(id);
+      
+      // Also clean up multi-location templates with the same itemId
+      try {
+        const { localMultiLocationInventoryService } = await import('@/services/localStorage/localMultiLocationInventoryService');
+        const multiLocationItem = await localMultiLocationInventoryService.getItemByItemId(itemToDelete.itemId);
+        if (multiLocationItem) {
+          await localMultiLocationInventoryService.deleteItemTemplate(multiLocationItem.template.id);
+          console.log('Also deleted multi-location template for itemId:', itemToDelete.itemId);
+        }
+      } catch (mlError) {
+        console.warn('Failed to clean up multi-location data:', mlError);
+      }
       
       // Log the deletion
       inventoryLogService.logItemDelete(
