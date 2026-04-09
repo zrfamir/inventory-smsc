@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { PriceInput } from "@/components/ui/price-input";
+import { Switch } from "@/components/ui/switch";
 import { type Location } from "@/services/inventoryDataService";
 
 interface FormData {
@@ -21,6 +22,7 @@ interface FormData {
   images?: string[];
   priceRM?: number;
   priceUSD?: number;
+  stockAlertEnabled?: boolean;
 }
 
 interface EditItemFormFieldsProps {
@@ -188,6 +190,34 @@ export const EditItemFormFields = ({
           rows={3}
         />
       </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-border p-3">
+        <div className="space-y-0.5">
+          <Label className="text-foreground text-sm font-medium">Stock Alert</Label>
+          <p className="text-xs text-muted-foreground">
+            Enable low stock notifications for this item
+          </p>
+        </div>
+        <Switch
+          checked={formData.stockAlertEnabled ?? false}
+          onCheckedChange={(checked) => setFormData({ stockAlertEnabled: checked })}
+        />
+      </div>
+
+      {formData.stockAlertEnabled && (
+        <div className="space-y-2">
+          <Label htmlFor="edit-lowStockThreshold" className="text-foreground">Low Stock Threshold</Label>
+          <Input
+            id="edit-lowStockThreshold"
+            type="number"
+            value={formData.lowStockThreshold}
+            onChange={(e) => setFormData({ lowStockThreshold: parseInt(e.target.value) || 5 })}
+            placeholder="5"
+            min="1"
+            className="bg-background border-border"
+          />
+        </div>
+      )}
 
       <PriceInput
         priceRM={formData.priceRM || 0}
