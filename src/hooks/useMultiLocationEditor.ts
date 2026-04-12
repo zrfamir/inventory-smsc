@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { localMultiLocationInventoryService as multiLocationInventoryService } from "@/services/localStorage/localMultiLocationInventoryService";
 import { inventoryDataService } from "@/services/inventoryDataService";
-import { categoryPrefixService } from "@/services/categoryPrefixService";
 import { userService } from "@/services/userService";
 
 import { type MultiLocationItem, type CreateItemTemplateData } from "@/types/multiLocationInventory";
@@ -145,23 +144,10 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
 
   const generateItemId = useCallback(async () => {
     try {
-      if (!formData.category) {
-        toast({
-          title: "Category Required",
-          description: "Please select a category before generating an Item ID",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      // Use local storage-based ID generation
       const allItems = inventoryDataService.getAllItems();
       const existingIds = allItems.map(item => item.itemId);
       
-      // Get prefix for the selected category
-      const prefix = categoryPrefixService.getPrefixForCategory(formData.category);
-      
-      // Extract numeric parts from existing IDs with this prefix
+      const prefix = "A";
       const pattern = new RegExp(`^${prefix}(\\d+)$`, 'i');
       const numericIds = existingIds
         .filter(id => pattern.test(id))
@@ -172,45 +158,25 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
         .filter(num => num > 0)
         .sort((a, b) => a - b);
       
-      // Find the first gap in the sequence, starting from 1
+      // Find the first gap in the sequence
       let nextId = 1;
       for (const id of numericIds) {
         if (id === nextId) {
           nextId++;
         } else if (id > nextId) {
-          // Found a gap, use the current nextId
           break;
         }
       }
       
-      // Format with prefix and zero-padding
-      const formattedId = `${prefix}${nextId.toString().padStart(3, '0')}`;
+      let formattedId = `${prefix}${nextId.toString().padStart(3, '0')}`;
       
-      // Double-check uniqueness
-      if (existingIds.includes(formattedId)) {
-        while (existingIds.includes(`${prefix}${nextId.toString().padStart(3, '0')}`)) {
-          nextId++;
-        }
-        const finalId = `${prefix}${nextId.toString().padStart(3, '0')}`;
-        updateFormData({ itemId: finalId });
-        
-        // Log ID generation to history
-        const currentUser = userService.getCurrentUser();
-        categoryPrefixService.logIDGeneration(finalId, formData.category, currentUser?.name);
-        
-        toast({
-          title: "ID Generated",
-          description: `Generated unique item ID: ${finalId}`,
-        });
-        
-        return;
+      // Ensure uniqueness
+      while (existingIds.includes(formattedId)) {
+        nextId++;
+        formattedId = `${prefix}${nextId.toString().padStart(3, '0')}`;
       }
       
       updateFormData({ itemId: formattedId });
-      
-      // Log ID generation to history
-      const currentUser = userService.getCurrentUser();
-      categoryPrefixService.logIDGeneration(formattedId, formData.category, currentUser?.name);
       
       toast({
         title: "ID Generated",
@@ -224,7 +190,7 @@ export const useMultiLocationEditor = ({ item, onSuccess }: UseMultiLocationEdit
         variant: "destructive",
       });
     }
-  }, [formData.category, toast, updateFormData]);
+  }, [toast, updateFormData]);
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
