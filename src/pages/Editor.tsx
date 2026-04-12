@@ -8,7 +8,7 @@ import { AddToExistingEditor } from "@/components/editor/AddToExistingEditor";
 import { ModernItemEditor } from "@/components/editor/ModernItemEditor";
 import { ItemManagement } from "@/components/editor/ItemManagement";
 import { LocationsCategories } from "@/components/settings/LocationsCategories";
-import { CategoryPrefixSettings } from "@/components/settings/CategoryPrefixSettings";
+
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useToast } from "@/hooks/use-toast";
 import { useAppInitialization } from "@/hooks/useAppInitialization";
@@ -16,10 +16,10 @@ import { localMultiLocationInventoryService as multiLocationInventoryService } f
 import { type MultiLocationItem } from "@/types/multiLocationInventory";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/ui/page-header";
-import { Plus, Settings, Edit, Hash } from "lucide-react";
+import { Plus, Settings, Edit } from "lucide-react";
 
 type EditorMode = 'selector' | 'create-new' | 'add-existing' | 'edit-item';
-type EditorTab = 'inventory' | 'manage' | 'edit-items' | 'id-prefixes';
+type EditorTab = 'inventory' | 'manage' | 'edit-items';
 
 const Editor = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -174,7 +174,7 @@ const Editor = () => {
             
             <ErrorBoundary>
               <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-                <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-4">
+                <TabsList className="grid w-full max-w-2xl mx-auto grid-cols-3">
                   <TabsTrigger value="inventory" className="flex items-center gap-2">
                     <Plus className="h-4 w-4" />
                     <span className="hidden sm:inline">Add Items</span>
@@ -189,11 +189,6 @@ const Editor = () => {
                     <Settings className="h-4 w-4" />
                     <span className="hidden sm:inline">Manage</span>
                     <span className="sm:hidden">Setup</span>
-                  </TabsTrigger>
-                  <TabsTrigger value="id-prefixes" className="flex items-center gap-2">
-                    <Hash className="h-4 w-4" />
-                    <span className="hidden sm:inline">ID Prefixes</span>
-                    <span className="sm:hidden">IDs</span>
                   </TabsTrigger>
                 </TabsList>
                 
@@ -255,11 +250,6 @@ const Editor = () => {
                   </div>
                 </TabsContent>
                 
-                <TabsContent value="id-prefixes" className="mt-6">
-                  <div className="max-w-4xl mx-auto">
-                    <CategoryPrefixSettings />
-                  </div>
-                </TabsContent>
               </Tabs>
             </ErrorBoundary>
           </div>

@@ -82,7 +82,7 @@ export const BasicInfoSection = ({
             id="itemId"
             value={formData.itemId}
             onChange={(e) => updateFormData({ itemId: e.target.value })}
-            placeholder={mode === 'add' ? "Will be auto-generated" : "Enter Item ID"}
+            placeholder="Enter custom ID or click Auto-generate"
             className={`input-modern ${errors.itemId ? "border-destructive focus:ring-destructive/20" : ""}`}
             readOnly={mode === 'edit'}
           />
@@ -94,7 +94,7 @@ export const BasicInfoSection = ({
           )}
           {mode === 'add' && !formData.itemId && (
             <p className="text-caption">
-              ID will be automatically generated in format A000 (sequential numbering)
+              Leave blank and click Auto-generate, or type your own custom ID
             </p>
           )}
         </div>
