@@ -1,11 +1,14 @@
 
 import { Badge } from "@/components/ui/badge";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Camera } from "lucide-react";
 import { type InventoryItem } from "@/services/inventoryDataService";
 import { LowStockAnalyzer } from "@/services/lowStockAnalyzer";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { PriceBadge } from "@/components/ui/price-badge";
+import { useState } from "react";
+import { LocationPhotoDialog } from "@/components/ui/location-photo-dialog";
+import { inventoryDataService } from "@/services/inventoryDataService";
 
 interface InventoryTableRowProps {
   item: InventoryItem;
@@ -24,6 +27,15 @@ export const InventoryTableRow = ({
   const analysis = LowStockAnalyzer.analyzeItem(item);
   const isLowStock = analysis.isLowStock && !analysis.isOutOfStock;
   const isOutOfStock = analysis.isOutOfStock;
+  const [photoDialog, setPhotoDialog] = useState<{ open: boolean; sub?: string }>({ open: false });
+
+  const locationName = item.location || "";
+  const all = inventoryDataService.getLocations();
+  const locationEntry =
+    all.find((l) => l.name === locationName) ||
+    all.find((l) => l.id === locationName);
+  const hasLocationPhoto = !!locationEntry?.photo;
+  const hasSubPhoto = !!(item.subLocation && locationEntry?.subLocationPhotos?.[item.subLocation]);
 
   return (
     <TableRow className="border-border hover:bg-muted/50 h-12">
@@ -92,13 +104,38 @@ export const InventoryTableRow = ({
         </span>
       </TableCell>
       <TableCell className="text-foreground py-2">
-        <div className="font-medium">{getLocationDisplayName(item.location || '')}</div>
+        {locationName ? (
+          <button
+            type="button"
+            onClick={() => setPhotoDialog({ open: true })}
+            className="font-medium inline-flex items-center gap-1 hover:text-primary transition-colors"
+          >
+            {getLocationDisplayName(locationName)}
+            {hasLocationPhoto && <Camera className="h-3 w-3 opacity-70" />}
+          </button>
+        ) : (
+          <div className="font-medium">{getLocationDisplayName(locationName)}</div>
+        )}
       </TableCell>
       <TableCell className="text-foreground py-2">
         {item.subLocation && (
-          <div className="text-sm text-muted-foreground">{item.subLocation}</div>
+          <button
+            type="button"
+            onClick={() => setPhotoDialog({ open: true, sub: item.subLocation })}
+            className="text-sm text-muted-foreground inline-flex items-center gap-1 hover:text-primary transition-colors"
+          >
+            {item.subLocation}
+            {hasSubPhoto && <Camera className="h-3 w-3 opacity-70" />}
+          </button>
         )}
       </TableCell>
     </TableRow>
+    <LocationPhotoDialog
+      open={photoDialog.open}
+      onOpenChange={(open) => setPhotoDialog({ open, sub: open ? photoDialog.sub : undefined })}
+      locationName={locationName}
+      subLocationName={photoDialog.sub}
+    />
+    </>
   );
 };

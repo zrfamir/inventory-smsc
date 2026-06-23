@@ -15,7 +15,10 @@ export const LocationPhotoDialog = ({
   locationName,
   subLocationName,
 }: LocationPhotoDialogProps) => {
-  const location = inventoryDataService.getLocationByName(locationName);
+  const all = inventoryDataService.getLocations();
+  const location =
+    all.find((l) => l.name === locationName) ||
+    all.find((l) => l.id === locationName);
   const photo = subLocationName
     ? location?.subLocationPhotos?.[subLocationName]
     : location?.photo;
