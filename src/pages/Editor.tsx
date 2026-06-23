@@ -239,9 +239,7 @@ const Editor = () => {
                 </TabsContent>
                 
                 <TabsContent value="edit-items" className="mt-6">
-                  <div className="max-w-4xl mx-auto">
-                    <ItemManagement />
-                  </div>
+                  <ItemManagement />
                 </TabsContent>
                 
                 <TabsContent value="manage" className="mt-6">

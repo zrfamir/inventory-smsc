@@ -20,8 +20,8 @@ export const InventoryTableHeader = ({ onSort, getSortIcon }: InventoryTableHead
     return <ChevronsUpDown className="h-4 w-4 opacity-50" />;
   };
 
-  const SortableHeader = ({ field, children }: { field: SortField; children: React.ReactNode }) => (
-    <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">
+  const SortableHeader = ({ field, children, className }: { field: SortField; children: React.ReactNode; className?: string }) => (
+    <TableHead className={`text-muted-foreground font-medium bg-card/95 backdrop-blur-sm ${className ?? ''}`}>
       <Button
         variant="ghost"
         size="sm"
@@ -37,15 +37,15 @@ export const InventoryTableHeader = ({ onSort, getSortIcon }: InventoryTableHead
   return (
     <TableHeader className="sticky top-0 z-[5] bg-card/95 backdrop-blur-sm border-b border-border shadow-lg">
       <TableRow className="border-border hover:bg-transparent">
-        <SortableHeader field="itemId">Item ID</SortableHeader>
-        <SortableHeader field="name">Name & Description</SortableHeader>
-        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">Images</TableHead>
-        <SortableHeader field="partNumber">Part Number</SortableHeader>
-        <SortableHeader field="brand">Brand</SortableHeader>
-        <SortableHeader field="category">Category</SortableHeader>
-        <SortableHeader field="quantity">Quantity</SortableHeader>
-        <SortableHeader field="location">Location</SortableHeader>
-        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm">Sub-Location</TableHead>
+        <SortableHeader field="itemId" className="w-[8%]">Item ID</SortableHeader>
+        <SortableHeader field="name" className="w-[20%]">Name & Description</SortableHeader>
+        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm w-[8%]">Images</TableHead>
+        <SortableHeader field="partNumber" className="w-[12%]">Part Number</SortableHeader>
+        <SortableHeader field="brand" className="w-[10%]">Brand</SortableHeader>
+        <SortableHeader field="category" className="w-[10%]">Category</SortableHeader>
+        <SortableHeader field="quantity" className="w-[7%]">Quantity</SortableHeader>
+        <SortableHeader field="location" className="w-[9%]">Location</SortableHeader>
+        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm w-[9%]">Sub-Location</TableHead>
       </TableRow>
     </TableHeader>
   );
