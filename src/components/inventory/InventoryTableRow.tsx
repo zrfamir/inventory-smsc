@@ -38,6 +38,7 @@ export const InventoryTableRow = ({
   const hasSubPhoto = !!(item.subLocation && locationEntry?.subLocationPhotos?.[item.subLocation]);
 
   return (
+    <>
     <TableRow className="border-border hover:bg-muted/50 h-12">
       <TableCell className="font-mono text-sm text-foreground font-medium py-2">
         <div className="flex items-center gap-2">
