@@ -7,6 +7,7 @@ import { MapPin, Tag, X, Plus, Building, Search, ChevronRight } from "lucide-rea
 import { useToast } from "@/hooks/use-toast";
 import { inventoryDataService, type Location } from "@/services/inventoryDataService";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SinglePhotoUpload } from "@/components/ui/single-photo-upload";
 
 export const LocationsCategories = () => {
   const [locations, setLocations] = useState<Location[]>([]);
@@ -256,14 +257,21 @@ export const LocationsCategories = () => {
                             </p>
                           </div>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleRemoveLocation(location.id)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <SinglePhotoUpload
+                            photo={location.photo}
+                            onChange={(p) => inventoryDataService.setLocationPhoto(location.id, p)}
+                            label={`${location.name} photo`}
+                          />
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleRemoveLocation(location.id)}
+                            className="opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8 p-0"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
 
                       {/* Sub-locations */}
@@ -294,14 +302,21 @@ export const LocationsCategories = () => {
                                   <ChevronRight className="h-3 w-3" />
                                   {subLoc}
                                 </div>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  onClick={() => handleRemoveSubLocation(location.id, subLoc)}
-                                  className="opacity-0 group-hover/sub:opacity-100 transition-opacity text-destructive hover:text-destructive h-6 w-6 p-0"
-                                >
-                                  <X className="h-3 w-3" />
-                                </Button>
+                                <div className="flex items-center gap-2">
+                                  <SinglePhotoUpload
+                                    photo={location.subLocationPhotos?.[subLoc]}
+                                    onChange={(p) => inventoryDataService.setSubLocationPhoto(location.id, subLoc, p)}
+                                    label={`${subLoc} photo`}
+                                  />
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleRemoveSubLocation(location.id, subLoc)}
+                                    className="opacity-0 group-hover/sub:opacity-100 transition-opacity text-destructive hover:text-destructive h-6 w-6 p-0"
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </Button>
+                                </div>
                               </div>
                             ))}
                           </div>
