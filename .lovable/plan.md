@@ -1,18 +1,63 @@
-## Make Editor Table Fill Available Space Without Horizontal Scroll
+## Location Photos Feature
 
-### Problem
-In the Editor page's "Edit/Delete" tab, the item management table is constrained by a `max-w-4xl` wrapper and lacks fixed column widths. With 10 columns (Item ID, Name, Images, Part Number, Brand, Category, Quantity, Location, Sub-Location, Actions), the table overflows horizontally and requires left/right scrolling.
+### Goal
+Editors can attach a single photo to each location and each sub-location from the Manage tab. Users browsing inventory can click a location/sub-location name in the inventory table to view that photo in a popup.
 
-### Solution
-1. **Remove width constraint** in `src/pages/Editor.tsx` — delete the `max-w-4xl mx-auto` wrapper around `<ItemManagement />` so the table can expand to the full page width.
+### Data model
 
-2. **Add fixed column widths** in `src/components/inventory/InventoryTableHeader.tsx` — assign compact `w-[...]` classes to each `<TableHead>` so the browser can lay out the table with `table-fixed` without content-driven expansion.
+Extend the `Location` type (`src/types/inventory.ts`):
+- `photo?: string` — data URL (max 500KB, JPG/PNG), single image
+- `subLocationPhotos?: Record<string, string>` — map of sub-location name → data URL
 
-3. **Switch to `table-fixed` and truncate text** in `src/components/editor/ItemManagement.tsx`:
-   - Change `<table className="...">` to include `table-fixed`
-   - Add matching `w-[...]` classes to each `<TableCell>`
-   - Wrap long text fields (name, part number, brand, location, sub-location) with `truncate whitespace-nowrap` so they clip instead of pushing columns wider
-   - Keep the action buttons column narrow and fixed
+Backward compatible: existing locations without these fields just show "No photo".
 
-### Result
-The table will stretch to fill the entire available content area. Each column gets a proportional, fixed share of the width. Long text truncates with ellipsis instead of causing overflow. Users see all columns at once with no horizontal scrollbar.
+### Storage
+
+Photos persist with locations in `inventory_locations` localStorage key (same pattern as item images). Update `src/services/cache/locationService.ts` with:
+- `setLocationPhoto(id, dataUrl | null)`
+- `getLocationPhoto(id): string | undefined`
+- `setSubLocationPhoto(locationId, subLocationName, dataUrl | null)`
+- `getSubLocationPhoto(locationId, subLocationName): string | undefined`
+
+Mirror the public methods through `inventoryDataService` (`src/services/inventoryDataService.ts`) so the UI keeps using a single service.
+
+### Editor UI — `src/components/settings/LocationsCategories.tsx`
+
+For each location row in the Locations tab:
+- Add a small thumbnail / placeholder next to the location icon
+- Add "Upload photo" / "Replace" / "Remove" controls
+- Reuse compression/validation pattern from existing `ImageUpload` component (max 500KB, downscale to data URL)
+
+For each sub-location row:
+- Same thumbnail + upload/remove controls, scoped to that sub-location
+
+### Viewer UI — Inventory table
+
+In `src/components/inventory/InventoryTableRow.tsx` and `src/components/editor/ItemManagement.tsx` (ItemManagementRow):
+- Wrap the location name in a button that opens a `LocationPhotoDialog` showing the location's photo
+- Wrap the sub-location text in a similar button for the sub-location photo
+- Show a small camera icon next to the name when a photo is available; clicking the name (or icon) opens the dialog
+- If no photo is set, show a graceful empty state in the dialog ("No photo available for this location")
+
+New shared component: `src/components/ui/location-photo-dialog.tsx`
+- Props: `locationId`, `subLocationName?`, `open`, `onOpenChange`
+- Reads photo from `inventoryDataService`
+- Displays full-size image with location/sub-location name as the title
+
+### Cleanup on delete
+
+When a location is removed, its photo and all sub-location photos are dropped with it (already handled by removing the whole entry). When a sub-location is removed, also delete its entry in `subLocationPhotos`.
+
+### Files touched
+- `src/types/inventory.ts` — extend Location type
+- `src/services/cache/locationService.ts` — photo getters/setters + cleanup on sub-location remove
+- `src/services/inventoryDataService.ts` — expose photo methods
+- `src/components/settings/LocationsCategories.tsx` — upload/remove UI for locations and sub-locations
+- `src/components/ui/location-photo-dialog.tsx` — new viewer dialog
+- `src/components/inventory/InventoryTableRow.tsx` — clickable location/sub-location with camera indicator
+- `src/components/editor/ItemManagement.tsx` — same change in ItemManagementRow
+
+### Out of scope
+- Multiple photos per location (single photo per the user's choice)
+- Photos for categories or brands
+- Migrating photos to cloud storage (kept in localStorage as data URLs like item images)

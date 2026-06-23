@@ -37,6 +37,26 @@ class InventoryDataService {
     return locationService.removeSubLocation(locationId, subLocation);
   }
 
+  setLocationPhoto(id: string, photo: string | null) {
+    return locationService.setLocationPhoto(id, photo);
+  }
+
+  getLocationPhoto(id: string) {
+    return locationService.getLocationPhoto(id);
+  }
+
+  setSubLocationPhoto(locationId: string, subLocation: string, photo: string | null) {
+    return locationService.setSubLocationPhoto(locationId, subLocation, photo);
+  }
+
+  getSubLocationPhoto(locationId: string, subLocation: string) {
+    return locationService.getSubLocationPhoto(locationId, subLocation);
+  }
+
+  getLocationByName(name: string) {
+    return locationService.getLocationByName(name);
+  }
+
   getLocationCount() {
     return locationService.getLocationCount();
   }

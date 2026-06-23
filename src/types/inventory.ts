@@ -21,4 +21,6 @@ export interface Location {
   id: string;
   name: string;
   subLocations: string[];
+  photo?: string;
+  subLocationPhotos?: Record<string, string>;
 }
