@@ -237,7 +237,7 @@ export const ItemManagement = () => {
         <CardContent className="p-0">
           <div className="relative overflow-auto border border-border rounded-md" style={{ maxHeight: '70vh' }}>
             <table className="w-full caption-bottom text-sm table-fixed">
-              <InventoryTableHeader onSort={handleSort} getSortIcon={getSortIcon} />
+              <InventoryTableHeader onSort={handleSort} getSortIcon={getSortIcon} showActions />
               <tbody className="[&_tr:last-child]:border-0">
                 {sortedData.map((item) => (
                   <ItemManagementRow

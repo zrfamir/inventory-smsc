@@ -7,9 +7,10 @@ import { type SortField, type SortDirection } from "@/hooks/useTableSorting";
 interface InventoryTableHeaderProps {
   onSort: (field: SortField) => void;
   getSortIcon: (field: SortField) => SortDirection | null;
+  showActions?: boolean;
 }
 
-export const InventoryTableHeader = ({ onSort, getSortIcon }: InventoryTableHeaderProps) => {
+export const InventoryTableHeader = ({ onSort, getSortIcon, showActions = false }: InventoryTableHeaderProps) => {
   const getSortIconComponent = (field: SortField) => {
     const sortDirection = getSortIcon(field);
     if (sortDirection === 'asc') {
@@ -46,7 +47,9 @@ export const InventoryTableHeader = ({ onSort, getSortIcon }: InventoryTableHead
         <SortableHeader field="quantity" className="w-[7%]">Quantity</SortableHeader>
         <SortableHeader field="location" className="w-[9%]">Location</SortableHeader>
         <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm w-[9%]">Sub-Location</TableHead>
-        <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm w-[7%]">Actions</TableHead>
+        {showActions && (
+          <TableHead className="text-muted-foreground font-medium bg-card/95 backdrop-blur-sm w-[7%]">Actions</TableHead>
+        )}
       </TableRow>
     </TableHeader>
   );
