@@ -1,40 +1,18 @@
-
-
-## Redesign Item ID System: Custom ID per Item
+## Make Editor Table Fill Available Space Without Horizontal Scroll
 
 ### Problem
-The current category-based prefix system (e.g., ELC001, TLE042) is complex and the "ID Prefixes" tab showing prefix mappings is unnecessary for users. You want users to either type their own custom ID or get a simple auto-generated one.
+In the Editor page's "Edit/Delete" tab, the item management table is constrained by a `max-w-4xl` wrapper and lacks fixed column widths. With 10 columns (Item ID, Name, Images, Part Number, Brand, Category, Quantity, Location, Sub-Location, Actions), the table overflows horizontally and requires left/right scrolling.
 
-### New Approach
-- Users can **type any custom ID** they want (e.g., "ARDUINO-001", "PUMP-A1", "12345")
-- If left blank, the system **auto-generates a simple sequential number**: `A001`, `A002`, `A003`... (single prefix "A", no category logic)
-- Remove the entire Category Prefix system and its settings tab
+### Solution
+1. **Remove width constraint** in `src/pages/Editor.tsx` — delete the `max-w-4xl mx-auto` wrapper around `<ItemManagement />` so the table can expand to the full page width.
 
-### Changes
+2. **Add fixed column widths** in `src/components/inventory/InventoryTableHeader.tsx` — assign compact `w-[...]` classes to each `<TableHead>` so the browser can lay out the table with `table-fixed` without content-driven expansion.
 
-**1. Simplify ID generation (`src/hooks/useMultiLocationEditor.ts`)**
-- Replace the `generateItemId` function to use a single "A" prefix with sequential numbering (gap-filling)
-- Remove dependency on `categoryPrefixService`
-- Remove the category requirement for ID generation — just scan all existing IDs starting with "A"
+3. **Switch to `table-fixed` and truncate text** in `src/components/editor/ItemManagement.tsx`:
+   - Change `<table className="...">` to include `table-fixed`
+   - Add matching `w-[...]` classes to each `<TableCell>`
+   - Wrap long text fields (name, part number, brand, location, sub-location) with `truncate whitespace-nowrap` so they clip instead of pushing columns wider
+   - Keep the action buttons column narrow and fixed
 
-**2. Update `BasicInfoSection.tsx` UI**
-- Change the placeholder text to: `"Enter custom ID or click Auto-generate"`
-- Make the Item ID field always editable (not just in add mode)
-- Remove the note about category-based format
-
-**3. Remove Category Prefix Settings tab from Editor page (`src/pages/Editor.tsx`)**
-- Remove the "ID Prefixes" tab from the Tabs component
-- Remove the `CategoryPrefixSettings` import and `Hash` icon
-
-**4. Add duplicate ID validation**
-- When user types a custom ID, validate on blur that it doesn't already exist
-- Show error if duplicate found
-
-**5. Cleanup (optional, non-breaking)**
-- The `categoryPrefixService.ts` and `CategoryPrefixSettings.tsx` files can remain but won't be referenced. No breakage.
-
-### What stays the same
-- Existing item IDs are untouched
-- ID reuse after deletion still works
-- The Item ID field is still required
-
+### Result
+The table will stretch to fill the entire available content area. Each column gets a proportional, fixed share of the width. Long text truncates with ellipsis instead of causing overflow. Users see all columns at once with no horizontal scrollbar.

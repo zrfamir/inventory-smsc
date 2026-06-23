@@ -39,7 +39,7 @@ const ItemManagementRow = ({
 
   return (
     <TableRow className="border-border hover:bg-muted/50 h-12">
-      <TableCell className="font-mono text-sm text-foreground font-medium py-2">
+      <TableCell className="font-mono text-sm text-foreground font-medium py-2 w-[8%]">
         <div className="flex items-center gap-2">
           {item.itemId || 'N/A'}
           {isOutOfStock && (
@@ -50,9 +50,9 @@ const ItemManagementRow = ({
           )}
         </div>
       </TableCell>
-      <TableCell className="py-2">
-        <div className="flex items-center gap-2">
-          <div className="font-medium text-foreground">
+      <TableCell className="py-2 w-[20%]">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="font-medium text-foreground truncate">
             {item.name || 'Unnamed Item'}
           </div>
           {item.description && (
@@ -60,7 +60,7 @@ const ItemManagementRow = ({
           )}
         </div>
       </TableCell>
-      <TableCell className="py-2">
+      <TableCell className="py-2 w-[8%]">
         {item.images && item.images.length > 0 && (
           <div className="flex -space-x-1">
             {item.images.slice(0, 3).map((image, index) => (
@@ -80,18 +80,18 @@ const ItemManagementRow = ({
           </div>
         )}
       </TableCell>
-      <TableCell className="font-mono text-sm text-foreground py-2">
+      <TableCell className="font-mono text-sm text-foreground py-2 w-[12%] truncate">
         {item.partNumber || 'N/A'}
       </TableCell>
-      <TableCell className="text-foreground py-2">
+      <TableCell className="text-foreground py-2 w-[10%] truncate">
         {item.brand || 'N/A'}
       </TableCell>
-      <TableCell className="py-2">
-        <Badge className={getCategoryColor(item.category || 'Unknown')}>
+      <TableCell className="py-2 w-[10%]">
+        <Badge className={`${getCategoryColor(item.category || 'Unknown')} truncate max-w-full`}>
           {item.category || 'Unknown'}
         </Badge>
       </TableCell>
-      <TableCell className="py-2">
+      <TableCell className="py-2 w-[7%]">
         <span className={`font-semibold ${
           isOutOfStock ? 'text-red-500' : 
           isLowStock ? 'text-yellow-600' : 
@@ -100,15 +100,15 @@ const ItemManagementRow = ({
           {item.quantity || 0}
         </span>
       </TableCell>
-      <TableCell className="text-foreground py-2">
-        <div className="font-medium">{getLocationDisplayName(item.location || '')}</div>
+      <TableCell className="text-foreground py-2 w-[9%]">
+        <div className="font-medium truncate">{getLocationDisplayName(item.location || '')}</div>
       </TableCell>
-      <TableCell className="text-foreground py-2">
+      <TableCell className="text-foreground py-2 w-[9%]">
         {item.subLocation && (
-          <div className="text-sm text-muted-foreground">{item.subLocation}</div>
+          <div className="text-sm text-muted-foreground truncate">{item.subLocation}</div>
         )}
       </TableCell>
-      <TableCell className="py-2">
+      <TableCell className="py-2 w-[7%]">
         <div className="flex gap-1">
           <Button 
             variant="ghost" 
@@ -236,8 +236,8 @@ export const ItemManagement = () => {
         </CardHeader>
         <CardContent className="p-0">
           <div className="relative overflow-auto border border-border rounded-md" style={{ maxHeight: '70vh' }}>
-            <table className="w-full caption-bottom text-sm">
-              <InventoryTableHeader onSort={handleSort} getSortIcon={getSortIcon} />
+            <table className="w-full caption-bottom text-sm table-fixed">
+              <InventoryTableHeader onSort={handleSort} getSortIcon={getSortIcon} showActions />
               <tbody className="[&_tr:last-child]:border-0">
                 {sortedData.map((item) => (
                   <ItemManagementRow
