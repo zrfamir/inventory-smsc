@@ -89,12 +89,51 @@ class LocationService {
     const location = this.locations.find(loc => loc.id === locationId);
     if (location) {
       location.subLocations = location.subLocations.filter(sub => sub !== subLocation);
+      if (location.subLocationPhotos && location.subLocationPhotos[subLocation]) {
+        const { [subLocation]: _, ...rest } = location.subLocationPhotos;
+        location.subLocationPhotos = rest;
+      }
       this.notify();
     }
   }
 
   getLocationCount(): number {
     return this.locations.length;
+  }
+
+  setLocationPhoto(id: string, photo: string | null): void {
+    const location = this.locations.find(loc => loc.id === id);
+    if (!location) return;
+    if (photo) {
+      location.photo = photo;
+    } else {
+      delete location.photo;
+    }
+    this.notify();
+  }
+
+  getLocationPhoto(id: string): string | undefined {
+    return this.locations.find(loc => loc.id === id)?.photo;
+  }
+
+  setSubLocationPhoto(locationId: string, subLocation: string, photo: string | null): void {
+    const location = this.locations.find(loc => loc.id === locationId);
+    if (!location) return;
+    if (!location.subLocationPhotos) location.subLocationPhotos = {};
+    if (photo) {
+      location.subLocationPhotos[subLocation] = photo;
+    } else {
+      delete location.subLocationPhotos[subLocation];
+    }
+    this.notify();
+  }
+
+  getSubLocationPhoto(locationId: string, subLocation: string): string | undefined {
+    return this.locations.find(loc => loc.id === locationId)?.subLocationPhotos?.[subLocation];
+  }
+
+  getLocationByName(name: string) {
+    return this.locations.find(loc => loc.name === name);
   }
 }
 
