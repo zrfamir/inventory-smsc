@@ -11,6 +11,7 @@ import { ModernCheckInForm } from "@/components/checkin-out/ModernCheckInForm";
 import { ModernCheckOutForm } from "@/components/checkin-out/ModernCheckOutForm";
 import { EnhancedActionSelector } from "@/components/checkin-out/EnhancedActionSelector";
 import { RecentTransactionsPanel } from "@/components/checkin-out/RecentTransactionsPanel";
+import { PartFinder } from "@/components/checkin-out/PartFinder";
 import { useToast } from "@/hooks/use-toast";
 
 type ActionMode = 'selector' | 'checkin' | 'checkout';
@@ -96,6 +97,7 @@ const CheckInOut = () => {
       <div className="flex gap-lg min-h-[calc(100vh-200px)]">
         {/* Main Content Area */}
         <div className="flex-1">
+          <PartFinder />
           <EnhancedActionSelector onModeSelect={handleModeSelect} />
         </div>
         
