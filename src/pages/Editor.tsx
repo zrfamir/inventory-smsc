@@ -164,7 +164,7 @@ const Editor = () => {
   return (
     <AppLayout totalItems={totalItems}>
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-card/30">
-        <div className="page-container">
+        <div className="w-full max-w-none px-4 md:px-6 py-2xl space-y-2xl">
           <div className="space-y-2xl animate-fade-slide-in">
             <PageHeader 
               title="Inventory Editor"

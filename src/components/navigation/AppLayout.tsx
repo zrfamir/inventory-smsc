@@ -22,7 +22,7 @@ export function AppLayout({ children, totalItems = 0 }: AppLayoutProps) {
     <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full bg-background">
         <ModernAppSidebar totalItems={totalItems} />
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           {/* Safe area spacer for Android/iOS status bar */}
           <div className="bg-black h-[env(safe-area-inset-top)]" />
           <header className="border-b border-border/50 bg-background/80 backdrop-blur-sm">
