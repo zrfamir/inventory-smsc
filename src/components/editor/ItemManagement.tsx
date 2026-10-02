@@ -272,7 +272,7 @@ export const ItemManagement = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="relative overflow-auto border border-border rounded-md" style={{ maxHeight: '70vh' }}>
+          <div className="relative overflow-y-auto overflow-x-hidden border border-border rounded-md w-full" style={{ maxHeight: '70vh' }}>
             <table className="w-full caption-bottom text-sm table-fixed">
               <InventoryTableHeader onSort={handleSort} getSortIcon={getSortIcon} showActions />
               <tbody className="[&_tr:last-child]:border-0">
