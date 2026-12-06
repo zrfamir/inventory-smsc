@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Search, MapPin, X } from "lucide-react";
@@ -13,17 +13,14 @@ const STATUS: Record<PartMatch["status"], { label: string; cls: string }> = {
 };
 
 export const PartFinder = () => {
-  const { data } = useUnifiedInventoryData();
+  const { data, isLoading, error } = useUnifiedInventoryData();
   const [query, setQuery] = useState("");
   const results = useMemo(() => (query.trim().length >= 2 ? findParts(query, data) : []), [query, data]);
 
   return (
-    <Card className="card-modern p-lg mb-lg space-y-md">
+    <section aria-label="Part Finder" className="mb-lg space-y-md border-b border-border pb-lg min-w-0">
       <div>
         <h2 className="text-lg font-semibold text-foreground">Part Finder</h2>
-        <p className="text-sm text-muted-foreground">
-          Describe what you need, e.g. "ethernet cable 1.5m", "24V solenoid valve" or a part number.
-        </p>
       </div>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -31,23 +28,26 @@ export const PartFinder = () => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Describe the part you need..."
+          aria-label="Describe the part you need"
           className="pl-10 pr-10"
         />
         {query && (
-          <button type="button" onClick={() => setQuery("")} aria-label="Clear"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
+          <Button type="button" variant="ghost" size="icon" onClick={() => setQuery("")} aria-label="Clear search" title="Clear search"
+            className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 text-muted-foreground">
             <X className="h-4 w-4" />
-          </button>
+          </Button>
         )}
       </div>
 
-      {query.trim().length >= 2 && (
+      {error && <p role="alert" className="text-sm text-destructive">Inventory could not be loaded.</p>}
+      {isLoading && <p role="status" className="text-sm text-muted-foreground">Loading inventory…</p>}
+      {!isLoading && !error && query.trim().length >= 2 && (
         results.length === 0 ? (
           <p className="text-sm text-muted-foreground">No matching parts found. Try different words or a part number.</p>
         ) : (
           <div className="space-y-sm max-h-[420px] overflow-y-auto pr-1">
             {results.map((r) => (
-              <div key={r.key} className="rounded-lg border border-border bg-muted/30 p-md space-y-1">
+              <article key={r.key} aria-label={`${r.itemId} ${r.name}`} className="rounded-lg border border-border bg-muted/30 p-md space-y-1 break-words">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-mono text-xs text-muted-foreground">{r.itemId}</span>
                   <span className="font-medium text-foreground">{r.name}</span>
@@ -69,11 +69,11 @@ export const PartFinder = () => {
                     ))}
                   </div>
                 )}
-              </div>
+              </article>
             ))}
           </div>
         )
       )}
-    </Card>
+    </section>
   );
 };

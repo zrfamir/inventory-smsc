@@ -128,7 +128,7 @@ export function findParts(query: string, items: InventoryItem[], limit = 8): Par
     if (pn.length >= 3 && (qNorm.includes(pn) || (qNorm.length >= 4 && pn.includes(qNorm)))) {
       score += 10; matched.add("part number");
     }
-    if (base.itemId && qTokens.includes(base.itemId.toLowerCase())) { score += 10; matched.add("item ID"); }
+    if (base.itemId && qNorm === normalize(base.itemId)) { score += 10; matched.add("item ID"); }
 
     for (const q of qTokens) {
       const variants = [q, ...(SYNONYMS[q] || [])];
@@ -144,7 +144,7 @@ export function findParts(query: string, items: InventoryItem[], limit = 8): Par
 
     const locations = rows.map((r) => ({ location: r.location || "Unknown location", subLocation: r.subLocation, quantity: r.quantity || 0 }));
     const total = locations.reduce((s, l) => s + l.quantity, 0);
-    const lowAny = rows.some((r) => r.stockAlertEnabled !== false && LowStockAnalyzer.analyzeItem(r).isLowStock);
+    const lowAny = rows.some((r) => r.quantity > 0 && r.stockAlertEnabled === true && LowStockAnalyzer.analyzeItem(r).isLowStock);
     const status: PartMatch["status"] = total === 0 ? "out" : lowAny ? "low" : "available";
 
     results.push({
@@ -156,7 +156,6 @@ export function findParts(query: string, items: InventoryItem[], limit = 8): Par
 
   results.sort((a, b) => b.score - a.score || b.totalQuantity - a.totalQuantity);
   const top = results.slice(0, limit);
-  const inStockAlt = top.find((r) => r.status !== "out");
 
   for (const r of top) {
     const where = r.locations.filter((l) => l.quantity > 0)
@@ -164,7 +163,6 @@ export function findParts(query: string, items: InventoryItem[], limit = 8): Par
     let text: string;
     if (r.status === "out") {
       text = `Out of stock everywhere.`;
-      if (inStockAlt && inStockAlt !== r) text += ` Closest available alternative: ${inStockAlt.name} (${inStockAlt.itemId}).`;
     } else if (r.status === "low") {
       text = `Only ${r.totalQuantity} left — running low. ${where.join("; ")}.`;
     } else {

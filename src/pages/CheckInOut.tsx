@@ -96,7 +96,7 @@ const CheckInOut = () => {
     >
       <div className="flex gap-lg min-h-[calc(100vh-200px)]">
         {/* Main Content Area */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <PartFinder />
           <EnhancedActionSelector onModeSelect={handleModeSelect} />
         </div>
